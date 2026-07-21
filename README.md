@@ -1,0 +1,3 @@
+- make a branch for your idea or template update
+- crerate your idea under Ideas Folder inside md file using this template
+- then make a pull request to the main branch with your idea or template update 
