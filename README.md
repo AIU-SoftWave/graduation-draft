@@ -20,17 +20,7 @@ graduation-draft/
 
 1. Create a new branch for your idea or template update.
 2. Add your proposal under `Ideas/` as a Markdown file using `Ideas/Template.md`.
-3. Open a pull request to `main`.
-
----
-
-## Current Proposals
-
-| Idea | Scope | Status |
-| :--- | :--- | :--- |
-| **OmniLog** — Real-Time Fleet Dispatch & Logistics Orchestration | Industrial logistics fleet management | Draft |
-
----
+3. Open a pull request to `main`.    
 
 ## Research & References
 
