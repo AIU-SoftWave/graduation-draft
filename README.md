@@ -47,3 +47,35 @@ graduation-draft/
 | 2025/2026 ICT Sector Development Targets — EGP 13B Investment Plan | Ministry of International Cooperation | 2025 | [Link](https://moic.gov.eg/news/2134) |
 | National Initiative for Smart Green Projects Governorates (NISGP) | Ministry of Planning | 2022 | [PDF](https://mped.gov.eg/Files/NISGP_Concept_note.pdf) |
 | Invest in Egypt — Official Government Portal | Ministry of Investment | — | [Link](https://www.investinegypt.gov.eg/Arabic/Pages/default.aspx) |
+
+### Industrial & Manufacturing Companies
+| Company | Sector | What They Do | Link |
+|:---|:---|:---|:---|
+| Ezz Steel | Steel Manufacturing | Largest steel producer in MENA. 4 plants, 7M tons/year across Alexandria, Suez, 10th of Ramadan. | [Website](https://www.ezzsteel.com/) |
+| Elsewedy Industrial Development | Industrial Zones | Developing SOKHNA360 — 10M sqm integrated industrial city in SCZONE. $1B investment. | [Website](https://elsewedydevelopment.com/) |
+| Indorama Egypt | Fertilizer & Chemicals | $525M phosphate fertilizer complex in Ain Sokhna. 600K tons/year capacity. | [Website](https://www.indoramaegypt.com/) |
+| Red Sea National Petrochemicals | Petrochemicals | One of the largest petrochemical complexes in Middle East, biggest in Africa. | [Website](https://redsea-egypt.com/) |
+| Egyptian Petrochemicals Co. | Petrochemicals | PVC and petroleum derivatives. Alexandria-based, established 1981. | [Website](https://egy-petrochem.com/) |
+
+### B2B SaaS & Industrial Tech Companies
+| Company | What They Do | Why It Matters | Link |
+|:---|:---|:---|:---|
+| ILORA | AI-native ERP for CRM, HR, Finance, Operations. Cairo + Libya. | Direct B2B SaaS competitor in Egypt — same target market. | [Website](https://ilora.app/en/) |
+| Industechs | Odoo ERP + AI Agents + Industrial Automation (SCADA, PLCs). Cairo. | Industrial automation + ERP — exactly the kind of company you'd sell to or compete with. | [Website](https://industechs.com/) |
+| nfrti X | Egypt's first predictive maintenance platform. IIoT + AI for rotating equipment. | Industrial IoT SaaS — same B2B industrial model. | [Website](https://nfrtix.com/) |
+| Niotek | Industrial AI for brownfield factories. Connects PLCs, sensors, legacy machines. | Factory digitalization without infrastructure overhaul. | [Website](https://niotek.net/) |
+| Carbeed | Egypt's first digital industrial marketplace. Connects factories with suppliers. | B2B industrial marketplace — same target audience. | [Website](https://carbeed.com/) |
+| NASLST | B2B AI SaaS for supply chain management. Orders, inventory, delivery, payments. | Supply chain SaaS — direct overlap with industrial focus. | [Website](https://naslst.com/) |
+| Kuadra | AI-powered construction management. Raised funding from Edafa VC (2026). | Industry-specific SaaS for construction — proves the model works in Egypt. | [Link](https://www.wamda.com/2026/07/kuadra-raises-funding-expand-ai-powered-construction-management) |
+| Projex | Construction OS for MENA. FIDIC-compliant, multi-currency, Cairo-based. | Regional B2B SaaS competitor — Procore alternative for Egypt/GCC. | [Website](https://projex.engineering/) |
+
+### Governorate Digital Transformation Projects
+| Project | Governorate | What's Happening | Link |
+|:---|:---|:---|:---|
+| Port Said ERP | Port Said | Governor implementing ERP system with Paradis AI for digital administration. | [Link](https://www.elbalad.news/6978171) |
+| Fayoum Dashboard | Fayoum | Governorate information dashboard covering education, health, agriculture, tourism, supply, local development. | [Link](https://www.dostor.org/5493249) |
+| Damietta Digital Transformation | Damietta | Protocol with Mansoura University's Intelaq Company for integrated digital transformation. | [Link](https://www.mans.edu.eg/en/mans-news/7259) |
+| Beni Suef Digital Push | Beni Suef | E-learning centers, telemedicine (2,200+ cases), Creativa Innovation Hub. | [Link](https://itweb.africa/article/egypt-speeds-up-digital-push-in-beni-suef/dgp45qaBgo5vX9l8) |
+| Damietta Smart Systems | Damietta | Cabinet Information Center deploying smart management, electronic documentation, library management. | [Link](https://www.vetogate.com/5671159) |
+| Smart Sharm Taxi | South Sinai | eNovate launching digital taxi system with mobile app — smart transportation. | [Link](https://www.technotime.net/15350) |
+| Khadamat Masr Centers | Nationwide | 380+ technology centers, 276 mobile centers, 156 government services, 300K+ transactions. | [Link](https://moic.gov.eg/news/2394) |
