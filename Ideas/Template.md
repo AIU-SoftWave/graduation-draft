@@ -166,4 +166,7 @@ Small and mid-sized factories/warehouses often rely on manual, disconnected syst
 * [Enterprise Computer Vision in 2026: Industry 4.0 Guide](https://www.yotec.net/enterprise-computer-vision-2026/) — deployment patterns, KPIs, and compliance considerations across industries.
 * [Industrial vision trends ops teams need to track in 2026](https://www.marketscale.com/industries/industrial-iot/industrial-vision-sector-expands-across-automation-robotics-and-ai-driven-inspection) — OT security considerations relevant to networked camera/sensor infrastructure.
 
+
+Siemens Industrial AI: https://developer.siemens.com/industrial-ai-suite/overview.html
+
 *[Team to add: any WMS (Warehouse Management System) platforms — e.g., SAP EWM, Manhattan Associates, Fishbowl — if inventory/logistics software integration becomes part of final scope]*
