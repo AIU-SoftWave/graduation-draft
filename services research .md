@@ -14,5 +14,5 @@ service you see no one made it and it will solve a problem many factories is fac
 - name of the service should be present
 - small section what does this service do some explaination
 
-> **deadline of this Wednesday 12 Aug.**
+> **deadline of this Friday 14 Aug.**
 >
