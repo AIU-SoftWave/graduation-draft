@@ -67,6 +67,11 @@ CAM tracks workforce productivity, enforces SOP compliance, detects safety viola
 **earth cam**
 -Managing construction across multiple countries comes with added complexity. Different teams, time zones, and workflows can make it difficult to stay aligned. The largest international developers have entrusted EarthCam to provide real-time views and epic time-lapse movies of every site, documenting work, and staying connected no matter where they’re located.
 
+## current plan for now 
+-the focus right now will be on applying it as monitoring a conveyer bult of products 
+- managing the info collecting of num of defects against it as all
+- how to detect defects (deciding the product) + a way to generalize it 
+
 ## refrences
 
 https://svitla.com/blog/computer-vision-for-real-time-quality-control/
