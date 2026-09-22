@@ -210,4 +210,3 @@ Primary sources; full bibliography in [`finalized_Services/General_references.md
 
 ---
 
-*Prepared from the project BRD, the repository README, and the finalized service research in `finalized_Services/`.*
