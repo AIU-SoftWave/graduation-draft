@@ -7,7 +7,7 @@
 | Item | Value |
 |---|---|
 | **Project Title** | AI-Powered Industrial Safety & Surveillance System |
-| **Team Members** | Adham Ashraf (Project / AI Lead), Ahmed Saleh, Mostafa Abozead, Muhammed Hany, Omar Tabanga, Omar Mokhtar |
+| **Team Members** | Adham Ashraf , Ahmed Saleh, Mostafa Abozead, Muhammed Hany, Ahmed Fekry, Omar Mokhtar |
 | **Supervisor** | [Supervisor name] |
 | **Date** | September 22, 2026 |
 | **Repository** | [AIU-SoftWave](https://github.com/AIU-SoftWave) / `graduation-draft` |
