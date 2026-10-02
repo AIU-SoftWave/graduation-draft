@@ -46,6 +46,8 @@ Filtering ideas down to the 11 services we have today. Thermal-camera-based serv
 ### Milestone 3 — Research Round 3 (Current)
 **Goal:** grasp the full technical and business shape of the project before implementation.
 
+**Round 3 architecture deliverable:** [`archive/Ideas/Project Master Overview/Round3_Architecture_Research.md`](archive/Ideas/Project%20Master%20Overview/Round3_Architecture_Research.md)
+
 **Technical side:**
 1. Available technical / architecture designs for AI-first systems (incl. multimodal AI integration)
 2. Our abstraction layers — what each contains internally (services/features), and where **camera feeds** and **AI models** belong
