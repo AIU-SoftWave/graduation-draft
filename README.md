@@ -1,3 +1,6 @@
+# important link
+https://app.notion.com/p/the-Router-meeting-10-4-3ef63e100467800ca5ccd88b1e4652e7?source=copy_link
+
 # AI-Powered Industrial Safety & Surveillance System
 
 Graduation project — an **AI-first, camera-only** automated surveillance & logistics safety system for industrial and factory sites (Egypt/MENA focused). Software + AI architecture modeled on a generic, config-driven platform (Siemens-oriented strategy) rather than a siloed point solution.
