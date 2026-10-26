@@ -1,0 +1,54 @@
+# 2. Market Needs
+
+## 2.1 Target Market
+
+| Dimension | Definition | Notes |
+|-----------|------------|-------|
+| Country / region | {{e.g., Egypt initially, MENA as expansion}} | justify why (language, pricing, regulations) |
+| Segment | {{e.g., mid-size discrete manufacturers, 100–500 workers}} | avoid "all factories" |
+| Buyer | {{who signs: plant owner, HSE manager, ops director}} | |
+| Size of segment | {{number of factories × avg. spend estimate}} | show the arithmetic |
+
+## 2.2 Market Evidence
+
+<!-- Hard rule: every number must have a URL + access date. NEVER invent statistics. If you cannot verify it, delete it or mark it [TO VERIFY]. -->
+
+| # | Statistic / fact | Why it matters to us | Source (name + URL) | Date accessed |
+|---|------------------|----------------------|----------------------|---------------|
+| 1 | {{e.g., global workplace fatalities per year}} | {{justifies urgency (maps to P1)}} | {{ILO / OSHA / industry report}} | {{YYYY-MM-DD}} |
+| 2 | {{e.g., cost of a serious workplace injury}} | {{justifies ROI}} | {{...}} | {{...}} |
+| 3 | {{e.g., % of factories with existing CCTV}} | {{justifies our "use existing cameras" claim (P3)}} | {{...}} | {{...}} |
+| 4 | {{e.g., safety-monitoring AI market size / CAGR}} | {{justifies market exists}} | {{...}} | {{...}} |
+| 5 | {{e.g., Egypt-specific: number of industrial establishments}} | {{justifies target segment}} | {{CAPMAS / IDAL / industrial data}} | {{...}} |
+
+## 2.3 Market Gap
+
+<!-- The gap is a sentence of the form: existing options fail [side A] on [dimension] and [side B] on [dimension]; nobody serves [our segment] with [our combination]. -->
+
+{{Write the gap statement here.}}
+
+| Dimension | Enterprise tools ({{names}}) | Manual CCTV guards | Us |
+|-----------|------------------------------|--------------------|----|
+| Price | {{expensive / closed}} | {{cheap}} | {{affordable}} |
+| Deployment on existing CCTV | {{often requires new hardware}} | yes | {{yes}} |
+| Language / localization | {{English-first}} | n/a | {{Arabic-first UI}} |
+| Human-in-the-loop approval | {{varies}} | yes (slow) | {{yes, built-in}} |
+
+## 2.4 Value Proposition
+
+| Stakeholder | What they get | Quantified if possible |
+|-------------|---------------|------------------------|
+| {{Safety manager}} | {{real-time alerts instead of after-the-fact review}} | {{e.g., event response in seconds, not end-of-day}} |
+| {{Plant owner}} | {{lower injury/penalty cost, uses existing cameras}} | {{e.g., no new hardware CAPEX}} |
+| {{Workers}} | {{fewer accidents}} | {{...}} |
+
+---
+
+### Section checklist (verify before submission)
+
+- [ ] At least 3 statistics, each with a working URL and access date
+- [ ] No invented or unsourced numbers anywhere
+- [ ] Competitors named in the BRD (Protex AI, Voxel, viAct) appear in the comparison
+- [ ] Gap statement names who is unserved and why
+- [ ] Segment is narrow enough that "how many potential customers?" has a real answer
+- [ ] Total length: 1–2 pages
