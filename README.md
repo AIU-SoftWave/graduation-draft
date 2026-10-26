@@ -20,6 +20,10 @@ The system spans computer-vision detection services (PPE compliance, restricted-
 
 Everything is designed to be **pluggable and API-driven**: each service is an independent unit that can be dropped in and integrated via a shared event schema.
 
+## Documentation
+
+- [Business Requirements Document (BRD)](docs/brd/README.md) — business objectives, scope, requirements, risks, and traceability.
+
 ---
 
 ## Roadmap — 6 GitHub Milestones
