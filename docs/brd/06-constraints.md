@@ -8,8 +8,8 @@ No budget for new sensors or cameras, and a low-cost design that small and mid-s
 
 | **ID** | **Constraint** | **Source** |
 |---|---|---|
-| CON-01 | The system uses existing CCTV/IP cameras only; no new sensors or cameras are required or assumed. | BR-02, P3 |
-| CON-02 | The solution is software and AI only and runs on commodity compute (no mandatory AI-specific hardware). | BR-02, P3 |
+| CON-01 | The system uses existing CCTV/IP cameras and recorded footage only; no new cameras or sensors are required or assumed. | BR-02, P3 |
+| CON-02 | The solution is software and AI only; compute may be on-premises, cloud, or edge; no mandatory AI-specific accelerators are assumed. | BR-02, P3 |
 | CON-10 | The design must not depend on a closed commercial analytics platform. | P3 |
 
 ## 6.2 Timeline Constraints

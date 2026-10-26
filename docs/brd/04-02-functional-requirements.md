@@ -12,8 +12,8 @@ The functional requirements are listed below in the template format, one table p
 | FR-02 | Detect people and objects in real time | Must |
 | FR-03 | Detect missing PPE | Must |
 | FR-04 | Detect hazardous-zone intrusion | Must |
-| FR-05 | Detect unprotected work at height | Should |
-| FR-06 | Detect unsafe person-machine proximity | Should |
+| FR-05 | Detect unprotected work at height | Must |
+| FR-06 | Detect unsafe person-machine proximity | Must |
 | FR-07 | Create structured safety events | Must |
 | FR-08 | Publish a standardized event stream | Must |
 | FR-09 | Store events and evidence | Must |
@@ -23,9 +23,9 @@ The functional requirements are listed below in the template format, one table p
 | FR-13 | Operator decides on each alert | Must |
 | FR-14 | Compute facility risk indicators | Must |
 | FR-15 | Generate and export audit reports | Must |
-| FR-16 | Answer questions about events | Should |
-| FR-17 | Interpret and summarize events | Should |
-| FR-18 | Draft reports for human review | Should |
+| FR-16 | Answer questions about events | Must |
+| FR-17 | Interpret and summarize events | Must |
+| FR-18 | Draft reports for human review | Must |
 | FR-19 | Configure cameras, zones, schedules and rules | Must |
 | FR-20 | Enable or disable safety services | Must |
 | FR-21 | Role-based access | Must |
@@ -74,7 +74,7 @@ The functional requirements are listed below in the template format, one table p
 | Requirement ID | FR-05 |
 |---|---|
 | Requirement Name | Detect unprotected work at height |
-| Requirement Description | Detect unprotected work at height. Priority: Should. |
+| Requirement Description | Detect unprotected work at height. Priority: Must. |
 | Impacted Stakeholders | Security / control-room operator; Safety / operations manager |
 | Business Objective | BR-01 - Convert camera feeds into real-time safety events |
 
@@ -83,7 +83,7 @@ The functional requirements are listed below in the template format, one table p
 | Requirement ID | FR-06 |
 |---|---|
 | Requirement Name | Detect unsafe person-machine proximity |
-| Requirement Description | Detect unsafe proximity between a person and a machine. Priority: Should. |
+| Requirement Description | Detect unsafe proximity between a person and a machine. Priority: Must. |
 | Impacted Stakeholders | Security / control-room operator; Safety / operations manager |
 | Business Objective | BR-01 - Convert camera feeds into real-time safety events |
 
@@ -173,7 +173,7 @@ The functional requirements are listed below in the template format, one table p
 | Requirement ID | FR-16 |
 |---|---|
 | Requirement Name | Answer questions about events |
-| Requirement Description | Answer natural-language questions about events and risk using stored data. Priority: Should. |
+| Requirement Description | Answer natural-language questions about events and risk using stored data. Priority: Must. |
 | Impacted Stakeholders | Safety / operations manager; Security / control-room operator |
 | Business Objective | BR-06 - Agentic AI assistant |
 
@@ -182,7 +182,7 @@ The functional requirements are listed below in the template format, one table p
 | Requirement ID | FR-17 |
 |---|---|
 | Requirement Name | Interpret and summarize events |
-| Requirement Description | Interpret and summarize events for an operator. Priority: Should. |
+| Requirement Description | Interpret and summarize events for an operator. Priority: Must. |
 | Impacted Stakeholders | Security / control-room operator |
 | Business Objective | BR-06 - Agentic AI assistant |
 
@@ -191,7 +191,7 @@ The functional requirements are listed below in the template format, one table p
 | Requirement ID | FR-18 |
 |---|---|
 | Requirement Name | Draft reports for human review |
-| Requirement Description | Draft reports for human review before they are issued. Priority: Should. |
+| Requirement Description | Draft reports for human review before they are issued. Priority: Must. |
 | Impacted Stakeholders | Safety / operations manager; Auditor / regulator |
 | Business Objective | BR-06 - Agentic AI assistant<br>BR-09 - Humans decide high-consequence actions |
 
@@ -325,6 +325,16 @@ The functional requirements are listed below in the template format, one table p
 | WHEN | The user opens the configuration screen. |
 | THEN | Access is denied and the attempt is written to the audit log. |
 | Business Objective | BR-10 - Privacy and security |
+
+### SCN-05 — Operator asks the assistant about events
+
+| Scenario ID | SCN-05 |
+|---|---|
+| Scenario Name | Operator asks the assistant about events |
+| GIVEN | Events are stored and the AI assistant is available. |
+| WHEN | The operator asks a natural-language question about events in a zone or period. |
+| THEN | The assistant answers using stored events and cites the events used. |
+| Business Objective | BR-06 - Agentic AI assistant |
 
 ---
 

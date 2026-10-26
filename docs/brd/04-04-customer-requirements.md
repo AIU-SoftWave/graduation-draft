@@ -11,7 +11,7 @@ Customer requirements state what each customer or stakeholder group needs from t
 | CR-03 | Safety / operations manager | See all violations and the facility's risk in one place instead of paper logs and spreadsheets. | BR-03, BR-05 |
 | CR-04 | Safety / operations manager | Measure risk by violation type, zone and period to prioritise action. | BR-05 |
 | CR-05 | Safety / operations manager | Ask questions in plain language and get draft reports I can review. | BR-06 |
-| CR-06 | Facility owner | Adopt the system without buying new cameras or sensors, at a cost a small or mid-sized site can afford. | BR-02 |
+| CR-06 | Facility owner | Adopt the system without buying new cameras or sensors, using on-premises, cloud or edge compute at a cost a small or mid-sized site can afford. | BR-02 |
 | CR-07 | Facility owner | Choose only the safety services my site needs. | BR-08 |
 | CR-08 | IT / system administrator | Configure zones, schedules and user access in one place, without code changes. | BR-07, BR-10 |
 | CR-09 | Auditor / regulator | Receive traceable evidence and reports that fit OSHA, ISO 45001 and Egyptian law. | BR-05 |

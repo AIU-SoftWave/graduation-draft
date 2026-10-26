@@ -14,15 +14,16 @@ Scope: normal RGB camera feeds only (no thermal, no RFID/UWB/BLE/GPS tags)
 
 ## What This Project Is
 
-An automated system that watches existing CCTV/IP camera feeds and turns what they see into **safety events, alerts, dashboards, and an AI assistant** — with zero additional hardware.
+An automated system that watches existing CCTV/IP camera feeds and turns what they see into **safety events, alerts, dashboards, and an AI assistant** — with no new cameras or sensors. Compute may be on-premises, in the cloud, or at the edge; the deployment model is TBD.
 
-The system spans computer-vision detection services (PPE compliance, restricted-zone enforcement, work-at-height, fire/smoke/proximity, housekeeping, worker location), a **risk-quantification dashboard**, and an **agentic-AI chatbot layer** built on top of the events those services produce.
+The system spans a broader service catalog of computer-vision detection services (PPE compliance, restricted-zone enforcement, work-at-height, fire/smoke/proximity, housekeeping, worker location), a **risk-quantification dashboard**, and an **agentic-AI chatbot layer** built on top of the events those services produce. The current BRD scopes the four core violation types and the platform layers; the rest of the detection catalog is roadmap.
 
 Everything is designed to be **pluggable and API-driven**: each service is an independent unit that can be dropped in and integrated via a shared event schema.
 
 ## Documentation
 
 - [Business Requirements Document (BRD)](docs/brd/README.md) — business objectives, scope, requirements, risks, and traceability.
+- [Market evidence: similar job listings](docs/market/similar-job-listings.md) — qualitative snapshot of 23 comparable computer-vision projects.
 
 ---
 
@@ -48,7 +49,7 @@ Exploring the idea space: industrial / factory sector surveillance & regulatory 
 ### Milestone 2 — Research Round 2 (Done ✅)
 Filtering ideas down to the 11 services we have today. Thermal-camera-based services were explored and **filtered out** — the project scope was locked to **normal RGB camera-based detection only**.
 
-**Output:** `finalized_Services/` — a full technical feasibility study per service (Round 2 template: problem scope, provider market survey, architecture, models & data, compute, edge cases, Egypt/MENA context, feasibility verdict). See [`finalized_Services/README.md`](finalized_Services/README.md) for the executive summaries.
+**Output:** the Round 2 service feasibility studies (template: problem scope, provider market survey, architecture, models & data, compute, edge cases, Egypt/MENA context, feasibility verdict). This material informed the current requirements in `docs/`.
 
 ### Milestone 3 — Research Round 3 (Current)
 **Goal:** grasp the full technical and business shape of the project before implementation.
@@ -81,35 +82,18 @@ Integrate everything together, add unit tests per service, and validate on **rea
 
 ```
 graduation-draft/
-├── finalized_Services/          ← Round 2 output: the 11 service feasibility studies
-│   ├── PPE/                                   (each with full Round 2 research doc)
-│   ├── Danger- Restricted Zone Enforcement/
-│   ├── worker_location_zones/
-│   ├── Access_control/
-│   ├── Height_service/
-│   ├── Fire, Smoke & Proximity Detection/
-│   ├── Housekeeping & Site Conditions research/
-│   ├── Agentic_ai_chatbot_layer/
-│   ├── Dashboard/
-│   ├── NEEDS_FINAL_REVIEW/
-│   │   ├── Behavioral_Unsafe_Act_Detection/
-│   │   └── Vehicle_Safety/                   (out of scope — rule-based stub only)
-│   ├── General_references.md                 ← consolidated bibliography
-│   └── README.md                             ← executive summaries
-│
-└── archive/                     ← research & planning material
-    ├── Ideas/
-    │   ├── General Idea description and BRD/BRD.md    ← BRD-2026-Q3-001 (source of truth)
-    │   ├── Project Master Overview/                   ← consolidated platform overview
-    │   └── ...
-    ├── services (ALL are CV Based)/                   ← competitor catalogs (viAct, Voxel…)
-    ├── Round2_Technical_Feasibility_Research_Criteria.md  ← the Round 2 template
-    └── ...
+├── docs/
+│   ├── brd/                     ← current Business Requirements Document
+│   └── market/                  ← market research and comparable job listings
+├── README.md
+└── .obsidian/                   ← local notes configuration
 ```
 
 ---
 
-## The 11 Services (finalized)
+## The 11 Services (catalog)
+
+Current BRD scope: the four core violation types — missing PPE, hazardous-zone intrusion, unprotected work at height, and unsafe machine proximity — plus the dashboard and AI assistant platform. Other detection services in this catalog are roadmap; Vehicle Safety is out of scope.
 
 | Service | Verdict |
 |---|---|
@@ -135,8 +119,8 @@ RTSP camera → YOLO (fine-tuned, shared) → ByteTrack → zone/rules engine (S
 - **Detection layer:** one shared fine-tuned YOLO-family detector (v8/v11), ByteTrack tracking
 - **Rules layer:** config-driven zones & rules (Shapely, homography mapping to floor plans)
 - **Output layer:** structured events → API → alerts, dashboard, agentic AI
-- **Compute:** single RTX 3090-class GPU for training; Jetson Orin for on-site edge inference
-- **References:** [`finalized_Services/General_references.md`](finalized_Services/General_references.md)
+- **Compute:** training on available GPU; inference may run on on-premises servers, in the cloud, or on edge servers; deployment model TBD. No new cameras or sensors, and no mandatory edge hardware.
+- **References:** [BRD Appendix A](docs/brd/appendix-a-traceability-matrix.md) and [Appendix B](docs/brd/appendix-b-market-evidence.md)
 
 ---
 

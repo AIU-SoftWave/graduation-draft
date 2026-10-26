@@ -1,9 +1,10 @@
 ---
 brd_id: "BRD-2026-Q4-001"
 title: "AI-Powered Industrial Safety & Surveillance System — Business Requirements Document"
-version: "1.0.0"
+version: "1.1.0"
 status: "draft"
 date: "2026-10-24"
+last_updated: "2026-10-26"
 owners:
   - "Muhammed Hany Hamdy AboAlia"
 tags:
@@ -20,8 +21,9 @@ tags:
 | Field | Value |
 |---|---|
 | Document ID | BRD-2026-Q4-001 |
-| Version | 1.0 |
+| Version | 1.1 |
 | Date | October 24, 2026 |
+| Last updated | October 26, 2026 |
 | Status | Draft |
 | Owner | Muhammed Hany Hamdy AboAlia |
 
@@ -30,6 +32,7 @@ tags:
 | Version | Date | Author | Description |
 |---|---|---|---|
 | 1.0 | October 24, 2026 | Muhammed Hany Hamdy AboAlia | Initial draft of the BRD |
+| 1.1 | October 26, 2026 | Muhammed Hany Hamdy AboAlia | Confirmed four-core scope; promoted core detection and AI assistant requirements to Must; clarified deployment model and accuracy targets as open decisions; added market evidence. |
 
 ## Table of Contents
 
@@ -50,6 +53,7 @@ tags:
 | 9. Dependencies | [09-dependencies.md](./09-dependencies.md) |
 | 10. Approval | [10-approval.md](./10-approval.md) |
 | Appendix A: Traceability Matrix | [appendix-a-traceability-matrix.md](./appendix-a-traceability-matrix.md) |
+| Appendix B: Market Evidence | [appendix-b-market-evidence.md](./appendix-b-market-evidence.md) |
 
 ## Reading Guide
 
@@ -57,6 +61,14 @@ tags:
 - **Solution and requirements:** section [4](./04-01-solution-description.md), split by requirement type.
 - **Governance and delivery:** sections [5](./05-stakeholders.md) through [9](./09-dependencies.md).
 - **Approval and traceability:** section [10](./10-approval.md) and [Appendix A](./appendix-a-traceability-matrix.md).
+- **Market context:** [Appendix B](./appendix-b-market-evidence.md) and the [market research folder](../market/README.md).
+
+## Open Decisions
+
+| ID | Decision | Status |
+|---|---|---|
+| OD-01 | Deployment model: on-premises server, cloud, or edge server | TBD |
+| OD-02 | Accuracy targets: precision, recall and false-alert thresholds | TBD after baseline testing |
 
 ---
 
