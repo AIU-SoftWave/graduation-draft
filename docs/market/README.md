@@ -19,6 +19,7 @@ This folder holds market context that supports the BRD without turning the BRD i
 | Document | Purpose |
 |---|---|
 | [Similar Job Listings and Projects](./similar-job-listings.md) | Snapshot of 23 Upwork and Freelancer.com listings, grouped by relevance, with budgets, skills and BRD mapping. |
+| [CAPMAS Work Injuries 2024](./capmas-work-injuries-2024.md) | Extracted Egyptian work-injury statistics for sector prioritization and problem framing. |
 
 The BRD summary of this evidence is [Appendix B: Market Evidence](../brd/appendix-b-market-evidence.md).
 
@@ -29,6 +30,7 @@ The BRD summary of this evidence is [Appendix B: Market Evidence](../brd/appendi
 - **Use:** qualitative evidence of demand patterns, common scopes and skill expectations.
 - **Not:** a market-size study, pricing benchmark or proof of willingness to pay.
 - Listings and links can change or expire; budgets and experience levels are recorded as displayed at collection time.
+- **CAPMAS:** the work-injury note uses official formal-sector statistics; it supports problem framing and sector prioritization, not demand or willingness-to-pay claims.
 
 ## Related
 

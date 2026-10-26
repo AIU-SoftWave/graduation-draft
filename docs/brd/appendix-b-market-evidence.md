@@ -50,7 +50,18 @@ This appendix summarizes the market context used to sanity-check the BRD. It is 
 - **Face recognition is not added to scope.** Demand exists, but it carries privacy and legal risk that the BRD does not currently address.
 - **LiDAR, 3D and robotics are not added to scope.** They fall outside the RGB-camera-only constraint.
 
-## B.5 Limitations
+## B.5 Egypt-Specific Injury Evidence
+
+CAPMAS reports **8,091 work injuries** across **2,225,169 workers** in covered establishments in 2024. The evidence supports the current scope without changing it:
+
+- **Manufacturing** accounts for 3,687 cases (45.6%), making it the main volume segment.
+- **Construction** accounts for 557 cases (6.9%) but 22 of 48 deaths (45.8%) and a fatal-injury rate of 37.1 per 100,000 workers.
+- **Falls (32.1%)** and **collision with objects (27.6%)** are the leading causes; upper and lower limbs account for 54.3% of injured organs.
+- This supports PPE, falls, obstacle/collision, exclusion-zone and machine-proximity detection, but it is problem evidence rather than proof of demand.
+
+Full extraction: [CAPMAS Work Injuries 2024](../market/capmas-work-injuries-2024.md).
+
+## B.6 Limitations
 
 - These are freelance listings, not enterprise procurement contracts.
 - The sample is small and not statistically representative.
