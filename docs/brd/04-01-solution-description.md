@@ -12,10 +12,10 @@ The current scope is limited to the four core violation types — missing PPE, h
 
 | Subsection | Document |
 |---|---|
-| 4.2 Functional Requirements | [04-02-functional-requirements.md](./04-02-functional-requirements.md) |
-| 4.3 Non-Functional Requirements | [04-03-non-functional-requirements.md](./04-03-non-functional-requirements.md) |
-| 4.4 Customer Requirements (CR) | [04-04-customer-requirements.md](./04-04-customer-requirements.md) |
+| 4.2 Customer Requirements (CR) | [04-02-customer-requirements.md](./04-02-customer-requirements.md) |
+| 4.3 Functional Requirements | [04-03-functional-requirements.md](./04-03-functional-requirements.md) |
+| 4.4 Non-Functional Requirements | [04-04-non-functional-requirements.md](./04-04-non-functional-requirements.md) |
 
 ---
 
-[← BRD Index](./README.md) | [Previous: 3. Current Business Environment](./03-current-business-environment.md) | [Next: 4.2 Functional Requirements →](./04-02-functional-requirements.md)
+[← BRD Index](./README.md) | [Previous: 3. Current Business Environment](./03-current-business-environment.md) | [Next: 4.2 Customer Requirements →](./04-02-customer-requirements.md)

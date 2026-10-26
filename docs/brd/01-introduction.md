@@ -20,7 +20,7 @@ The current BRD scope covers four core violation types: missing PPE, hazardous-z
 
 ## 1.3 Document Overview
 
-Section 2 states the business goals, project objectives (BR-01 to BR-11) and success criteria. Section 3 describes the current environment, its problems and market demand signals. Section 4 describes the proposed solution with its functional requirements (FR), non-functional requirements (NFR) and customer requirements (CR). Sections 5 to 9 cover stakeholders, constraints, assumptions, risks and dependencies. Section 10 holds the approval. Appendix A traces each business requirement to the requirements that deliver it, and Appendix B summarizes the market evidence.
+Section 2 states the business goals, project objectives (BR-01 to BR-11) and success criteria. Section 3 describes the current environment, its problems and market demand signals. Section 4 describes the proposed solution with its customer requirements (CR), high-level and low-level functional requirements (FR), and non-functional requirements (NFR). Sections 5 to 9 cover stakeholders, constraints, assumptions, risks and dependencies. Section 10 holds the approval. Appendix A traces business requirements to CRs, FRs and NFRs and includes CR-to-FR coverage; Appendix B summarizes the market evidence.
 
 ---
 

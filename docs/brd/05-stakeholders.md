@@ -30,4 +30,4 @@ The role of each stakeholder in the project and in the system:
 
 ---
 
-[← BRD Index](./README.md) | [Previous: 4.4 Customer Requirements](./04-04-customer-requirements.md) | [Next: 6. Constraints →](./06-constraints.md)
+[← BRD Index](./README.md) | [Previous: 4.4 Non-Functional Requirements](./04-04-non-functional-requirements.md) | [Next: 6. Constraints →](./06-constraints.md)
