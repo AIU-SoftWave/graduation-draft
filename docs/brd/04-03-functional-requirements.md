@@ -8,7 +8,7 @@ The functional requirements are grouped into 24 high-level requirements. Each hi
 
 ## 4.3.1 High-Level Functional Requirements
 
-| **ID** | **Requirement** | **Priority** | **CR** | **BR** |
+| **ID** | **High-level FR (verb title)** | **Priority** | **CR** | **BR** |
 |---|---|---|---|---|
 | FR-01 | Connect to camera streams and video files | Must | CR-06, CR-08 | BR-01, BR-02 |
 | FR-02 | Detect people and objects in real time | Must | CR-01, CR-02 | BR-01 |
@@ -19,10 +19,10 @@ The functional requirements are grouped into 24 high-level requirements. Each hi
 | FR-07 | Create structured safety events | Must | CR-02, CR-03, CR-09, CR-12 | BR-01, BR-04 |
 | FR-08 | Publish a standardized event stream | Must | CR-12 | BR-04 |
 | FR-09 | Store events and evidence | Must | CR-02, CR-03, CR-09, CR-10 | BR-04, BR-05 |
-| FR-10 | Show live or replayed feeds | Must | CR-01, CR-02 | BR-03 |
-| FR-11 | Show a filterable alert list | Must | CR-01, CR-02, CR-03 | BR-03 |
-| FR-12 | Show a facility-wide view | Should | CR-03, CR-04 | BR-03 |
-| FR-13 | Operator decides on each alert | Must | CR-02, CR-10 | BR-09 |
+| FR-10 | Display live and recorded feeds | Must | CR-01, CR-02 | BR-03 |
+| FR-11 | Display filterable alerts | Must | CR-01, CR-02, CR-03 | BR-03 |
+| FR-12 | Display facility overview | Should | CR-03, CR-04 | BR-03 |
+| FR-13 | Review and decide on alerts | Must | CR-02, CR-10 | BR-09 |
 | FR-14 | Compute facility risk indicators | Must | CR-03, CR-04 | BR-05 |
 | FR-15 | Generate and export audit reports | Must | CR-09, CR-10 | BR-05 |
 | FR-16 | Answer questions about events | Must | CR-05 | BR-06 |
@@ -30,10 +30,10 @@ The functional requirements are grouped into 24 high-level requirements. Each hi
 | FR-18 | Draft reports for human review | Must | CR-05, CR-09, CR-10 | BR-06, BR-09 |
 | FR-19 | Configure cameras, zones, schedules and rules | Must | CR-08 | BR-07 |
 | FR-20 | Enable or disable safety services | Must | CR-07, CR-08, CR-10 | BR-08 |
-| FR-21 | Role-based access | Must | CR-08, CR-10 | BR-10 |
-| FR-22 | Audit log | Must | CR-09, CR-10 | BR-10 |
+| FR-21 | Enforce role-based access | Must | CR-08, CR-10 | BR-10 |
+| FR-22 | Maintain audit log | Must | CR-09, CR-10 | BR-10 |
 | FR-23 | Redact faces and identities | Should | CR-09, CR-10 | BR-10 |
-| FR-24 | Demo replay mode | Must | CR-11 | BR-11 |
+| FR-24 | Replay demo footage | Must | CR-11 | BR-11 |
 
 ## 4.3.2 Low-Level Functional Requirements
 
@@ -118,7 +118,7 @@ The functional requirements are grouped into 24 high-level requirements. Each hi
 | FR-09.3 | The system shall retrieve stored events by time, camera, zone and event type. | CR-03, CR-09 |
 | FR-09.4 | The system shall prevent deletion of audit-relevant events except through authorized retention or purge operations. | CR-09, CR-10 |
 
-### FR-10 — Show live or replayed feeds
+### FR-10 — Display live and recorded feeds
 
 | **ID** | **Requirement** | **CR** |
 |---|---|---|
@@ -127,7 +127,7 @@ The functional requirements are grouped into 24 high-level requirements. Each hi
 | FR-10.3 | The system shall overlay detection and zone information on displayed feeds. | CR-01 |
 | FR-10.4 | The system shall indicate when a camera feed is offline or unavailable. | CR-01 |
 
-### FR-11 — Show a filterable alert list
+### FR-11 — Display filterable alerts
 
 | **ID** | **Requirement** | **CR** |
 |---|---|---|
@@ -136,7 +136,7 @@ The functional requirements are grouped into 24 high-level requirements. Each hi
 | FR-11.3 | The system shall show alert evidence and current status from the alert list. | CR-02 |
 | FR-11.4 | The system shall update the alert list when a new event arrives. | CR-01 |
 
-### FR-12 — Show a facility-wide view
+### FR-12 — Display facility overview
 
 | **ID** | **Requirement** | **CR** |
 |---|---|---|
@@ -144,7 +144,7 @@ The functional requirements are grouped into 24 high-level requirements. Each hi
 | FR-12.2 | The system shall show current alert counts by zone and type. | CR-03, CR-04 |
 | FR-12.3 | The system shall update the facility view when a zone or alert status changes. | CR-03 |
 
-### FR-13 — Operator decides on each alert
+### FR-13 — Review and decide on alerts
 
 | **ID** | **Requirement** | **CR** |
 |---|---|---|
@@ -216,7 +216,7 @@ The functional requirements are grouped into 24 high-level requirements. Each hi
 | FR-20.2 | The system shall stop producing events for a disabled service without affecting other services. | CR-07 |
 | FR-20.3 | The system shall record service enable and disable changes in the audit log. | CR-10 |
 
-### FR-21 — Role-based access
+### FR-21 — Enforce role-based access
 
 | **ID** | **Requirement** | **CR** |
 |---|---|---|
@@ -225,7 +225,7 @@ The functional requirements are grouped into 24 high-level requirements. Each hi
 | FR-21.3 | The system shall deny access to functions not permitted for the user's role. | CR-10 |
 | FR-21.4 | The system shall record denied access attempts in the audit log. | CR-10 |
 
-### FR-22 — Audit log
+### FR-22 — Maintain audit log
 
 | **ID** | **Requirement** | **CR** |
 |---|---|---|
@@ -242,7 +242,7 @@ The functional requirements are grouped into 24 high-level requirements. Each hi
 | FR-23.2 | The system shall apply redaction before footage is exported outside authorized roles. | CR-09, CR-10 |
 | FR-23.3 | The system shall log access to unredacted footage. | CR-10 |
 
-### FR-24 — Demo replay mode
+### FR-24 — Replay demo footage
 
 | **ID** | **Requirement** | **CR** |
 |---|---|---|
