@@ -16,7 +16,7 @@ tags:
 This note extracts the most useful figures from the CAPMAS *Annual Bulletin of Work Injuries Statistics 2024* for the project's problem framing and sector prioritization. It is reference evidence, not a market-size study or product validation.
 
 - **Source:** Central Agency for Public Mobilization and Statistics (CAPMAS), *Annual Bulletin of Work Injuries Statistics 2024*.
-- **Local file:** [`docs/إحصاءات إصابات العمل _ 2024_compressed.pdf`](../إحصاءات%20إصابات%20العمل%20_%202024_compressed.pdf)
+- **Local file:** [`docs/incidents/إحصاءات إصابات العمل _ 2024_compressed.pdf`](إحصاءات%20إصابات%20العمل%20_%202024_compressed.pdf)
 - **Extraction date:** October 26, 2026.
 - **Page references:** PDF page numbers, not the printed page numbers in the bulletin.
 - **Rule used:** table values are treated as authoritative where the general-indicator prose conflicts with a table.
