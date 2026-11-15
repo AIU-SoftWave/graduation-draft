@@ -1,129 +1,82 @@
-# important link
-https://app.notion.com/p/the-Router-meeting-10-4-3ef63e100467800ca5ccd88b1e4652e7?source=copy_link
-
 # AI-Powered Industrial Safety & Surveillance System
 
-Graduation project — an **AI-first, camera-only** automated surveillance & logistics safety system for industrial and factory sites (Egypt/MENA focused). Software + AI architecture modeled on a generic, config-driven platform (Siemens-oriented strategy) rather than a siloed point solution.
+> **No new hardware — an AI safety layer that turns the CCTV cameras a factory already owns into real-time, structured safety events; camera-only, pluggable, API-driven, and configurable per site without code.**
 
-```
-Team: 1 AI engineer + 5 software engineers
-Scope: normal RGB camera feeds only (no thermal, no RFID/UWB/BLE/GPS tags)
-```
+Graduation project (CSE493/AIE493) · [AIU-SoftWave](https://github.com/AIU-SoftWave) · Team: 1 AI engineer + 5 software engineers
 
 ---
 
-## What This Project Is
+## The problem in one paragraph
 
-An automated system that watches existing CCTV/IP camera feeds and turns what they see into **safety events, alerts, dashboards, and an AI assistant** — with no new cameras or sensors. Compute may be on-premises, in the cloud, or at the edge; the deployment model is TBD.
+Small and mid-sized factories and warehouses in Egypt and MENA already own the cameras; what they lack is a way to act on what those cameras see. CCTV is reviewed after an incident, safety checks are manual and fragmented, and the evidence needed for audits, insurance, and regulators is incomplete. Commercial AI platforms (Protex, Voxel, Intenseye) prove the capability is real — but they are closed, enterprise-priced, and have no Egyptian delivery base. Hardware alternatives (thermal cameras, RFID/UWB tags) add per-worker cost this segment cannot absorb. Result: violations go unnoticed until an audit or an accident.
 
-The system spans a broader service catalog of computer-vision detection services (PPE compliance, restricted-zone enforcement, work-at-height, fire/smoke/proximity, housekeeping, worker location), a **risk-quantification dashboard**, and an **agentic-AI chatbot layer** built on top of the events those services produce. The current BRD scopes the four core violation types and the platform layers; the rest of the detection catalog is roadmap.
+**The scale:** Egypt logged **8,091 work injuries in 2024** (363.6 per 100k workers) — **manufacturing alone accounts for 45.6%** of cases, and ~60% of all injuries are falls and collisions with objects, exactly the event types a camera can catch in real time. ([CAPMAS 2024 analysis](docs/incidents/capmas-work-injuries-2024.md))
 
-Everything is designed to be **pluggable and API-driven**: each service is an independent unit that can be dropped in and integrated via a shared event schema.
+## What we're building
 
-## Documentation
-
-- [Business Requirements Document (BRD)](docs/brd/README.md) — business objectives, scope, requirements, risks, and traceability.
-- [Market evidence: similar job listings](docs/market/similar-job-listings.md) — qualitative snapshot of 23 comparable computer-vision projects.
-
----
-
-## Roadmap — 6 GitHub Milestones
+A **config-driven platform** that converts existing RGB camera feeds into safety events — three layers, one shared backbone:
 
 ```
-Research Round 1          Research Round 2          Research Round 3   (CURRENT)
-Exploring ideas           Filtering the services   Business & technical overview
-(generic regulatory/      to the current set         + factory tour
- surveillance, not        (thermal cam services
- necessarily camera-based) filtered out — RGB only)
-        │                        │                         │
-        ▼                        ▼                         ▼
-Research Round 4          Implementation R1         Implementation R2
-Services extensive        Building individual        Integration & testing
-technical research        services (pluggable,       (unit tests + real-
-(arch/papers/solutions)   API-driven)                world validation)
+RTSP camera → YOLO (fine-tuned, shared) → ByteTrack → zone/rules engine (Shapely/PolygonZone)
+  → dwell/debounce filter → event schema → event API → alerts + risk dashboard + agentic AI
 ```
 
-### Milestone 1 — Research Round 1 (Done)
-Exploring the idea space: industrial / factory sector surveillance & regulatory detection. Broad landscape scan — not yet camera-based, included generic regulatory & surveillance concepts.
-
-### Milestone 2 — Research Round 2 (Done ✅)
-Filtering ideas down to the 11 services we have today. Thermal-camera-based services were explored and **filtered out** — the project scope was locked to **normal RGB camera-based detection only**.
-
-**Output:** the Round 2 service feasibility studies (template: problem scope, provider market survey, architecture, models & data, compute, edge cases, Egypt/MENA context, feasibility verdict). This material informed the current requirements in `docs/`.
-
-### Milestone 3 — Research Round 3 (Current)
-**Goal:** grasp the full technical and business shape of the project before implementation.
-
-**Round 3 architecture deliverable:** [`archive/Ideas/Project Master Overview/Round3_Architecture_Research.md`](archive/Ideas/Project%20Master%20Overview/Round3_Architecture_Research.md)
-
-**Technical side:**
-1. Available technical / architecture designs for AI-first systems (incl. multimodal AI integration)
-2. Our abstraction layers — what each contains internally (services/features), and where **camera feeds** and **AI models** belong
-3. Full pipeline overview (cam feed → layer → layer → …)
-4. Technical dependencies
-5. Architecture diagrams / presentation (`.ppt`, diagrams)
-6. How viAct / Voxel / Protex etc. actually operate (Protex as a case study)
-
-**Business side:**
-1. Market opportunities / investors / mentors for adoption
-2. **Factory tour** — see the real ground operations (planned)
-3. Arabian market landscape (Egypt, MENA, Europe) for this type of project
-
-### Milestone 4 — Research Round 4
-Extensive per-service technical research: current solutions, architectures, and papers for each service; finalize the technical decisions that feed the implementation milestone.
-
-### Milestone 5 — Implementation Round 1
-Build each service as an independent unit, **pluggable via API** (plug-and-play integration). Implementation starts from the research decisions of Milestone 4.
-
-### Milestone 6 — Implementation Round 2
-Integrate everything together, add unit tests per service, and validate on **real-world settings**.
-
----
-
-## Repository Structure
-
-```
-graduation-draft/
-├── docs/
-│   ├── brd/                     ← current Business Requirements Document
-│   └── market/                  ← market research and comparable job listings
-├── README.md
-└── .obsidian/                   ← local notes configuration
-```
-
----
-
-## The 11 Services (catalog)
-
-Current BRD scope: the four core violation types — missing PPE, hazardous-zone intrusion, unprotected work at height, and unsafe machine proximity — plus the dashboard and AI assistant platform. Other detection services in this catalog are roadmap; Vehicle Safety is out of scope.
-
-| Service | Verdict |
+| Layer | What it does |
 |---|---|
-| Danger / Restricted Zone Enforcement | 🟢 **92/100** — strongest & cheapest candidate |
-| Agentic AI Chatbot Layer | 🟢 **93/100** — no model training needed |
-| Risk Quantification Dashboard | 🟢 86/100 — integration backbone |
-| PPE Compliance | 🟢 strong data (SH17, Construction-PPE) |
-| Fire, Smoke & Proximity | 🟢 feasible on standard RGB |
-| Work at Height & Fall Protection | 🟡 77/100 — scope reduction recommended |
-| Worker Location & Zones | 🟡 Phase 1 feasible |
-| Access Control & Security | 🟡 Option B (count-check) feasible; face-rec blocked by law |
-| Housekeeping & Site Conditions | 🟡 less mature, heuristic-first |
-| Behavioral Unsafe Act Detection | 🟡 data-scarce, needs review |
-| Vehicle Safety | ⚪ out of scope — rule-based stub |
+| **Detection** | One shared fine-tuned YOLO-family detector + ByteTrack tracking over the existing CCTV/IP feeds |
+| **Rules** | Config-driven zones & rules (polygon zones, PPE, speeds, dwell/debounce) — site policy as configuration, not code |
+| **Output** | Structured events via API → instant alerts, risk-quantification dashboard, agentic-AI assistant, audit-ready evidence trail |
 
-## Shared Architecture (all services)
+**Principles:** camera-only (no thermal, no RFID/UWB/BLE/GPS tags, no face recognition, no autonomous shutdown) · every service pluggable via the shared event schema · compute on existing infrastructure (deployment model TBD) · honest reporting of uncertainty and coverage gaps.
 
-```
-RTSP camera → YOLO (fine-tuned, shared) → ByteTrack → zone/rules engine (Shapely/Supervision PolygonZone)
-  → dwell/debounce filter → event schema → alerts (WebSocket/SMS) + dashboard + event API
-```
+## The MVP — from a real factory, not a feature list
 
-- **Detection layer:** one shared fine-tuned YOLO-family detector (v8/v11), ByteTrack tracking
-- **Rules layer:** config-driven zones & rules (Shapely, homography mapping to floor plans)
-- **Output layer:** structured events → API → alerts, dashboard, agentic AI
-- **Compute:** training on available GPU; inference may run on on-premises servers, in the cloud, or on edge servers; deployment model TBD. No new cameras or sensors, and no mandatory edge hardware.
-- **References:** [BRD Appendix A](docs/brd/appendix-a-traceability-matrix.md) and [Appendix B](docs/brd/appendix-b-market-evidence.md)
+Gathered from requirements we sat down and collected at a factory during Research Round 3. The platform is the committed deliverable; each service is validated incrementally and prioritized by feasibility. Full scope: **[Scope, MVP & Future Scope](docs/project_overview/scope_mvp.md)**
+
+| MVP service | Feasibility |
+|---|---|
+| Access control (unauthorized presence at entries/restricted zones) | medium — well-studied detection class |
+| Housekeeping (blocked routes, spills, clutter) | medium — heuristic-first |
+| Fire detection (early visual detection + alerting) | highest risk — validated first |
+| Worker location & zones (tracking mapped to explicit zones) | most deterministic |
+| Risk Quantification Dashboard (risk by zone/shift/crew) | most deterministic — integration backbone |
+
+**Future:** agentic AI assistant (explains events, drafts reports, answers questions about camera feeds) · fire & smoke extension · behavioral/unsafe acts · work-at-height safety · fall detection.
+
+## Why us
+
+- **No hardware** — software overlay on cameras the facility already owns; nothing per-worker to buy or charge.
+- **Pluggable & API-driven** — independent services on one event schema; no rip-and-replace.
+- **Configurable** — site rules set by the customer without code (the pattern Protex proves, aimed at a different market).
+- **Evidence-first** — every event carries time, camera, zone, and clip: audit-ready by construction.
+- **Right-sized** — built and priced for the SME segment global platforms don't serve.
+
+Details: [What We Offer & How We Differ](docs/project_overview/what_we_offer.md) · [Egypt market & adopters](docs/market/egypt_market.md) · [Provider benchmark](docs/market/companies/README.md)
+
+## Where everything lives
+
+| Path | What's inside |
+|---|---|
+| [`docs/project_overview/`](docs/project_overview/README.md) | One-liner · offer & differentiators · executive summary · scope/MVP · problem context |
+| [`docs/brd/`](docs/brd/README.md) | Business Requirements Document — objectives, requirements, risks, traceability & market-evidence appendices |
+| [`docs/market/`](docs/market/README.md) | Provider benchmark (10 companies incl. Protex deep dive) · Egypt market landscape & adopters · 23-listing demand evidence |
+| [`docs/incidents/`](docs/incidents/capmas-work-injuries-2024.md) | CAPMAS 2024 work-injury statistics + incident report sheet |
+| [`docs/GP_Midterm/`](docs/GP_Midterm/) | Mid-semester evaluation + [slide-by-slide talking points](docs/GP_Midterm/midterm_talking_points.md) |
+| `archticure/` · `Porposals/` · `archive/` | Architecture research · early proposals · frozen project snapshot (legacy) |
+
+## Roadmap
+
+| # | Milestone | Status |
+|---|---|---|
+| 1 | Research Round 1 — broad idea landscape scan | ✅ Done |
+| 2 | Research Round 2 — filter to RGB-only catalog, 11 feasibility studies | ✅ Done |
+| 3 | Research Round 3 — business & technical overview + factory tour → MVP requirements | 🔵 Current |
+| 4 | Research Round 4 — per-service technical decisions (models, data, compute) | ⬜ Next |
+| 5 | Implementation Round 1 — build services, pluggable via API | ⬜ |
+| 6 | Implementation Round 2 — integration, unit tests, real-world validation | ⬜ |
+
+Mid-semester evaluation (Nov 2026) documentation: [`docs/GP_Midterm/`](docs/GP_Midterm/).
 
 ---
 
-*GitHub organization: [AIU-SoftWave](https://github.com/AIU-SoftWave) — graduation-draft repo.*
+*Internal meeting notes & history: [Notion](https://app.notion.com/p/the-Router-meeting-10-4-3ef63e100467800ca5ccd88b1e4652e7?source=copy_link) · legacy material in `archive/` and `Porposals/`.*

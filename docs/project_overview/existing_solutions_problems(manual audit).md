@@ -9,7 +9,7 @@ Factories and warehouses in Egypt and the wider MENA region typically operate sa
 
 The people affected are not only facility owners. Workers bear the physical risk; safety officers carry the detection and reporting burden; managers lack a reliable picture of site risk; and auditors, insurers, and regulators receive incomplete or inconsistent evidence.
 
-## 2.2 The operational problem
+## 2.2 The operational problem (motivation for our project)
 
 | Problem | Current reality | Consequence |
 |---|---|---|
