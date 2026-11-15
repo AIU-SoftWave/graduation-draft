@@ -20,6 +20,7 @@ This folder holds the incident and work-injury evidence used to frame the proble
 | Item | Purpose |
 |---|---|
 | [CAPMAS Work Injuries 2024](./capmas-work-injuries-2024.md) | Extracted and analyzed statistics from the official CAPMAS bulletin — headline figures, sector breakdown, and implications for the project. |
+| [Impact of the Problem](./impact.md) | What workplace injuries cost: NSC 2023 ($176.5B total), Liberty Mutual WSI ($58.74B direct), indirect-cost multipliers, and the Egypt/CAPMAS anchor. |
 | [إحصاءات إصابات العمل _ 2024_compressed.pdf](./إحصاءات%20إصابات%20العمل%20_%202024_compressed.pdf) | The raw source: CAPMAS *Annual Bulletin of Work Injuries Statistics 2024* (75 pp., Arabic/English). |
 | [Incidents_report.xlsx](./Incidents_report.xlsx) | Structured incident sheet compiled from the bulletin and field gathering. |
 

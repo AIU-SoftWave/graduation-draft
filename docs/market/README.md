@@ -21,6 +21,7 @@ This folder holds market context that supports the BRD without turning the BRD i
 | [Egypt Market](./egypt_market.md) | Overview of CV-based safety providers active in Egypt: comparison matrix, documented adopters, and market takeaways. |
 | [Companies](./companies/README.md) | Benchmark of ten providers — five international (Protex AI, viAct, Voxel, Intenseye, Siemens) and five Egyptian-market (AvidBeam, GSD, Carrot Vision, MAKKN, InfoTraff, Yellow Helmet) — with per-company deep dives, service catalogs, and a quick-comparison table. |
 | [Job Listings](./job_listings/README.md) | Snapshot of 23 Upwork and Freelancer.com listings, grouped by relevance, with budgets, skills and BRD mapping. |
+| [Impact Research](./impact.md) | Collected blog & case-study research on what AI video analytics delivers: ~30 documented vendor-reported outcomes (PPE, zones, vehicles) plus ROI/business-case blogs, with full references and caveats. Cost side lives in [`../incidents/impact.md`](../incidents/impact.md). |
 | [CAPMAS Work Injuries 2024](../incidents/capmas-work-injuries-2024.md) | Extracted Egyptian work-injury statistics for sector prioritization and problem framing. *(Moved to [`docs/incidents/`](../incidents/).)* |
 
 ### Companies folder contents
