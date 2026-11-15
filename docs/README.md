@@ -15,7 +15,7 @@ This folder holds all project documentation for the **AI-Powered Industrial Safe
 
 | Folder | Contents |
 |---|---|
-| [project_overview/](./project_overview/README.md) | Positioning — one-liner, what we offer & differentiators, executive summary, scope/MVP/future scope, problem context. |
+| [project_overview/](./project_overview/README.md) | Positioning — one-liner, what we offer & differentiators, executive summary, scope/MVP/future scope, users & roles, problem context. |
 | [brd/](./brd/README.md) | Business Requirements Document — objectives, requirements, stakeholders, risks, dependencies, traceability (Appendix A) and market evidence (Appendix B). |
 | [market/](./market/README.md) | Market research — provider benchmark (10 companies), Egypt market & adopters, job-listing demand evidence, impact & ROI research. |
 | [incidents/](./incidents/README.md) | Incident & work-injury evidence — cost of the problem (impact.md), CAPMAS 2024 analysis, source bulletin, incident sheet. |
