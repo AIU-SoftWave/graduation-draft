@@ -24,19 +24,19 @@ The MVP set comes from the requirements we sat down and gathered from a factory 
 | **Access control** | Detects and logs unauthorized presence at monitored entry points and restricted zones from existing cameras. |
 | **Housekeeping** | Flags blocked walkways/egress routes, spills, and clutter that create slip, trip, and obstruction hazards. |
 | **Fire detection** | Early visual detection of fire on camera feeds with immediate alerting — before heat sensors would trigger, if they exist at all. |
-| **Worker location & zones** | Tracks workers on camera and maps them to explicit zones (following workers as they move) — the foundation for zone-based rules and proximity events. |
 | **Risk Quantification Dashboard** | Aggregates events into per-zone, per-shift, per-crew risk views so managers can see where risk is concentrated and whether it is improving. |
 
 These services run on the shared platform pieces (detection/rules pipeline, event API, operator interface), so each is delivered as a configured rules set over the same event schema — not separate products.
 
 ### Feasibility note
 
-The platform (detection/rules pipeline, event API, operator interface) is the committed deliverable. Each MVP service is validated incrementally against real site conditions; services are prioritized by feasibility, and any that underperforms will be descoped with documented rationale and revisited in the future-scope phase. Risk varies by service: worker location & zones and the risk dashboard are the most deterministic (tracking, rules, aggregation); access control and housekeeping are well-studied detection classes; visual fire detection carries the highest false-positive risk and is validated first in conditions closest to the target sites.
+The platform (detection/rules pipeline, event API, operator interface) is the committed deliverable. Each MVP service is validated incrementally against real site conditions; services are prioritized by feasibility, and any that underperforms will be descoped with documented rationale and revisited in the future-scope phase. Risk varies by service: the risk dashboard is the most deterministic (rules, aggregation); access control and housekeeping are well-studied detection classes; visual fire detection carries the highest false-positive risk and is validated first in conditions closest to the target sites.
 
 ## Future scope
 
 | Future capability | What it adds |
 |---|---|
+| **Worker location & zones** | Tracks workers on camera and maps them to explicit zones (following workers as they move) — the foundation for zone-based rules and proximity events. |
 | **Agentic AI assistant** | Explains events, answers safety questions, and drafts reports from structured data and a regulatory corpus — and can also **see camera feeds** and answer queries about them ("what happened at dock 3 last night?"). |
 | **Fire & smoke detection** | Extends fire detection with smoke-plume recognition for earlier warning in more conditions. |
 | **Behavioral / unsafe acts** | Detects unsafe behavior (running, climbing, unsafe positioning, phone use in hazard zones) beyond object- and zone-based rules. |

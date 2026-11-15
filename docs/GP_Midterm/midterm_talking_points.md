@@ -99,8 +99,8 @@ From [existing_solutions_problems.md](../project_overview/existing_solutions_pro
 ## Slide 12 — Requirements
 
 - Gathered from a **real factory visit** (Research Round 3) — what supervisors actually flagged, not a generic list.
-- **Main functionalities (MVP):** access control, housekeeping, fire detection, worker location & zones, risk-quantification dashboard — on the shared platform (detection/rules pipeline, event API, operator interface) ([scope_mvp.md](../project_overview/scope_mvp.md)).
-- **Nice-to-have (future):** agentic AI assistant (answers questions, drafts reports, reads camera feeds), fire & smoke extension, behavioral/unsafe acts, work-at-height, fall detection.
+- **Main functionalities (MVP):** access control, housekeeping, fire detection, risk-quantification dashboard — on the shared platform (detection/rules pipeline, event API, operator interface) ([scope_mvp.md](../project_overview/scope_mvp.md)).
+- **Nice-to-have (future):** worker location & zones, agentic AI assistant (answers questions, drafts reports, reads camera feeds), fire & smoke extension, behavioral/unsafe acts, work-at-height, fall detection.
 - Feasibility note: platform is committed; each service validated incrementally and prioritized by feasibility.
 
 ## Slide 13 — Available Datasets
@@ -135,7 +135,7 @@ Map the remaining milestones to semester dates (Gantt):
 - **Research Round 4** — per-service technical decisions (models, data, compute) → weeks X–Y
 - **Implementation Round 1** — build services pluggable via API → weeks X–Y
 - **Implementation Round 2** — integration, unit tests, real-world validation → weeks X–Y
-- Deliverable markers: working MVP demo (access control + housekeeping + fire detection + worker location) on factory footage before final evaluation.
+- Deliverable markers: working MVP demo (access control + housekeeping + fire detection) on factory footage before final evaluation.
 
 ## Slide 16 — Thank You / Questions
 

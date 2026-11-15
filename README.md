@@ -38,10 +38,9 @@ Gathered from requirements we sat down and collected at a factory during Researc
 | Access control (unauthorized presence at entries/restricted zones) | medium — well-studied detection class |
 | Housekeeping (blocked routes, spills, clutter) | medium — heuristic-first |
 | Fire detection (early visual detection + alerting) | highest risk — validated first |
-| Worker location & zones (tracking mapped to explicit zones) | most deterministic |
 | Risk Quantification Dashboard (risk by zone/shift/crew) | most deterministic — integration backbone |
 
-**Future:** agentic AI assistant (explains events, drafts reports, answers questions about camera feeds) · fire & smoke extension · behavioral/unsafe acts · work-at-height safety · fall detection.
+**Future:** worker location & zones (tracking mapped to explicit zones) · agentic AI assistant (explains events, drafts reports, answers questions about camera feeds) · fire & smoke extension · behavioral/unsafe acts · work-at-height safety · fall detection.
 
 ## Why us
 

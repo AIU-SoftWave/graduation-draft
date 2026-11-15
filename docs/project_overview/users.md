@@ -6,41 +6,41 @@ tags:
   - users
   - personas
   - roles
-  - dashboard
 ---
 
 # Users & Roles
 
 ## Purpose
 
-Who uses the system and what each user does inside it. Feeds the [BRD stakeholders section](../brd/05-stakeholders.md) and **slide 11 (User Analysis)** of the [midterm talking points](../GP_Midterm/midterm_talking_points.md).
+Who uses the system, split by phase: **MVP users** (IT + Supervisor) and **future users** (Supervisor, QA, Manager). Detailed customer requirements per actor live in the CR documents (IT, Safety Supervisor, Factory General Manager).
 
-> Naming note: the "Supervisor and examiners" in the [BRD stakeholders](../brd/05-stakeholders.md) are the **graduation-project supervisors** — different from the factory Supervisor user below.
+> Naming note: the "Supervisor and examiners" in the [BRD stakeholders](../brd/05-stakeholders.md) are the **graduation-project supervisors** — different from the Safety Supervisor user below.
 
 ---
 
-## 1. Users
+## 1. MVP users
 
-| User | Primary use of the system | MVP features they touch |
-|---|---|---|
-| **Supervisor (factory supervisor)** | The main dashboard user: watches the live event feed, reads the risk-quantification dashboard (risk by zone/shift/crew), generates and reviews analytics reports, follows up on alerts and assigns actions | Risk Quantification Dashboard · event feed & alerts · reports |
-| **Maintenance (technician / maintenance staff)** | Receives and resolves facility issues the system detects (blocked routes/exit obstructions, spills, equipment-area hazards); keeps the detection pipeline healthy (camera availability, device health) | Housekeeping events · alerts → action workflow · system health |
+- **Supervisor** — monitors workplace safety day to day. Receives real-time alerts with evidence, works from one dashboard (live/recorded feeds, detection overlays, alert list), filters and searches alerts, reviews risk summaries by zone and period, exports reports, and follows up on violations. Requests configuration changes (zones, schedules, PPE, thresholds) through administrator approval.
 
-## 2. How users flow through the system
+- **IT (maintenance)** — keeps the platform running. Deploys it on existing infrastructure with no added hardware, connects and troubleshoots cameras, watches system health (streams, services, storage), handles backups, updates and user accounts. Maintains the platform but does not decide what the system monitors — that belongs to the business users.
+
+## 2. Future users
+
+Three distinct users, three separate roles:
+
+- **Supervisor** — continues as the daily operator of dashboard and alerts, with fuller configuration rights once approval workflows exist.
+
+- **QA (Safety Operator)** — a separate user; owns the safety logic: defines zones, rule types, thresholds and required PPE, and tunes rule effectiveness over time.
+
+- **Factory General Manager** — a separate user; facility-wide oversight: views the risk overview and trends, receives escalated critical events, approves high-consequence actions, reviews audit & regulatory reports, and oversees privacy and security.
+
+## 3. How users flow through the system (MVP)
 
 ```
-Cameras → CV pipeline → Rules engine → Event API ─┬─ Dashboard / analytics / reports → Supervisor
-                                                  ├─ Alerts → action items → Maintenance (resolve, close loop)
-                                                  └─ System health (cameras/devices) → Maintenance
+Cameras → CV pipeline → Rules engine → Event API ─┬─ Alerts + dashboard (feeds, overlays, search) → Supervisor
+                                                  ├─ Reports / risk summaries → Supervisor
+                                                  └─ Health & platform maintenance ←→ IT (cameras, services, storage, accounts)
 ```
-
-- The **supervisor** consumes the output: events, dashboard, analytics, reports — and follows up on what matters.
-- **Maintenance** acts on the issues events raise (clear the blocked exit, fix the hazard) and keeps the cameras/pipeline healthy so the system keeps seeing.
-
-## 3. Why these users (traceability)
-
-- The **supervisor** user answers the factory-visit requirement of a *Risk Quantification Dashboard* — "managers can't answer where risk is concentrated and why" ([executive summary](./executive_summary.md)).
-- The **maintenance** user covers the *housekeeping* MVP service end-to-end (detect → alert → resolve).
 
 ## Related
 
