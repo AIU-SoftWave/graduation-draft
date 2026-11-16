@@ -61,6 +61,7 @@ Details: [What We Offer & How We Differ](docs/project_overview/what_we_offer.md)
 | [`docs/market/`](docs/market/README.md) | Provider benchmark (10 companies incl. Protex deep dive) · Egypt market landscape & adopters · 23-listing demand evidence |
 | [`docs/incidents/`](docs/incidents/capmas-work-injuries-2024.md) | CAPMAS 2024 work-injury statistics + incident report sheet |
 | [`docs/GP_Midterm/`](docs/GP_Midterm/) | Mid-semester evaluation + [slide-by-slide talking points](docs/GP_Midterm/midterm_talking_points.md) |
+| [`demo/wireframe/`](demo/wireframe/README.md) | Clickable midterm prototype — 10 role-gated screens, scenario replay and a timed 5-minute demo script (mock data) |
 | `archticure/` · `Porposals/` · `archive/` | Architecture research · early proposals · frozen project snapshot (legacy) |
 
 ## Roadmap
