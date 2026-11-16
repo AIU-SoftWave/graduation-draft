@@ -1,0 +1,83 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultTextAlignment center
+skinparam linetype ortho
+skinparam roundcorner 12
+skinparam ArrowColor #455A64
+skinparam ArrowThickness 1.2
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam nodeBorderColor #607D8B
+skinparam nodeBackgroundColor #FFFFFF
+skinparam databaseBorderColor #607D8B
+skinparam databaseBackgroundColor #FFFFFF
+skinparam packageBorderColor #B0BEC5
+skinparam packageBackgroundColor #FFFFFF
+skinparam componentBorderColor #607D8B
+skinparam componentBackgroundColor #FFFFFF
+skinparam noteBackgroundColor #FFF8E1
+skinparam noteBorderColor #FFB300
+skinparam component<<future>> {
+  BorderStyle dashed
+  BackgroundColor #FAFAFA
+  BorderColor #B0BEC5
+}
+
+title Reference deployment - edge-first, events only upward
+
+top to bottom direction
+
+package "Factory site" as SITE {
+  package "Camera groups" as CAMS {
+    rectangle "Zone A\nCAM-01, CAM-02" as ZA
+    rectangle "Zone B\nCAM-03, CAM-04" as ZB
+  }
+
+  node "Edge node 1" as E1 {
+    component "Ingestion" as I1
+    component "YOLO + ByteTrack" as P1
+    component "Rules + event generation" as R1
+    database "Local queue" as Q1
+  }
+
+  node "Edge node 2" as E2 {
+    component "Ingestion" as I2
+    component "YOLO + ByteTrack" as P2
+    component "Rules + event generation" as R2
+    database "Local queue" as Q2
+  }
+}
+
+cloud "Central / cloud" as CLOUD {
+  component "Event API" as API
+  database "Event + evidence store" as DB
+  component "Dashboard + risk analytics" as DASH
+  component "Reports / audit" as REP
+  component "Agentic assistant\nfuture" as AI <<future>>
+  component "Model registry + monitoring" as REG
+}
+
+ZA --> I1 : RTSP
+ZB --> I2 : RTSP
+I1 --> P1
+P1 --> R1
+R1 --> Q1 : events
+I2 --> P2
+P2 --> R2
+R2 --> Q2 : events
+Q1 --> API : sync when online
+Q2 --> API
+API --> DB
+DB --> DASH
+DB --> REP
+DB ..> AI : future
+REG ..> P1 : model updates
+REG ..> P2
+
+note bottom of CLOUD
+  Reference topology. Final deployment model TBD (OD-01).
+  Raw video stays local; only events and evidence refs go up.
+end note
+
+@enduml

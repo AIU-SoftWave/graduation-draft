@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="1180px" preserveAspectRatio="none" style="width:1116px;height:1180px;" version="1.1" viewBox="0 0 1116 1180" width="1116px" zoomAndPan="magnify"><defs/><g><text fill="#000000" font-family="sans-serif" font-size="18" lengthAdjust="spacingAndGlyphs" textLength="465" x="329" y="19.2419">Reference deployment - edge-first, events only upward</text><!--MD5=[c39cc7245d04f569017b370688d76782]
+cluster SITE--><path d="M28,48.5158 L103,48.5158 A9,9 0 0 1 109,54.5158 L116,73.5838 L528,73.5838 A6,6 0 0 1 534,79.5838 L534,700.5158 A6,6 0 0 1 528,706.5158 L28,706.5158 A6,6 0 0 1 22,700.5158 L22,54.5158 A6,6 0 0 1 28,48.5158 " fill="#FFFFFF" style="stroke: #B0BEC5; stroke-width: 1.5;"/><line style="stroke: #B0BEC5; stroke-width: 1.5;" x1="22" x2="116" y1="73.5838" y2="73.5838"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="81" x="26" y="65.4818">Factory site</text><!--MD5=[4918d2ca74e5a62cc2ea5f0682dd6afd]
+cluster CAMS--><path d="M124,94.5158 L224,94.5158 A9,9 0 0 1 230,100.5158 L237,119.5838 L443,119.5838 A6,6 0 0 1 449,125.5838 L449,200.5158 A6,6 0 0 1 443,206.5158 L124,206.5158 A6,6 0 0 1 118,200.5158 L118,100.5158 A6,6 0 0 1 124,94.5158 " fill="#FFFFFF" style="stroke: #B0BEC5; stroke-width: 1.5;"/><line style="stroke: #B0BEC5; stroke-width: 1.5;" x1="118" x2="237" y1="119.5838" y2="119.5838"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="106" x="122" y="111.4818">Camera groups</text><!--MD5=[fbc87193dbaf4d95561dea2c320d4a47]
+cluster E1--><polygon fill="#FFFFFF" points="46,267.5158,56,257.5158,266,257.5158,266,672.5158,256,682.5158,46,682.5158,46,267.5158" style="stroke: #607D8B; stroke-width: 1.5;"/><line style="stroke: #607D8B; stroke-width: 1.5;" x1="256" x2="265" y1="267.5158" y2="258.5158"/><line style="stroke: #607D8B; stroke-width: 1.5;" x1="46" x2="256" y1="267.5158" y2="267.5158"/><line style="stroke: #607D8B; stroke-width: 1.5;" x1="256" x2="256" y1="267.5158" y2="682.5158"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="85" x="109.5" y="285.4818">Edge node 1</text><!--MD5=[e4f7fae6ed58524ba242bb0b0d3be6b7]
+cluster E2--><polygon fill="#FFFFFF" points="290,267.5158,300,257.5158,510,257.5158,510,672.5158,500,682.5158,290,682.5158,290,267.5158" style="stroke: #607D8B; stroke-width: 1.5;"/><line style="stroke: #607D8B; stroke-width: 1.5;" x1="500" x2="509" y1="267.5158" y2="258.5158"/><line style="stroke: #607D8B; stroke-width: 1.5;" x1="290" x2="500" y1="267.5158" y2="267.5158"/><line style="stroke: #607D8B; stroke-width: 1.5;" x1="500" x2="500" y1="267.5158" y2="682.5158"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="85" x="353.5" y="285.4818">Edge node 2</text><!--MD5=[095c389b35c647c74c44b8496323f34e]
+cluster CLOUD--><path d="M148.2931,777.368 C159.2416,754.9606 176.0206,758.1145 190.0189,774.049 C201.3819,756.3703 212.4466,756.3857 225.9778,771.6847 C238.3438,748.8902 254.2484,749.3653 267.8382,770.519 C281.6601,752.8671 295.9829,754.2766 306.4284,774.0047 C317.793,750.4226 335.0096,753.4062 348.9737,771.3407 C356.1016,751.6699 370.0523,749.2791 384.0858,764.3645 C398.0954,746.9324 410.3915,747.9059 422.3222,766.5668 C433.9773,745.2644 448.8398,745.9642 462.1991,764.877 C478.6716,744.5702 494.9801,746.9783 504.6746,771.3245 C514.7322,756.4301 528.8629,756.6241 539.5685,770.5396 C552.9971,748.6343 572.2769,753.2301 583.7894,772.5928 C593.8991,754.4597 612.2481,751.1985 622.7637,772.1885 C635.6985,756.2493 648.7774,751.2248 661.5463,772.3621 C676.6408,756.421 695.3636,758.5399 703,780.5158 C704.4958,780.7209 704.8995,781.6032 704.0836,782.8716 C722.8898,794.9844 729.0776,812.3188 706.8195,826.9789 C728.0671,837.9984 725.2445,856.6426 708.3341,869.0363 C731.628,876.7338 736.7688,893.4753 717.2386,910.3931 C734.8119,923.2279 737.0963,941.3817 716.5037,953.5668 C737.4963,968.3204 740.5006,985.7053 715.4757,999.4274 C732.2885,1014.6041 734.1797,1029.6941 711.67,1041.2966 C728.416,1053.0912 731.3214,1073.9153 708.3844,1082.5493 C728.2208,1102.1044 721.3109,1123.3792 696,1131.5158 C699.2348,1129.044 701.5872,1130.2245 702.7667,1133.8113 C691.9059,1155.749 670.818,1156.4697 657.0149,1137.0676 C645.3043,1155.2112 628.2214,1153.7907 618.0566,1135.4183 C609.6639,1151.7919 593.8232,1156.5328 582.8786,1137.9893 C574.6088,1157.4839 557.3968,1161.8994 543.302,1144.1849 C531.6397,1159.8674 517.1994,1160.5443 505.6009,1144.1099 C493.7505,1166.3916 476.2717,1168.6519 462.4093,1146.046 C452.2118,1164.1796 436.0862,1161.6364 426.4508,1145.4569 C413.6523,1162.4358 399.4213,1161.5776 388.4616,1143.4663 C376.3786,1166.6188 362.8944,1165.4624 347.1252,1147.1402 C334.8968,1162.4252 315.6327,1162.3968 306.7279,1143.2417 C294.1391,1160.2758 276.479,1161.5316 265.0335,1141.9401 C254.5017,1155.9841 238.2882,1152.8494 231.4403,1137.7008 C220.2631,1157.2117 199.2886,1154.9379 188.9422,1136.764 C168.8464,1154.1859 148.114,1151.8727 139,1124.5158 C142.2289,1125.8689 142.7829,1127.6965 140.7064,1130.5499 C121.0506,1120.6843 118.2158,1099.7679 138.1996,1087.5893 C114.3467,1072.487 118.2808,1052.8805 140.9802,1040.5287 C116.308,1032.1181 118.3731,1013.5264 134.5468,998.8161 C118.207,987.3109 115.8295,967.3781 137.2481,958.3963 C112.7844,947.1319 118.0869,926.7911 135.9227,914.2566 C117.5608,901.1125 119.9637,882.9186 138.1439,871.681 C115.9505,858.0318 113.4678,837.1329 139.0208,824.3687 C114.6051,804.3492 118.7459,786.444 146,773.5158 C148.4844,773.7528 149.1171,775.1616 148.2931,777.368 " fill="#FFFFFF" style="stroke: #B0BEC5; stroke-width: 1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="102" x="370" y="793.4818">Central / cloud</text><!--MD5=[36ef3a8f09874c0be5beaacf173b5239]
+entity ZA--><rect fill="#FEFECE" height="58.1358" rx="6" ry="6" style="stroke: #000000; stroke-width: 1.5;" width="132" x="134" y="132.5158"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="46" x="177" y="157.4818">Zone A</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="112" x="144" y="176.5497">CAM-01, CAM-02</text><!--MD5=[c3b0f6a1fe191b114573f7ceb711d4cb]
+entity ZB--><rect fill="#FEFECE" height="58.1358" rx="6" ry="6" style="stroke: #000000; stroke-width: 1.5;" width="132" x="301" y="132.5158"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="46" x="344" y="157.4818">Zone B</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="112" x="311" y="176.5497">CAM-03, CAM-04</text><!--MD5=[d34247371cdd85616717f82fcd1c7747]
+entity I1--><rect fill="#FFFFFF" height="39.0679" rx="6" ry="6" style="stroke: #607D8B; stroke-width: 1.5;" width="84" x="152" y="300.5158"/><rect fill="#FFFFFF" height="5" style="stroke: #607D8B; stroke-width: 1.5;" width="10" x="147" y="305.5158"/><rect fill="#FFFFFF" height="5" style="stroke: #607D8B; stroke-width: 1.5;" width="10" x="147" y="329.5838"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="64" x="162" y="325.4818">Ingestion</text><!--MD5=[a24ab22cd0721cba63912cb1a2e0552a]
+entity P1--><rect fill="#FFFFFF" height="39.0679" rx="6" ry="6" style="stroke: #607D8B; stroke-width: 1.5;" width="138" x="112" y="400.5158"/><rect fill="#FFFFFF" height="5" style="stroke: #607D8B; stroke-width: 1.5;" width="10" x="107" y="405.5158"/><rect fill="#FFFFFF" height="5" style="stroke: #607D8B; stroke-width: 1.5;" width="10" x="107" y="429.5838"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="118" x="122" y="425.4818">YOLO + ByteTrack</text><!--MD5=[423859321b02fb764742e96c7e691a59]
+entity R1--><rect fill="#FFFFFF" height="39.0679" rx="6" ry="6" style="stroke: #607D8B; stroke-width: 1.5;" width="188" x="62" y="500.5158"/><rect fill="#FFFFFF" height="5" style="stroke: #607D8B; stroke-width: 1.5;" width="10" x="57" y="505.5158"/><rect fill="#FFFFFF" height="5" style="stroke: #607D8B; stroke-width: 1.5;" width="10" x="57" y="529.5838"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="168" x="72" y="525.4818">Rules + event generation</text><!--MD5=[619ba7758be8fb69174a600a9c0fc583]
+entity Q1--><path d="M127.5,628.5158 C127.5,618.5158 178,618.5158 178,618.5158 C178,618.5158 228.5,618.5158 228.5,628.5158 L228.5,656.5838 C228.5,666.5838 178,666.5838 178,666.5838 C178,666.5838 127.5,666.5838 127.5,656.5838 L127.5,628.5158 " fill="#FFFFFF" style="stroke: #607D8B; stroke-width: 1.5;"/><path d="M127.5,628.5158 C127.5,638.5158 178,638.5158 178,638.5158 C178,638.5158 228.5,638.5158 228.5,628.5158 " fill="none" style="stroke: #607D8B; stroke-width: 1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="81" x="137.5" y="657.4818">Local queue</text><!--MD5=[9d5db468ab2387916b2e410f3934c6ea]
+entity I2--><rect fill="#FFFFFF" height="39.0679" rx="6" ry="6" style="stroke: #607D8B; stroke-width: 1.5;" width="84" x="332" y="300.5158"/><rect fill="#FFFFFF" height="5" style="stroke: #607D8B; stroke-width: 1.5;" width="10" x="327" y="305.5158"/><rect fill="#FFFFFF" height="5" style="stroke: #607D8B; stroke-width: 1.5;" width="10" x="327" y="329.5838"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="64" x="342" y="325.4818">Ingestion</text><!--MD5=[363690bfff83d946e49026b48e74bf54]
+entity P2--><rect fill="#FFFFFF" height="39.0679" rx="6" ry="6" style="stroke: #607D8B; stroke-width: 1.5;" width="138" x="331" y="400.5158"/><rect fill="#FFFFFF" height="5" style="stroke: #607D8B; stroke-width: 1.5;" width="10" x="326" y="405.5158"/><rect fill="#FFFFFF" height="5" style="stroke: #607D8B; stroke-width: 1.5;" width="10" x="326" y="429.5838"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="118" x="341" y="425.4818">YOLO + ByteTrack</text><!--MD5=[fdba6e7774e828d7bdf93a3c3efba6ce]
+entity R2--><rect fill="#FFFFFF" height="39.0679" rx="6" ry="6" style="stroke: #607D8B; stroke-width: 1.5;" width="188" x="306" y="500.5158"/><rect fill="#FFFFFF" height="5" style="stroke: #607D8B; stroke-width: 1.5;" width="10" x="301" y="505.5158"/><rect fill="#FFFFFF" height="5" style="stroke: #607D8B; stroke-width: 1.5;" width="10" x="301" y="529.5838"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="168" x="316" y="525.4818">Rules + event generation</text><!--MD5=[ae7c9d9b7b7b6b5bc9d711c0d705cc12]
+entity Q2--><path d="M338.5,628.5158 C338.5,618.5158 389,618.5158 389,618.5158 C389,618.5158 439.5,618.5158 439.5,628.5158 L439.5,656.5838 C439.5,666.5838 389,666.5838 389,666.5838 C389,666.5838 338.5,666.5838 338.5,656.5838 L338.5,628.5158 " fill="#FFFFFF" style="stroke: #607D8B; stroke-width: 1.5;"/><path d="M338.5,628.5158 C338.5,638.5158 389,638.5158 389,638.5158 C389,638.5158 439.5,638.5158 439.5,628.5158 " fill="none" style="stroke: #607D8B; stroke-width: 1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="81" x="348.5" y="657.4818">Local queue</text><!--MD5=[645d8587175d8f7ad110cd370775931d]
+entity API--><rect fill="#FFFFFF" height="39.0679" rx="6" ry="6" style="stroke: #607D8B; stroke-width: 1.5;" width="83" x="340.5" y="811.5158"/><rect fill="#FFFFFF" height="5" style="stroke: #607D8B; stroke-width: 1.5;" width="10" x="335.5" y="816.5158"/><rect fill="#FFFFFF" height="5" style="stroke: #607D8B; stroke-width: 1.5;" width="10" x="335.5" y="840.5838"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="63" x="350.5" y="836.4818">Event API</text><!--MD5=[f9ba5bf973e7832d2ce5ed59077b93f7]
+entity DB--><path d="M337.5,921.5158 C337.5,911.5158 423,911.5158 423,911.5158 C423,911.5158 508.5,911.5158 508.5,921.5158 L508.5,949.5838 C508.5,959.5838 423,959.5838 423,959.5838 C423,959.5838 337.5,959.5838 337.5,949.5838 L337.5,921.5158 " fill="#FFFFFF" style="stroke: #607D8B; stroke-width: 1.5;"/><path d="M337.5,921.5158 C337.5,931.5158 423,931.5158 423,931.5158 C423,931.5158 508.5,931.5158 508.5,921.5158 " fill="none" style="stroke: #607D8B; stroke-width: 1.5;"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="151" x="347.5" y="950.4818">Event + evidence store</text><!--MD5=[1d6f150eca6209a1647a729025e19db0]
+entity DASH--><rect fill="#FFFFFF" height="39.0679" rx="6" ry="6" style="stroke: #607D8B; stroke-width: 1.5;" width="197" x="155.5" y="1057.5158"/><rect fill="#FFFFFF" height="5" style="stroke: #607D8B; stroke-width: 1.5;" width="10" x="150.5" y="1062.5158"/><rect fill="#FFFFFF" height="5" style="stroke: #607D8B; stroke-width: 1.5;" width="10" x="150.5" y="1086.5838"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="177" x="165.5" y="1082.4818">Dashboard + risk analytics</text><!--MD5=[4b24aedc221b3e97617fe6f1b8a962f2]
+entity REP--><rect fill="#FFFFFF" height="39.0679" rx="6" ry="6" style="stroke: #607D8B; stroke-width: 1.5;" width="120" x="388" y="1057.5158"/><rect fill="#FFFFFF" height="5" style="stroke: #607D8B; stroke-width: 1.5;" width="10" x="383" y="1062.5158"/><rect fill="#FFFFFF" height="5" style="stroke: #607D8B; stroke-width: 1.5;" width="10" x="383" y="1086.5838"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="100" x="398" y="1082.4818">Reports / audit</text><!--MD5=[3f77536d44baa329b128c7832d6efa03]
+entity AI--><rect fill="#FAFAFA" height="77.2038" rx="6" ry="6" style="stroke: #B0BEC5; stroke-width: 1.0; stroke-dasharray: 7.0,7.0;" width="135" x="543.5" y="1038.5158"/><rect fill="#FAFAFA" height="5" style="stroke: #B0BEC5; stroke-width: 1.0; stroke-dasharray: 7.0,7.0;" width="10" x="538.5" y="1043.5158"/><rect fill="#FAFAFA" height="5" style="stroke: #B0BEC5; stroke-width: 1.0; stroke-dasharray: 7.0,7.0;" width="10" x="538.5" y="1105.7196"/><text fill="#000000" font-family="sans-serif" font-size="14" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="52" x="585" y="1063.4818">«future»</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="115" x="553.5" y="1082.5497">Agentic assistant</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="42" x="590" y="1101.6176">future</text><!--MD5=[990419b63cba6b84366a3d58a5b1d46c]
+entity REG--><rect fill="#FFFFFF" height="39.0679" rx="6" ry="6" style="stroke: #607D8B; stroke-width: 1.5;" width="209" x="458.5" y="811.5158"/><rect fill="#FFFFFF" height="5" style="stroke: #607D8B; stroke-width: 1.5;" width="10" x="453.5" y="816.5158"/><rect fill="#FFFFFF" height="5" style="stroke: #607D8B; stroke-width: 1.5;" width="10" x="453.5" y="840.5838"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacingAndGlyphs" textLength="189" x="468.5" y="836.4818">Model registry + monitoring</text><path d="M735.5,919.0158 L735.5,952.4279 A6,6 0 0 0 741.5,958.4279 L1098.5,958.4279 A6,6 0 0 0 1104.5,952.4279 L1104.5,923.0158 L1094.5,913.0158 L741.5,913.0158 A6,6 0 0 0 735.5,919.0158 " fill="#FFF8E1" style="stroke: #FFB300; stroke-width: 1.0;"/><path d="M1094.5,913.0158 L1094.5,920.0158 A3,3 0 0 0 1097.5,923.0158 L1104.5,923.0158 L1094.5,913.0158 " fill="#FFF8E1" style="stroke: #FFB300; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="346" x="741.5" y="931.9129">Reference topology. Final deployment model TBD (OD-01).</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="348" x="741.5" y="949.6189">Raw video stays local; only events and evidence refs go up.</text><!--MD5=[a3cb26f21fd624228f53099245673ea0]
+link ZA to I1--><path d="M194,190.5858 C194,190.5858 194,295.1558 194,295.1558 " fill="none" id="ZA-&gt;I1" style="stroke: #455A64; stroke-width: 1.2;"/><polygon fill="#455A64" points="194,300.1558,198,291.1558,194,295.1558,190,291.1558,194,300.1558" style="stroke: #455A64; stroke-width: 1.2;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="30" x="201" y="237.4129">RTSP</text><!--MD5=[13a80970dd2de67d46725a6bf137a88a]
+link ZB to I2--><path d="M374,190.5858 C374,190.5858 374,295.1558 374,295.1558 " fill="none" id="ZB-&gt;I2" style="stroke: #455A64; stroke-width: 1.2;"/><polygon fill="#455A64" points="374,300.1558,378,291.1558,374,295.1558,370,291.1558,374,300.1558" style="stroke: #455A64; stroke-width: 1.2;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="30" x="371" y="237.4129">RTSP</text><!--MD5=[645b2a32457f67728e3d818ba253d1e6]
+link I1 to P1--><path d="M194,339.7758 C194,339.7758 194,395.2958 194,395.2958 " fill="none" id="I1-&gt;P1" style="stroke: #455A64; stroke-width: 1.2;"/><polygon fill="#455A64" points="194,400.2958,198,391.2958,194,395.2958,190,391.2958,194,400.2958" style="stroke: #455A64; stroke-width: 1.2;"/><!--MD5=[ffe1c741aba6292500679683031bee94]
+link P1 to R1--><path d="M158,439.7758 C158,439.7758 158,495.2958 158,495.2958 " fill="none" id="P1-&gt;R1" style="stroke: #455A64; stroke-width: 1.2;"/><polygon fill="#455A64" points="158,500.2958,162,491.2958,158,495.2958,154,491.2958,158,500.2958" style="stroke: #455A64; stroke-width: 1.2;"/><!--MD5=[f1cbdc506da7cf8832a2ad42b301e122]
+link R1 to Q1--><path d="M178,539.6958 C178,539.6958 178,613.2458 178,613.2458 " fill="none" id="R1-&gt;Q1" style="stroke: #455A64; stroke-width: 1.2;"/><polygon fill="#455A64" points="178,618.2458,182,609.2458,178,613.2458,174,609.2458,178,618.2458" style="stroke: #455A64; stroke-width: 1.2;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="40" x="168" y="584.4129">events</text><!--MD5=[44f58d960eb5bb71e10db173515c319c]
+link I2 to P2--><path d="M374,339.7758 C374,339.7758 374,395.2958 374,395.2958 " fill="none" id="I2-&gt;P2" style="stroke: #455A64; stroke-width: 1.2;"/><polygon fill="#455A64" points="374,400.2958,378,391.2958,374,395.2958,370,391.2958,374,400.2958" style="stroke: #455A64; stroke-width: 1.2;"/><!--MD5=[890acb9004afab4b6f0e9dad23618d76]
+link P2 to R2--><path d="M400,439.7758 C400,439.7758 400,495.2958 400,495.2958 " fill="none" id="P2-&gt;R2" style="stroke: #455A64; stroke-width: 1.2;"/><polygon fill="#455A64" points="400,500.2958,404,491.2958,400,495.2958,396,491.2958,400,500.2958" style="stroke: #455A64; stroke-width: 1.2;"/><!--MD5=[f4cd0a7eef47484d20bd8cd10b4cf740]
+link R2 to Q2--><path d="M389,539.6958 C389,539.6958 389,613.2458 389,613.2458 " fill="none" id="R2-&gt;Q2" style="stroke: #455A64; stroke-width: 1.2;"/><polygon fill="#455A64" points="389,618.2458,393,609.2458,389,613.2458,385,609.2458,389,618.2458" style="stroke: #455A64; stroke-width: 1.2;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="40" x="391" y="584.4129">events</text><!--MD5=[6716aece9da2e3a90f5347cf9bb34670]
+link Q1 to API--><path d="M192,666.8358 C192,717.8858 192,831.5158 192,831.5158 C192,831.5158 335.3,831.5158 335.3,831.5158 " fill="none" id="Q1-&gt;API" style="stroke: #455A64; stroke-width: 1.2;"/><polygon fill="#455A64" points="340.3,831.5158,331.3,827.5158,335.3,831.5158,331.3,835.5158,340.3,831.5158" style="stroke: #455A64; stroke-width: 1.2;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="103" x="218" y="737.4129">sync when online</text><!--MD5=[1a5604bf3c5e25d4a3ba85652d2d0953]
+link Q2 to API--><path d="M382,666.7758 C382,666.7758 382,806.4258 382,806.4258 " fill="none" id="Q2-&gt;API" style="stroke: #455A64; stroke-width: 1.2;"/><polygon fill="#455A64" points="382,811.4258,386,802.4258,382,806.4258,378,802.4258,382,811.4258" style="stroke: #455A64; stroke-width: 1.2;"/><!--MD5=[b874c2a0ce20abc088b74c0c7c933d7a]
+link API to DB--><path d="M382,850.6758 C382,850.6758 382,906.1658 382,906.1658 " fill="none" id="API-&gt;DB" style="stroke: #455A64; stroke-width: 1.2;"/><polygon fill="#455A64" points="382,911.1658,386,902.1658,382,906.1658,378,902.1658,382,911.1658" style="stroke: #455A64; stroke-width: 1.2;"/><!--MD5=[5f8066ace759b2a5a6249164d8fcb9ea]
+link DB to DASH--><path d="M345,959.5158 C345,959.5158 345,1052.4558 345,1052.4558 " fill="none" id="DB-&gt;DASH" style="stroke: #455A64; stroke-width: 1.2;"/><polygon fill="#455A64" points="345,1057.4558,349,1048.4558,345,1052.4558,341,1048.4558,345,1057.4558" style="stroke: #455A64; stroke-width: 1.2;"/><!--MD5=[f64387ef37e512ea6faf9595b00058b3]
+link DB to REP--><path d="M428,959.5158 C428,959.5158 428,1052.4558 428,1052.4558 " fill="none" id="DB-&gt;REP" style="stroke: #455A64; stroke-width: 1.2;"/><polygon fill="#455A64" points="428,1057.4558,432,1048.4558,428,1052.4558,424,1048.4558,428,1057.4558" style="stroke: #455A64; stroke-width: 1.2;"/><!--MD5=[ce7fd66e0e8c655c8e8d7347aeb6ae4f]
+link DB to AI--><path d="M468,959.7558 C468,992.9558 468,1048.5158 468,1048.5158 C468,1048.5158 538.27,1048.5158 538.27,1048.5158 " fill="none" id="DB-&gt;AI" style="stroke: #455A64; stroke-width: 1.2; stroke-dasharray: 7.0,7.0;"/><polygon fill="#455A64" points="543.27,1048.5158,534.27,1044.5158,538.27,1048.5158,534.27,1052.5158,543.27,1048.5158" style="stroke: #455A64; stroke-width: 1.2;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="37" x="558" y="1004.4129">future</text><!--MD5=[ac3bfc83306af6ab2efac242866783e8]
+link REG to P1--><path d="M551.83,811.3758 C551.83,736.1458 551.83,470.5158 551.83,470.5158 C551.83,470.5158 204,470.5158 204,470.5158 C204,470.5158 204,444.6858 204,444.6858 " fill="none" id="REG-&gt;P1" style="stroke: #455A64; stroke-width: 1.2; stroke-dasharray: 7.0,7.0;"/><polygon fill="#455A64" points="204,439.6858,200,448.6858,204,444.6858,208,448.6858,204,439.6858" style="stroke: #455A64; stroke-width: 1.2;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="90" x="562" y="584.4129">model updates</text><!--MD5=[4834e59935b4f76b069aaa826bccd7e5]
+link REG to P2--><path d="M609.67,811.4958 C609.67,729.9158 609.67,420.5158 609.67,420.5158 C609.67,420.5158 474.23,420.5158 474.23,420.5158 " fill="none" id="REG-&gt;P2" style="stroke: #455A64; stroke-width: 1.2; stroke-dasharray: 7.0,7.0;"/><polygon fill="#455A64" points="469.23,420.5158,478.23,424.5158,474.23,420.5158,478.23,416.5158,469.23,420.5158" style="stroke: #455A64; stroke-width: 1.2;"/><!--MD5=[5e41eef54bca04cabcfd867adbe44e7d]
+link CLOUD to GMN41--><path d="M711.0006,935.5158 C711.0428,935.5158 711.0852,935.5158 711.1278,935.5158 C711.2129,935.5158 711.2986,935.5158 711.3849,935.5158 C711.5575,935.5158 711.7326,935.5158 711.91,935.5158 C717.5875,935.5158 725.71,935.5158 735.49,935.5158 " fill="none" id="CLOUD-GMN41" style="stroke: #455A64; stroke-width: 1.2; stroke-dasharray: 7.0,7.0;"/><!--MD5=[835493bdbbace3354987857a2c62332f]
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultTextAlignment center
+skinparam linetype ortho
+skinparam roundcorner 12
+skinparam ArrowColor #455A64
+skinparam ArrowThickness 1.2
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam nodeBorderColor #607D8B
+skinparam nodeBackgroundColor #FFFFFF
+skinparam databaseBorderColor #607D8B
+skinparam databaseBackgroundColor #FFFFFF
+skinparam packageBorderColor #B0BEC5
+skinparam packageBackgroundColor #FFFFFF
+skinparam componentBorderColor #607D8B
+skinparam componentBackgroundColor #FFFFFF
+skinparam noteBackgroundColor #FFF8E1
+skinparam noteBorderColor #FFB300
+skinparam component<<future>> {
+  BorderStyle dashed
+  BackgroundColor #FAFAFA
+  BorderColor #B0BEC5
+}
+
+title Reference deployment - edge-first, events only upward
+
+top to bottom direction
+
+package "Factory site" as SITE {
+  package "Camera groups" as CAMS {
+    rectangle "Zone A\nCAM-01, CAM-02" as ZA
+    rectangle "Zone B\nCAM-03, CAM-04" as ZB
+  }
+
+  node "Edge node 1" as E1 {
+    component "Ingestion" as I1
+    component "YOLO + ByteTrack" as P1
+    component "Rules + event generation" as R1
+    database "Local queue" as Q1
+  }
+
+  node "Edge node 2" as E2 {
+    component "Ingestion" as I2
+    component "YOLO + ByteTrack" as P2
+    component "Rules + event generation" as R2
+    database "Local queue" as Q2
+  }
+}
+
+cloud "Central / cloud" as CLOUD {
+  component "Event API" as API
+  database "Event + evidence store" as DB
+  component "Dashboard + risk analytics" as DASH
+  component "Reports / audit" as REP
+  component "Agentic assistant\nfuture" as AI <<future>>
+  component "Model registry + monitoring" as REG
+}
+
+ZA - -> I1 : RTSP
+ZB - -> I2 : RTSP
+I1 - -> P1
+P1 - -> R1
+R1 - -> Q1 : events
+I2 - -> P2
+P2 - -> R2
+R2 - -> Q2 : events
+Q1 - -> API : sync when online
+Q2 - -> API
+API - -> DB
+DB - -> DASH
+DB - -> REP
+DB ..> AI : future
+REG ..> P1 : model updates
+REG ..> P2
+
+note bottom of CLOUD
+  Reference topology. Final deployment model TBD (OD-01).
+  Raw video stays local; only events and evidence refs go up.
+end note
+
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 12:22:07 EET 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 21.0.12.1+1-1-24.04.4-Ubuntu
+Operating System: Linux
+Default Encoding: UTF-8
+Language: en
+Country: US
+--></g></svg>

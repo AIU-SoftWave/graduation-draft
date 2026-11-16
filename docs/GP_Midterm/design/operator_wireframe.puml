@@ -1,0 +1,56 @@
+@startsalt
+{+
+  <b>Safety Operations Dashboard</b> | Site: Cairo Plant 2 | Shift A | Supervisor: M. Ali | [Logout]
+  {
+    {
+      <b>Live feeds / zone map</b>
+      {#
+        [CAM-01 Entrance] | [CAM-02 Loading]
+        (red polygon: restricted) | (person box: 0.91)
+        [CAM-03 Dock 3: OFFLINE] | [CAM-04 Warehouse]
+      }
+      ..
+      <b>Risk by zone (7 days)</b>
+      Zone A  ####### 42
+      Zone B  ##### 27
+      Zone C  ## 9
+      Zone D  # 4
+      ..
+      <b>Trend (events/day)</b>
+      Mon  ######## 18
+      Tue  ########## 22
+      Wed  ####### 15
+      Thu  ########## 24
+    } | {
+      <b>Alerts</b> (12 open)
+      Filter: ^Type^ ^Zone^ ^Time^ ^Status^
+      {#
+        <b>Sev</b> | <b>Event</b> | <b>Zone</b> | <b>Time</b> | <b>Status</b>
+        <b>CRITICAL</b> | Fire | Zone B | 14:32 | Open
+        <b>HIGH</b> | Restricted zone | Zone A | 14:30 | Open
+        MED | Blocked exit | Zone C | 14:22 | Confirmed
+        LOW | Spill | Zone D | 14:10 | Dismissed
+        MED | Blocked exit | Zone C | 13:58 | Open
+        LOW | Spill | Zone A | 13:40 | Dismissed
+      }
+      ..
+      <b>Selected alert</b>
+      Type: Restricted zone entry
+      Camera: CAM-01 Entrance
+      Zone: Zone A (restricted)
+      Confidence: 0.91
+      Evidence: [snapshot] [clip]
+    }
+  }
+  ==
+  <b>Alert detail - Restricted zone (Zone A)</b>
+  {
+    {#
+      Evidence | Camera | Confidence | Rule
+      [snapshot / clip] | CAM-01 | 0.91 | zone-entry + schedule A
+    }
+    [Confirm]  [Dismiss...]  [Escalate]
+    Audit: created 14:30:04 | reviewed by M. Ali | decision logged
+  }
+}
+@endsalt
