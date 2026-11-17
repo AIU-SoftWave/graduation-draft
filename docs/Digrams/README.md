@@ -1,0 +1,40 @@
+---
+title: "Diagrams"
+status: "index"
+last_updated: "2026-11-17"
+tags:
+  - diagrams
+  - index
+---
+
+# Diagrams
+
+PlantUML diagram sets for the **AI-Powered Industrial Safety & Surveillance System**. Each folder is self-contained: `.puml` source, rendered PNG + SVG under `rendered/`, and a README with descriptions and requirement traceability.
+
+## Current set — MVP scope
+
+| Folder | Diagram | Contents |
+|---|---|---|
+| [`use_case/`](./use_case/README.md) | Use case (goal level) | 2 MVP users (Supervisor, IT/maintenance) + external systems; 4 use cases; MVP-only |
+| [`system_context/`](./system_context/README.md) | C4 Level 1 — system context | Platform as one box; cameras in (RTSP), external tools out (event API) |
+| [`container/`](./container/README.md) | C4 Level 2 — containers | 8 containers in two dashed deployment lanes (edge node, central server); backend, UI, events DB, snapshot store; MVP-only |
+| [`sequence_critical_path/`](./sequence_critical_path/README.md) | Sequence — critical path | Violation-to-alert flow: camera → detection → edge rules → buffer → Backend API → UI; offline branch; NFR-01 target pending |
+
+**Source of truth for the current set:** [`BRD_MVP_v2.md`](../BRD_MVP_v2.md) (BRD-MVP-2026-11 v2.0, 16 Nov 2026). The diagrams draw **MVP-only features** — deferred capabilities (assistant, alert actions, live/replay feeds, audit reports, RBAC, demo replay) are documented in each README as text, not drawn.
+
+## Reference material
+
+| Path | What it is |
+|---|---|
+| [`deployment_topology.puml`](./deployment_topology.puml) + `rendered/` | Reference deployment — edge-first, events only upward. Deployment model is Open item #8 (TBD); superseded in detail by the `container/` diagram's dashed lanes. |
+| Git history of `use_case/` and `system_context/` | Previous diagrams built on the formal BRD v1.3 (`docs/brd/`, 13 use cases, 7 actors) — kept as long-form reference, not the current direction. |
+
+## Scope note (deliberate, not silent)
+
+The formal BRD v1.3 and the MVP scoping documents disagree on scope (services, users, assistant). **The MVP direction governs the current diagrams**; the formal BRD remains the long-form requirements reference. This mirrors `BRD_MVP_v2.md` §8 and its open items — when the team resolves the conflicts, update both diagram sets from the winning source.
+
+## Conventions
+
+- Diagram style: white background, `#607D8B` borders, `#455A64` arrows, `#FFF8E1` notes — consistent across all sets.
+- Render: `java -jar /usr/share/plantuml/plantuml.jar -tpng|-tsvg -o rendered <file>.puml` (commands in each folder's README).
+- Every diagram element traces to requirement IDs; every README lists the trace.

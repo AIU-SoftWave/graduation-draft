@@ -1,0 +1,50 @@
+@startuml
+!include <C4/C4_Context.puml>
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultTextAlignment center
+skinparam roundcorner 12
+skinparam ArrowColor #455A64
+skinparam ArrowThickness 1.2
+skinparam noteBackgroundColor #FFF8E1
+skinparam noteBorderColor #FFB300
+
+title System Context - MVP (BRD-MVP-2026-11 v2.0)
+
+Person(sup, "Supervisor", "Reviews alerts (view-only) and risk views\nby zone, shift and crew; acts outside\nthe system (MVP-C12)")
+Person(it, "IT / maintenance", "Connects and troubleshoots cameras;\nconfigures cameras, zones and\nrule sets without code changes (FR-01, FR-19)")
+
+System(platform, "AI Safety & Surveillance\nPlatform (MVP)", "Shared detection and rules capability\n(access control, housekeeping, fire),\nstandard event interface, operator\ninterface, risk quantification dashboard")
+
+System_Ext(cameras, "Existing CCTV / IP cameras", "Source only - live RTSP feeds.\nNo new cameras or sensors (MVP-C01).\nRecorded video out of MVP (Open #10).")
+System_Ext(tools, "External alarm / dashboard /\nreporting tools", "Consume the standard event\ninterface (CR-12, FR-08, NFR-10).")
+
+Rel(sup, platform, "Views alerts and\nrisk views", "Operator interface")
+Rel(it, platform, "Connects cameras; configures\nzones and rule sets", "Configuration")
+Rel(cameras, platform, "Live RTSP\nstreams in", "RTSP")
+Rel(platform, tools, "Standard event\ninterface out", "Event API")
+
+note bottom of cameras
+  No new hardware (MVP-C01, MVP-C02).
+  Raw video stays at the source;
+  only events and snapshots
+  leave the pipeline.
+end note
+
+note bottom of tools
+  Outbound flow is events only.
+  No autonomous actions: no access
+  denial, no machinery shutdown
+  (BR-09, MVP-C03).
+end note
+
+note as N1
+  MVP boundary facts: alerts are view-only (MVP-C12);
+  no role-based access (MVP-C14, Open #6); on-premise
+  storage default (Open #7); deployment model TBD (Open #8);
+  detection is internal - self-hosted fine-tuned models
+  on an on-site edge PC. No LLM in the MVP.
+end note
+
+@enduml
