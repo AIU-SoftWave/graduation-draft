@@ -26,7 +26,7 @@ PlantUML diagram sets for the **AI-Powered Industrial Safety & Surveillance Syst
 
 | Path | What it is |
 |---|---|
-| [`deployment_topology.puml`](./deployment_topology.puml) + `rendered/` | Reference deployment — edge-first, events only upward. Deployment model is Open item #8 (TBD); superseded in detail by the `container/` diagram's dashed lanes. |
+| [`DeploymentTopologies/`](./DeploymentTopologies/README.md) + `rendered/` | Three deployment styles compared: edge–cloud, fog computing (edge gates → fog detects → cloud), cloud-based. Deployment model is Open item #8 (TBD); the `container/` diagram's dashed lanes describe the current direction. |
 | Git history of `use_case/` and `system_context/` | Previous diagrams built on the formal BRD v1.3 (`docs/brd/`, 13 use cases, 7 actors) — kept as long-form reference, not the current direction. |
 
 ## Scope note (deliberate, not silent)

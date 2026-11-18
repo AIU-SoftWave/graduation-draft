@@ -1,0 +1,61 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultTextAlignment center
+skinparam linetype ortho
+skinparam roundcorner 12
+skinparam ArrowColor #455A64
+skinparam ArrowThickness 1.2
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam nodeBorderColor #607D8B
+skinparam nodeBackgroundColor #FFFFFF
+skinparam databaseBorderColor #607D8B
+skinparam databaseBackgroundColor #FFFFFF
+skinparam packageBorderColor #B0BEC5
+skinparam packageBackgroundColor #FFFFFF
+skinparam componentBorderColor #607D8B
+skinparam componentBackgroundColor #FFFFFF
+skinparam noteBackgroundColor #FFF8E1
+skinparam noteBorderColor #FFB300
+
+title Deployment - cloud-based (all processing in the cloud)
+
+top to bottom direction
+
+package "Factory site" as SITE {
+  package "Camera groups" as CAMS {
+    rectangle "Zone A\nCAM-01, CAM-02" as ZA
+    rectangle "Zone B\nCAM-03, CAM-04" as ZB
+  }
+}
+
+cloud "Cloud" as CLOUD {
+  component "Stream gateway\n(RTSP ingest)" as GW
+  component "AI detection service\n(YOLO + ByteTrack)" as DET
+  component "Backend API\n(rules + events)" as API
+  database "Events database" as DB
+  database "Snapshot store" as SNAP
+  component "Operator web UI" as UI
+}
+
+component "External alarm / dashboard /\nreporting tools" as TOOLS #EEEEEE
+
+ZA --> GW : RTSP over WAN
+ZB --> GW : RTSP over WAN
+GW --> DET : frames
+DET --> API : detections
+API --> DB : events
+API --> SNAP : snapshots
+API --> UI : alerts + risk views
+API --> TOOLS : standard event\ninterface
+
+note bottom of CLOUD
+  All detection and rules run in the cloud.
+  Raw video crosses the WAN: simplest to
+  operate, highest bandwidth use, and the
+  most sensitive to alert latency
+  (NFR-01, target TBD - Open #2).
+end note
+
+@enduml
