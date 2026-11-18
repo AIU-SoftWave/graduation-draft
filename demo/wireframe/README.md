@@ -1,8 +1,8 @@
 # SafeSite AI — clickable wireframe
 
-A no-build, dependency-free prototype of the **AI-Powered Industrial Safety & Surveillance System** for the GP midterm (19 Nov 2026). It demonstrates the end-to-end story — detection → event → operator decision → risk → report → audit — with fully mocked data, inline SVG camera scenes and a presenter storyboard.
+A no-build, dependency-free prototype of the **AI-Powered Industrial Safety & Surveillance System** for the GP midterm (19 Nov 2026). It demonstrates the end-to-end story — detection → event → operator decision → risk → report → audit — with fully mocked data, photoreal-leaning SVG camera scenes (true perspective, lighting, workers in PPE, forklift, racking, fire and smoke) and a presenter storyboard.
 
-- **Stack:** plain HTML, CSS and classic `<script>` files. No framework, bundler, package install or network access required.
+- **Stack:** plain HTML, CSS and classic `<script>` files. No framework, bundler or package install. Inter and JetBrains Mono load from Google Fonts when online; offline it falls back to system fonts.
 - **Mock only:** there is no model, camera, broker, database or LLM behind this UI. All state lives in `window.SS.engine.state` and resets on reload.
 - **Audience:** supervisors, IT administrators, managers, auditors and QA/safety operators (role definitions from the BRD).
 
@@ -78,7 +78,7 @@ This prototype intentionally follows the MVP service set recorded in `docs/proje
 
 | Area | This prototype | Pilot target |
 |---|---|---|
-| Camera feeds | Inline SVG scenes with scripted detections | RTSP streams via edge agents |
+| Camera feeds | Perspective SVG scenes with scripted detections | RTSP streams via edge agents |
 | Detections | Hard-coded boxes/confidence values | YOLOv8s-safety on edge GPU |
 | Event bus | In-browser state + change bus | MQTT broker + durable queue |
 | Evidence storage | Demo references only | Object storage, 30-day retention |
@@ -90,10 +90,10 @@ This prototype intentionally follows the MVP service set recorded in `docs/proje
 ```
 demo/wireframe/
 ├── index.html              app shell and script order
-├── assets/styles.css       dark industrial theme, layout, responsive rules
+├── assets/styles.css       graphite + cobalt theme, camera post-processing, layout, responsive rules
 └── js/
     ├── data.js             seed site, zones, cameras, rules, services, events, reports, audit
-    ├── scenes.js           inline SVG camera scenes, zone polygons, detection overlays
+    ├── scenes.js           perspective camera scenes (pinhole model), zone/detection overlays
     ├── engine.js           state, simulator, risk analytics, audit, export/reset APIs
     ├── components.js       icons, badges, tables, charts, modal, toast, chrome
     ├── app.js              hash router, role gating, simulator tick, auto-refresh
@@ -105,7 +105,7 @@ All modules attach to a single `window.SS` namespace. Screens expose `{ title, r
 ## Known limitations
 
 - State is in memory; a reload or **Reset demo data** returns to the seed state. Exports are browser downloads generated from the same mock state.
-- Camera scenes are stylised SVG (`js/scenes.js`) rather than external image/video assets, so the demo works offline and under `file://`.
+- Camera scenes are generated SVG (`js/scenes.js`) rather than external image/video assets, so the demo works offline and under `file://`. Each scene uses a pinhole camera model in metres; detection boxes and zone polygons in `data.js` come from `SS.scenes.layout()`. If you move an object in a scene, re-run that function and copy the new coordinates into `data.js`.
 - The assistant explains *how* it is grounded but is intentionally not an LLM; answers are deterministic templates over `SS.engine.state`.
 - RBAC is client-side only and exists to demonstrate the UX and audit behavior, not to secure data.
 - Layout targets 1366×768 and above; responsive fallbacks are included down to 390 px for tablet/mobile review.

@@ -193,7 +193,7 @@
     const line = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
     const area = line + ' L ' + pts[pts.length - 1][0].toFixed(1) + ' ' + (height - pad.b) + ' L ' + pts[0][0].toFixed(1) + ' ' + (height - pad.b) + ' Z';
     const uid = 'chart' + (chartArea.seq++);
-    const color = opts.color || '#2dd4bf';
+    const color = opts.color || '#5b8cff';
     let grid = '';
     for (let g = 0; g <= 3; g++) {
       const y = pad.t + (g / 3) * (height - pad.t - pad.b);
@@ -249,7 +249,7 @@
         offset += len;
       });
     } else {
-      segs = '<circle r="' + radius + '" cx="70" cy="70" fill="none" stroke="#26384a" stroke-width="16"/>';
+      segs = '<circle r="' + radius + '" cx="70" cy="70" fill="none" stroke="#253041" stroke-width="16"/>';
     }
     return '<div class="donut-wrap">' +
       '<svg viewBox="0 0 140 140" class="donut" role="img" aria-label="' + esc(opts.label || 'Distribution') + '">' + segs +

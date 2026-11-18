@@ -84,11 +84,11 @@
   };
 
   const eventTypes = {
-    fire: { label: 'Fire / smoke', short: 'Fire', icon: 'flame', service: 'fire', sev: 'critical', color: '#f2555a', tone: 'red' },
-    intrusion: { label: 'Restricted-zone entry', short: 'Intrusion', icon: 'shield', service: 'access', sev: 'high', color: '#f59e42', tone: 'orange' },
-    blocked_exit: { label: 'Blocked exit / route', short: 'Blocked exit', icon: 'door', service: 'housekeeping', sev: 'medium', color: '#f5c451', tone: 'amber' },
-    spill: { label: 'Spill detected', short: 'Spill', icon: 'drop', service: 'housekeeping', sev: 'medium', color: '#4aa8ff', tone: 'blue' },
-    clutter: { label: 'Clutter / obstruction', short: 'Clutter', icon: 'box', service: 'housekeeping', sev: 'low', color: '#8fa3b8', tone: 'slate' }
+    fire: { label: 'Fire / smoke', short: 'Fire', icon: 'flame', service: 'fire', sev: 'critical', color: '#f04444', tone: 'red' },
+    intrusion: { label: 'Restricted-zone entry', short: 'Intrusion', icon: 'shield', service: 'access', sev: 'high', color: '#fb7d2c', tone: 'orange' },
+    blocked_exit: { label: 'Blocked exit / route', short: 'Blocked exit', icon: 'door', service: 'housekeeping', sev: 'medium', color: '#fbbf24', tone: 'amber' },
+    spill: { label: 'Spill detected', short: 'Spill', icon: 'drop', service: 'housekeeping', sev: 'medium', color: '#38bdf8', tone: 'blue' },
+    clutter: { label: 'Clutter / obstruction', short: 'Clutter', icon: 'box', service: 'housekeeping', sev: 'low', color: '#94a3b8', tone: 'slate' }
   };
 
   const users = [
@@ -142,8 +142,8 @@
       resolution: '1080p', fps: 15, bitrate: '2.4 Mbps', edge: 'edge-zone-a-01', uptime: '18d 04h',
       lastFrame: 'just now', model: 'yolov8s-safety v0.3.1', rtsp: 'rtsp://10.20.4.11:554/stream1',
       detections: [
-        { type: 'person', label: 'person', conf: 0.93, x: 976, y: 400, w: 98, h: 244 },
-        { type: 'person', label: 'person', conf: 0.87, x: 610, y: 428, w: 82, h: 205 }
+        { type: 'person', label: 'person', conf: 0.93, x: 1095, y: 616, w: 84, h: 209 },
+        { type: 'person', label: 'person', conf: 0.87, x: 550, y: 580, w: 69, h: 173 }
       ]
     },
     {
@@ -151,8 +151,8 @@
       resolution: '1080p', fps: 15, bitrate: '2.7 Mbps', edge: 'edge-zone-a-01', uptime: '18d 04h',
       lastFrame: 'just now', model: 'yolov8s-safety v0.3.1', rtsp: 'rtsp://10.20.4.12:554/stream1',
       detections: [
-        { type: 'person', label: 'person', conf: 0.91, x: 744, y: 408, w: 90, h: 225 },
-        { type: 'vehicle', label: 'forklift', conf: 0.88, x: 1012, y: 505, w: 318, h: 256 }
+        { type: 'person', label: 'person', conf: 0.91, x: 712, y: 443, w: 83, h: 208 },
+        { type: 'vehicle', label: 'forklift', conf: 0.88, x: 1083, y: 409, w: 450, h: 327 }
       ]
     },
     {
@@ -166,8 +166,8 @@
       resolution: '1080p', fps: 15, bitrate: '2.2 Mbps', edge: 'edge-zone-a-01', uptime: '18d 04h',
       lastFrame: 'just now', model: 'yolov8s-safety v0.3.1', rtsp: 'rtsp://10.20.4.14:554/stream1',
       detections: [
-        { type: 'person', label: 'person', conf: 0.86, x: 766, y: 388, w: 92, h: 228 },
-        { type: 'spill', label: 'spill', conf: 0.78, x: 578, y: 688, w: 238, h: 98, shape: 'ellipse' }
+        { type: 'person', label: 'person', conf: 0.86, x: 774, y: 486, w: 78, h: 195 },
+        { type: 'spill', label: 'spill', conf: 0.78, x: 595, y: 709, w: 260, h: 114, shape: 'ellipse' }
       ]
     },
     {
@@ -175,8 +175,8 @@
       resolution: '1080p', fps: 15, bitrate: '1.9 Mbps', edge: 'edge-zone-a-02', uptime: '6d 11h',
       lastFrame: 'just now', model: 'yolov8s-safety v0.3.1', rtsp: 'rtsp://10.20.4.15:554/stream1',
       detections: [
-        { type: 'blocked', label: 'blocked route', conf: 0.84, x: 794, y: 570, w: 282, h: 205 },
-        { type: 'person', label: 'person', conf: 0.90, x: 596, y: 452, w: 84, h: 196 }
+        { type: 'blocked', label: 'blocked route', conf: 0.84, x: 727, y: 476, w: 269, h: 194 },
+        { type: 'person', label: 'person', conf: 0.90, x: 587, y: 491, w: 92, h: 229 }
       ]
     },
     {
@@ -184,37 +184,37 @@
       resolution: '1080p', fps: 15, bitrate: '2.5 Mbps', edge: 'edge-zone-a-02', uptime: '6d 11h',
       lastFrame: 'just now', model: 'yolov8s-safety v0.3.1', rtsp: 'rtsp://10.20.4.16:554/stream1',
       detections: [
-        { type: 'person', label: 'person', conf: 0.89, x: 696, y: 406, w: 94, h: 232 },
-        { type: 'fire', label: 'fire / smoke', conf: 0.87, x: 1078, y: 356, w: 216, h: 226 }
+        { type: 'person', label: 'person', conf: 0.89, x: 651, y: 484, w: 84, h: 211 },
+        { type: 'fire', label: 'fire / smoke', conf: 0.87, x: 936, y: 283, w: 240, h: 285 }
       ]
     }
   ];
 
   const zones = [
     {
-      id: 'Z-ENT', name: 'Entrance & gate', short: 'Entrance', type: 'access', color: '#4aa8ff',
+      id: 'Z-ENT', name: 'Entrance & gate', short: 'Entrance', type: 'access', color: '#38bdf8',
       cameraIds: ['CAM-01'], schedule: '22:00–06:00', description: 'Main gate, pedestrian entry and guard post.',
-      polygon: [[898, 356], [1372, 340], [1404, 704], [854, 724]]
+      polygon: [[650, 527], [1017, 527], [1365, 795], [409, 795]]
     },
     {
-      id: 'Z-DOCK', name: 'Loading dock', short: 'Loading dock', type: 'restricted', color: '#f2555a',
+      id: 'Z-DOCK', name: 'Loading dock', short: 'Loading dock', type: 'restricted', color: '#f04444',
       cameraIds: ['CAM-02', 'CAM-03'], schedule: '08:00–18:00', description: 'Truck bay and forklift movement area.',
-      polygon: [[494, 330], [1244, 314], [1294, 782], [452, 798]]
+      polygon: [[437, 548], [1163, 548], [1507, 782], [93, 782]]
     },
     {
-      id: 'Z-WH', name: 'Warehouse aisle', short: 'Warehouse', type: 'housekeeping', color: '#f5c451',
+      id: 'Z-WH', name: 'Warehouse aisle', short: 'Warehouse', type: 'housekeeping', color: '#fbbf24',
       cameraIds: ['CAM-04'], schedule: '24/7', description: 'Main picking aisle between rack rows.',
-      polygon: [[552, 378], [1056, 358], [1098, 828], [518, 846]]
+      polygon: [[713, 522], [887, 522], [1051, 884], [549, 884]]
     },
     {
-      id: 'Z-EXIT', name: 'Exit route', short: 'Exit route', type: 'exit', color: '#3ddc97',
+      id: 'Z-EXIT', name: 'Exit route', short: 'Exit route', type: 'exit', color: '#22c55e',
       cameraIds: ['CAM-05'], schedule: '24/7', description: 'Emergency egress corridor and rear exit door.',
-      polygon: [[668, 378], [978, 362], [1008, 842], [632, 856]]
+      polygon: [[671, 572], [929, 572], [1112, 874], [488, 874]]
     },
     {
-      id: 'Z-CHEM', name: 'Chemical store', short: 'Chemical store', type: 'fire', color: '#f59e42',
+      id: 'Z-CHEM', name: 'Chemical store', short: 'Chemical store', type: 'fire', color: '#fb7d2c',
       cameraIds: ['CAM-06'], schedule: '24/7', description: 'Flammable storage, drums and electrical panel.',
-      polygon: [[416, 298], [1268, 288], [1298, 798], [398, 812]]
+      polygon: [[392, 567], [1208, 567], [1592, 880], [8, 880]]
     }
   ];
 

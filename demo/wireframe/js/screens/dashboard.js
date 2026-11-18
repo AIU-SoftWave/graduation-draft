@@ -102,7 +102,7 @@
         ui.card({
           title: 'Event trend', subtitle: 'Events per day · last 7 days',
           actions: '<span class="badge tone-teal soft">' + ui.icon('activity', 12) + ' ' + trend.values.reduce(function (a, b) { return a + b; }, 0) + ' events</span>',
-          body: ui.chartArea(trend, { color: '#2dd4bf', height: 190, label: 'Events per day' })
+          body: ui.chartArea(trend, { color: '#5b8cff', height: 190, label: 'Events per day' })
         }) +
         '</div>' +
         '</div>' +
