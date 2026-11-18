@@ -9,6 +9,8 @@ skinparam noteBorderColor #FFB300
 
 title Containers - Fog (edge / fog / cloud) (MVP)
 
+left to right direction
+
 Person(sup, "Supervisor", "Reviews alerts (view-only)\nand risk views by zone,\nshift and crew (MVP-C12)")
 Person(it, "IT / maintenance", "Connects cameras; configures\ncameras, zones and rule sets\nwithout code changes")
 
@@ -50,7 +52,7 @@ Rel(api, eventsdb, "Persists events")
 Rel(api, snaps, "Persists snapshots")
 Rel(ui, api, "Alerts, risk views, config", "HTTP")
 Rel(api, tools, "Standard event\ninterface out", "Event API")
-Rel(sup, ui, "Views alerts\nand risk views")
+sup -up-> ui : Views alerts\nand risk views
 Rel(it, ui, "Connects cameras;\nconfigures zones, rule sets")
 Rel(it, fogui, "On-site maintenance\nand config")
 

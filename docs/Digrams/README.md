@@ -17,7 +17,7 @@ PlantUML diagram sets for the **AI-Powered Industrial Safety & Surveillance Syst
 |---|---|---|
 | [`use_case/`](./use_case/README.md) | Use case (goal level) | 2 MVP users (Supervisor, IT/maintenance) + external systems; 4 use cases; MVP-only |
 | [`system_context/`](./system_context/README.md) | C4 Level 1 — system context | Platform as one box; cameras in (RTSP), external tools out (event API) |
-| [`container/`](./container/README.md) | C4 Level 2 — containers | 8 containers in two dashed deployment lanes (edge node, central server); backend, UI, events DB, snapshot store; MVP-only |
+| [`container/`](./container/README.md) | C4 Level 2 — containers | Three deployment views: edge/cloud split, cloud-based, fog (edge/fog/cloud); events DB, snapshot store, backend, UIs; MVP-only |
 | [`sequence_critical_path/`](./sequence_critical_path/README.md) | Sequence — critical path | Violation-to-alert flow: camera → detection → edge rules → buffer → Backend API → UI; offline branch; NFR-01 target pending |
 
 **Source of truth for the current set:** [`BRD_MVP_v2.md`](../BRD_MVP_v2.md) (BRD-MVP-2026-11 v2.0, 16 Nov 2026). The diagrams draw **MVP-only features** — deferred capabilities (assistant, alert actions, live/replay feeds, audit reports, RBAC, demo replay) are documented in each README as text, not drawn.
