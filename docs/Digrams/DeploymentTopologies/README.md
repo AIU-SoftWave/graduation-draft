@@ -17,6 +17,7 @@ Three deployment styles for the same MVP platform ([`../../BRD_MVP_v2.md`](../..
 | Edge–cloud (reference) | [`deployment_topology.puml`](./deployment_topology.puml) | `rendered/deployment_topology.png` / `.svg` | Detection and rules run on edge nodes at the site; only events and evidence refs go to the cloud. Lowest bandwidth, most on-site compute. |
 | Cloud-based | [`deployment_cloud_based.puml`](./deployment_cloud_based.puml) | `rendered/deployment_cloud_based.png` / `.svg` | All processing in the cloud; cameras stream over the WAN. Simplest to operate, highest bandwidth, most sensitive to alert latency. |
 | Fog computing | [`deployment_fog_computing.puml`](./deployment_fog_computing.puml) | `rendered/deployment_fog_computing.png` / `.svg` | Three tiers: edge boxes gate on scene change, the on-site fog node runs detection + rules, the cloud stores and presents. Middle ground on bandwidth and complexity. |
+| One-glance comparison (slide) | [`deployment_styles_comparison.puml`](./deployment_styles_comparison.puml) | `rendered/deployment_styles_comparison.png` / `.svg` | Each style as a self-contained card: verdict badge (recommended / fallback / rejected), mini topology, pros/cons footer. Intended for the midterm design slide. |
 
 ## Tier split (fog style)
 
@@ -40,6 +41,7 @@ Three deployment styles for the same MVP platform ([`../../BRD_MVP_v2.md`](../..
 java -jar /usr/share/plantuml/plantuml.jar -tpng -o rendered deployment_topology.puml
 java -jar /usr/share/plantuml/plantuml.jar -tpng -o rendered deployment_cloud_based.puml
 java -jar /usr/share/plantuml/plantuml.jar -tpng -o rendered deployment_fog_computing.puml
+java -jar /usr/share/plantuml/plantuml.jar -tpng -o rendered deployment_styles_comparison.puml
 ```
 
 SVG: same commands with `-tsvg`.

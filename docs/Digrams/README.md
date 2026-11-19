@@ -1,7 +1,7 @@
 ---
 title: "Diagrams"
 status: "index"
-last_updated: "2026-11-17"
+last_updated: "2026-11-18"
 tags:
   - diagrams
   - index
@@ -26,7 +26,7 @@ PlantUML diagram sets for the **AI-Powered Industrial Safety & Surveillance Syst
 
 | Path | What it is |
 |---|---|
-| [`DeploymentTopologies/`](./DeploymentTopologies/README.md) + `rendered/` | Three deployment styles compared: edge–cloud, fog computing (edge gates → fog detects → cloud), cloud-based. Deployment model is Open item #8 (TBD); the `container/` diagram's dashed lanes describe the current direction. |
+| [`DeploymentTopologies/`](./DeploymentTopologies/README.md) + `rendered/` | Three deployment styles compared: edge–cloud, fog computing (edge gates → fog detects → cloud), cloud-based — plus a one-glance comparison card diagram (recommended / fallback / rejected) for the midterm. Deployment model is Open item #8 (TBD); the `container/` diagram's dashed lanes describe the current direction. |
 | Git history of `use_case/` and `system_context/` | Previous diagrams built on the formal BRD v1.3 (`docs/brd/`, 13 use cases, 7 actors) — kept as long-form reference, not the current direction. |
 
 ## Scope note (deliberate, not silent)
