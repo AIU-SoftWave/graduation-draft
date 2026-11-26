@@ -1,43 +1,114 @@
 @startuml
-!include <C4/C4_Container.puml>
-
-skinparam backgroundColor #FFFFFF
+left to right direction
+skinparam componentStyle uml2
 skinparam shadowing false
-skinparam defaultTextAlignment center
-skinparam noteBackgroundColor #FFF8E1
-skinparam noteBorderColor #FFB300
-
-title Containers - Cloud-based (MVP)
-
-Person(sup, "Supervisor", "Reviews alerts (view-only)\nand risk views by zone,\nshift and crew (MVP-C12)")
-Person(it, "IT / maintenance", "Connects cameras; configures\ncameras, zones and rule sets\nwithout code changes")
-
-System_Ext(cameras, "Existing CCTV / IP cameras", "Source only - live RTSP feeds.\nNo new hardware (MVP-C01).\nRecorded video out of MVP (Open #10).")
-System_Ext(tools, "External alarm / dashboard /\nreporting tools", "Consume the standard event\ninterface (CR-12, FR-08, NFR-10).")
-
-System_Boundary(platform, "AI Safety & Surveillance Platform (MVP)", "Shared detection and rules capability, standard event interface, operator interface, risk quantification dashboard") {
-
-rectangle "CLOUD tier - central, all containers\ndeployment model TBD (Open #8)" as CLOUD #FFFFFF;line.dashed {
-  Container(gw, "Ingestion gateway", "service", "Connects live RTSP feeds over the WAN\nand reports source status (FR-01)")
-  Container(det, "AI detection service", "service", "Self-hosted fine-tuned models:\nYOLO + ByteTrack (FR-02)")
-  Container(api, "Backend API", "service", "Rule sets: access (FR-04), housekeeping\n(FR-26), fire (FR-25). Standard event\ninterface (FR-08, NFR-10); operator\nendpoints (FR-11, FR-12); risk\naggregation (FR-14); config (FR-19)")
-  ContainerDb(eventsdb, "Events database", "database", "Structured events\n(FR-09; retention Open #15)")
-  ContainerDb(snaps, "Snapshot store", "object store (TBD)", "One snapshot per alert\n(CR-02, FR-07, FR-09)")
-  Container(ui, "Operator web UI", "web app", "Alerts view-only (FR-11);\nrisk views (FR-12, FR-14);\nconfig screens (FR-19)")
+skinparam defaultFontName Segoe UI
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #334155
+skinparam nodesep 24
+skinparam ranksep 65
+skinparam port {
+  BackgroundColor #FFFFFF
+  BorderColor #1E3A8A
+}
+skinparam actor {
+  BackgroundColor #DBEAFE
+  BorderColor #1E3A8A
+}
+skinparam packageStyle rectangle
+skinparam package {
+  BackgroundColor #F8FAFC
+  BorderColor #94A3B8
+  FontColor #1E293B
+}
+skinparam component {
+  BackgroundColor #EFF6FF
+  BorderColor #1D4ED8
+  BackgroundColor<<service>> #FFFFFF
+  BorderColor<<service>> #2563EB
+  BackgroundColor<<webapp>> #EFF6FF
+  BorderColor<<webapp>> #1D4ED8
+  BackgroundColor<<external>> #F1F5F9
+  BorderColor<<external>> #475569
+}
+skinparam interface {
+  BackgroundColor #FFFFFF
+  BorderColor #1E3A8A
+}
+skinparam database {
+  BackgroundColor #F1F5F9
+  BorderColor #334155
 }
 
+title Level 1: Container Diagram - Cloud-Based (MVP)
+
+actor "Supervisor" as sup
+actor "IT / Maintenance" as it
+component "Existing CCTV / IP Cameras\n(Live RTSP; MVP-C01)" as cameras <<external>>
+
+sup -[hidden]right- it
+it -[hidden]right- cameras
+
+interface "IAlertView" as i_alerts
+interface "IRiskView" as i_risk
+interface "IPlatformConfig" as i_config
+
+i_alerts -[hidden]right- i_risk
+i_risk -[hidden]right- i_config
+
+component "<<system>>\nAI Safety & Surveillance Platform (MVP)" as platform {
+  portin " " as p_alerts
+  portin " " as p_risk
+  portin " " as p_config
+  portin " " as p_rtsp
+  portout " " as p_events
+
+  package "Cloud Tier — Central (All Containers)\n[Placement TBD — Open #8]" as g_cloud {
+    component "Operator Web UI\n(Alerts view-only, Risk views,\nConfig screens)" as ui <<webapp>>
+    component "Ingestion Gateway\n(WAN RTSP ingest & status;\nFR-01)" as gw <<service>>
+    component "AI Detection Service\n(YOLO + ByteTrack; FR-02)" as det <<service>>
+    component "Backend API\n(Rule Sets + Event Interface +\nOperator, Risk & Config APIs)" as api <<service>>
+    database "Events Database\n(Structured events; FR-09)" as eventsdb <<database>>
+    database "Snapshot Store\n(Object store — 1 per alert)" as snaps <<database>>
+  }
+
+  ' Internal boundary delegations
+  p_rtsp -- gw
+  p_config -- ui
+  p_alerts -- ui
+  p_risk -- ui
+  api -- p_events
+
+  ' Internal ball-and-socket assembly connectors
+  gw -(0- det : IFrameIngest
+  det -(0- api : IDetectionIngest
+  ui -(0- api : IOperatorAPI
+  api -(0- eventsdb : IEventPersistence
+  api -(0- snaps : ISnapshotPersistence
 }
 
-Rel(cameras, gw, "Live RTSP in", "RTSP / WAN")
-Rel(gw, det, "Frames")
-Rel(det, api, "Tracks and detections")
-Rel(api, eventsdb, "Persists events")
-Rel(api, snaps, "Persists snapshots")
-Rel(ui, api, "Alerts, risk views, config", "HTTP")
-Rel(api, tools, "Standard event\ninterface out", "Event API")
-Rel(sup, ui, "Views alerts\nand risk views")
-Rel(it, ui, "Connects cameras;\nconfigures zones, rule sets")
+component "External Alarm / Dashboard /\nReporting Tools\n(CR-12, FR-08, NFR-10)" as tools <<external>>
 
-SHOW_LEGEND()
+' External boundary connectors
+cameras -0)- p_rtsp : IRtspStream
 
+it --( i_config
+i_config -- p_config
+
+sup --( i_alerts
+i_alerts -- p_alerts
+
+sup --( i_risk
+i_risk -- p_risk
+
+p_events -0)- tools : IStandardEvent
+
+legend bottom
+  |= Symbol |= UML 2.x Meaning |
+  | <<service>> / <<webapp>> | Deployed service / web app container |
+  | <<database>> / <<external>> | Owned data store / external system |
+  | Square on boundary | Boundary port (portin left / portout right) |
+  | Lollipop O / Socket ( | Provided / required interface |
+  | -(0- / -0)- | Ball-and-socket assembly connector (requiring <-> providing) |
+endlegend
 @enduml

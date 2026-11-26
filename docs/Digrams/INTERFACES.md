@@ -1,0 +1,342 @@
+---
+title: "UML Interface Catalog & Contract Specification — MVP"
+status: "current"
+last_updated: "2026-11-26"
+tags:
+  - architecture
+  - diagrams
+  - interfaces
+  - uml2
+  - mvp
+---
+
+# UML Interface Catalog & Contract Specification (MVP)
+
+**Project:** AI-Powered Industrial Safety & Surveillance System  
+**Source of Truth:** [`BRD_MVP_v2.md`](../BRD_MVP_v2.md) (Document `BRD-MVP-2026-11` v2.0, 16 November 2026)  
+**Companion Diagrams:** [Diagrams Index](./README.md) · [Level 0 System Context](./system_context/README.md) · [Level 1 Containers](./container/README.md) · [Level 2 Components](./C&C/README.md)
+
+> [!IMPORTANT]
+> **MVP Scope & Architectural Guardrails (`BRD_MVP_v2.md` §4 & §7.1)**
+> Every interface in this specification strictly reflects the **MVP-only** boundary. The following constraints govern all contracts:
+> - **View-only alerts (`MVP-C12`):** Supervisors review alerts and act outside the system. No confirm, dismiss, escalate, or action-record endpoints exist in the MVP.
+> - **No autonomous actions (`BR-09`, `MVP-C03`):** Outbound integrations emit safety events only — no access denial, relay actuation, or machinery shutdown.
+> - **No RBAC (`MVP-C14`):** Single shared platform access; no user-account, role, or approval-workflow interfaces in the MVP (`Open #6`).
+> - **No live or replay video viewing (`MVP-C13`, `Open #10`):** Live RTSP streams enter the detection pipeline only; operators see one evidence snapshot per alert (`CR-02`, `Open #4`), never raw video streams or recorded playback.
+> - **Existing cameras only (`MVP-C01`, `MVP-C02`):** No new cameras/sensors, no thermal imaging, no RFID/UWB/BLE/GPS tags, and no face recognition or identity tracking (`Open #7`).
+> - **No LLM / agentic assistant:** Future scope (§4.3); no LLM API interfaces exist in the MVP.
+> - **Single-site, no ERP/WMS (`MVP-C04`, `MVP-C05`):** Multi-site federation and ERP/WMS connectors are out of scope.
+> - **Event versioning deferred (`Open #13`) & latency default (`Open #2`):** MVP documents the concrete event fields and defers formal schema versioning; alert latency uses the proposed default `p95 ≤ 5 s` until confirmed during validation.
+
+---
+
+## 1. Overview & UML 2.x Reading Guide
+
+All architecture diagrams in this repository use native **UML 2.x** notation (`skinparam componentStyle uml2` in PlantUML `1.2023+`, tested on `1.2026.10`) across three structural zoom levels:
+
+- **Level 0 — System Context (`system_context/`):** Platform as a single `<<system>>` box showing human actors, `<<external>>` systems, and system boundary interfaces.
+- **Level 1 — Container Views (`container/`):** Internal `<<service>>`, `<<web app>>`, and `<<database>>` containers across three deployment topologies (Edge/Cloud split, Cloud-based, Fog), pending deployment selection (`Open #8`).
+- **Level 2 — Component Views (`C&C/`):** Internal `<<component>>` decomposition of the Edge Node (`edgeComponent.puml`) and Central Backend API (`backendApiComponent.puml`).
+
+### UML 2.x Notation Primitives
+
+| Notation | PlantUML Syntax | Semantics |
+| --- | --- | --- |
+| **Provided Interface (Lollipop `O`)** | `iface -- port` or ball end of `-(0-` | A contract **offered** by a system, container, or component. Always attached to the **provider**. |
+| **Required Interface (Socket `(`)** | `actor --( iface` or socket end of `-(0-` | A contract **consumed** by an actor, container, or component. Always attached to the **consumer**. |
+| **Assembly Connector** | `consumer -(0- provider : IName` | Binds a consumer's required socket `(` directly to a provider's lollipop `O` under interface `IName`. |
+| **Boundary Ports** | `portin " "` / `portout " "` | Explicit interaction points sitting on the edge of a `<<system>>` or `<<container>>` boundary. Every interface crossing a boundary attaches to a port. |
+
+### Port & Interface Consistency Invariant (Level 0 → Level 1 → Level 2)
+
+1. **Level 0 → Level 1 Refinement:** Every boundary interface (`IAlertView`, `IRiskView`, `IPlatformConfig`, `ILocalSiteOps`, `IRtspStream`, `IStandardEvent`) declared on the `<<system>>` box at Level 0 appears identically on the `<<system>>` boundary at Level 1 and delegates cleanly to a specific container inside the boundary.
+2. **Level 1 → Level 2 Refinement:** Every inter-container interface touching a container at Level 1 (e.g., `IEventSync`, `IConfigSync`, `IOperatorAPI`, `IEventPersistence`, `ISnapshotPersistence`, `IStandardEvent` for `Backend API`; `IRtspStream`, `ILocalEdgeAPI`, `IConfigSync`, `ILocalBuffer`, `IEventSync` for the Edge Node) appears as a `portin` or `portout` on that container's Level 2 boundary and delegates to the owning internal `<<component>>`.
+3. **Strict Tier Isolation:** Edge and Fog containers never access central databases directly (`IEventPersistence`, `ISnapshotPersistence`); all site-to-central traffic flows strictly through `Backend API` via `IEventSync` and `IConfigSync`. No event bus is introduced in the MVP.
+
+---
+
+## 2. Master Interface Summary Matrix
+
+| Interface | Level(s) | Provider | Consumer(s) | Protocol / Transport | BRD Traceability |
+| --- | --- | --- | --- | --- | --- |
+| `IAlertView` | L0, L1 | Platform (`Operator Web UI`) | `Supervisor` | HTTPS / Web UI (real-time push/poll) | `FR-11`, `CR-01`, `CR-02`, `MVP-C12`, `Open #4`, `Open #11` |
+| `IRiskView` | L0, L1 | Platform (`Operator Web UI`) | `Supervisor` | HTTPS / Web UI | `FR-12`, `FR-14`, `CR-03`, `CR-04`, `BR-05`, `Open #5`, `Open #12` |
+| `IPlatformConfig` | L0, L1 | Platform (`Operator Web UI`) | `IT / Maintenance` | HTTPS / Web UI | `FR-01`, `FR-19`, `CR-06`, `CR-08`, `BR-07`, `Open #6` |
+| `ILocalSiteOps` | L1 (Edge & Fog) | Platform (`Local Edge UI` / `Local Site UI`) | `IT / Maintenance` (and site staff) | HTTP / Site LAN (offline fallback; Edge & Fog) | `CR-06`, `FR-19`, `Open #6`, `Open #8` |
+| `IRtspStream` | L0, L1, L2 | `Existing CCTV / IP Cameras <<external>>` | Platform (`AI Detection Service` / `Ingestion Gateway` / `Edge Capture Agent`) | RTSP (Site LAN in Edge/Fog; WAN in Cloud) | `FR-01`, `BR-02`, `MVP-C01`, `Open #10` |
+| `IStandardEvent` | L0, L1, L2 | Platform (`Backend API`) | `External Alarm / Dashboard / Reporting Tools <<external>>` | HTTP/JSON Push (Webhook) or Poll API | `CR-12`, `FR-07`, `FR-08`, `NFR-10`, `BR-09`, `MVP-C03`, `Open #13` |
+| `IFrameIngest` | L1 | `AI Detection Service` | `Ingestion Gateway` (Cloud) / `Edge Capture Agent` (Fog) | Internal RPC / Site LAN frame stream | `FR-01`, `FR-02` |
+| `IDetectionIngest` | L1, L2 | `Edge Backend` (Edge) / `Fog Backend` (Fog) / `Backend API` (Cloud) | `AI Detection Service` | Local IPC / Internal HTTP/gRPC | `FR-02`, `FR-04`, `FR-25`, `FR-26` |
+| `ICaptureControl` | L1 | `Edge Capture Agent` (Fog only) | `Fog Backend` | HTTP/RPC over Site LAN | `FR-01`, `FR-07`, `BR-07` |
+| `ICaptureTelemetry` | L1 | `Fog Backend` (Fog only) | `Edge Capture Agent` | HTTP/RPC over Site LAN | `FR-01`, `CR-02`, `FR-07` |
+| `ILocalEdgeAPI` | L1, L2 | `Edge Backend` (Edge) / `Fog Backend` (Fog) | `Local Edge UI` / `Local Site UI` | HTTP/JSON over Site LAN | `CR-06`, `FR-19`, `Open #6` |
+| `ILocalBuffer` | L1, L2 | `Edge Local Store` / `Fog Local Store` | `Edge Backend` / `Fog Backend` | Local storage / embedded DB / disk queue | `FR-09`, `Open #8` |
+| `IEventSync` | L1, L2 | `Backend API` (Central) | `Edge Backend` / `Fog Backend` | HTTPS/JSON + binary snapshot upload (buffered, retryable) | `FR-07`, `FR-09`, `NFR-01`, `Open #2`, `Open #8` |
+| `IConfigSync` | L1, L2 | `Edge Backend` / `Fog Backend` | `Backend API` (Central) | HTTPS/JSON push on save | `BR-07`, `FR-19`, `NFR-09` |
+| `IOperatorAPI` | L1, L2 | `Backend API` (Central) | `Operator Web UI` | HTTPS/JSON + WebSocket/SSE | `FR-11`, `FR-12`, `FR-14`, `FR-19`, `BR-03` |
+| `IEventPersistence` | L1, L2 | `Events Database` | `Backend API` (Central) | DB wire protocol (central-local) | `FR-09`, `FR-14`, `Open #5`, `Open #15` |
+| `ISnapshotPersistence` | L1, L2 | `Snapshot Store` | `Backend API` (Central) | Object-store API (central-local) | `CR-02`, `FR-07`, `FR-09`, `Open #4` |
+| `IObjectDetector` | L2 (Edge) | `Object Detector` | `RTSP Ingestion` | In-process / local pipeline call (YOLO) | `FR-02` |
+| `IObjectTracker` | L2 (Edge) | `Multi-Object Tracker` | `Object Detector` | In-process / local pipeline call (ByteTrack) | `FR-02` |
+| `IAccessRule` | L2 (Edge) | `Access Rule Set` | `Local API & Rule Dispatcher` | In-process rule evaluation interface | `FR-04`, `Open #1` |
+| `IHousekeepingRule` | L2 (Edge) | `Housekeeping Rule Set` | `Local API & Rule Dispatcher` | In-process rule evaluation interface | `FR-26` |
+| `IFireRule` | L2 (Edge) | `Fire Rule Set` | `Local API & Rule Dispatcher` | In-process rule evaluation interface | `FR-25`, `MVP-C09` |
+| `IRuleConfig` | L2 (Edge) | `Config Manager` | `Local API & Rule Dispatcher`, Rule Sets | In-process config lookup / reload | `BR-07`, `MVP-C08`, `NFR-09` |
+| `IRiskAggregator` | L2 (API) | `Risk Aggregation Engine` | `Operator API Controller` | In-process service interface | `FR-12`, `FR-14`, `Open #5` |
+| `IConfigManager` | L2 (API) | `Config Service` | `Operator API Controller` | In-process service interface | `FR-19`, `BR-07` |
+| `IEventQuery` | L2 (API) | `Event Repository` | `Operator API Controller`, `Risk Aggregation Engine`, `Standard Event Publisher` | In-process repository interface | `FR-08`, `FR-09`, `FR-11`, `FR-14` |
+| `IEventWriter` | L2 (API) | `Event Repository` | `Event Sync Receiver` | In-process repository interface | `FR-07`, `FR-09` |
+| `IConfigRepository` | L2 (API) | `Event Repository` | `Config Service` | In-process repository interface | `FR-19`, `Open #5` |
+| `ISnapshotReader` | L2 (API) | `Snapshot Storage Client` | `Operator API Controller` | In-process storage client interface | `CR-02`, `FR-09` |
+| `ISnapshotWriter` | L2 (API) | `Snapshot Storage Client` | `Event Sync Receiver` | In-process storage client interface | `CR-02`, `FR-07` |
+| `IEventDispatch` | L2 (API) | `Standard Event Publisher` | `Event Sync Receiver` | In-process dispatch interface | `FR-08`, `NFR-10` |
+
+---
+
+## 3. Section A — Level 0 & Level 1 System Boundary Interfaces
+
+Five interfaces cross the deployment-agnostic `<<system>>` boundary in Level 0 (`system_context/system_context.puml`) and reappear identically on the outer `<<system>>` boundary of Level 1 Container views (`container/*.puml`); `ILocalSiteOps` appears additionally on the Level 1 boundary in the Edge/Cloud and Fog topologies as the on-site offline fallback specialization.
+
+### A.1 `IAlertView`
+- **Role:** Provided by Platform (`Operator Web UI`) → Required by `Supervisor` (`portin`).
+- **Transport:** Interactive browser session (HTTPS + real-time alert update channel).
+- **Contract:** Delivers a real-time, view-only list/stream of detected safety alerts across all enabled MVP services (`access`, `housekeeping`, `fire`). Each alert displays event type, timestamp, camera/zone, source, and **one evidence snapshot** (`CR-02`, `Open #4`).
+- **Performance Target:** End-to-end detection-to-alert delivery targets `p95 ≤ 5 s` (proposed default pending validation, `NFR-01`, `Open #2`).
+- **MVP Guardrails:**
+  - Strictly **view-only** (`MVP-C12`): Supervisor acts outside the system; no confirm/dismiss/escalate controls or action history.
+  - No live video player or recorded footage replay (`MVP-C13`).
+  - Basic chronological alert list only; filtering and search are deferred (`Open #11`).
+  - No role-based access control (`MVP-C14`).
+- **Traces to:** `FR-11`, `CR-01`, `CR-02`, `BR-03`, `NFR-01`, `MVP-C12`, `MVP-C13`, `Open #2`, `Open #4`, `Open #11`.
+
+### A.2 `IRiskView`
+- **Role:** Provided by Platform (`Operator Web UI`) → Required by `Supervisor` (`portin`).
+- **Transport:** Interactive browser session (HTTPS).
+- **Contract:** Presents aggregated facility safety risk summaries broken down by **zone**, **shift**, and **crew**, together with directional trend indicators showing whether risk is improving over time (`FR-12`, `FR-14`, `CR-03`, `CR-04`).
+- **MVP Guardrails:**
+  - Tabular/chart risk by zone without a floor-plan overlay (`Open #12` proposed default).
+  - Per-shift and per-crew attribution derived from configured shift-to-zone schedules (`Open #5` proposed default), not individual worker tracking or biometrics (`MVP-C02`).
+  - No regulatory/audit report export workflows in MVP.
+- **Traces to:** `FR-12`, `FR-14`, `CR-03`, `CR-04`, `BR-03`, `BR-05`, `Open #5`, `Open #12`.
+
+### A.3 `IPlatformConfig`
+- **Role:** Provided by Platform (`Operator Web UI`) → Required by `IT / Maintenance` (`portin`).
+- **Transport:** Interactive browser session (HTTPS).
+- **Contract:** Single configuration surface to register and troubleshoot existing camera feeds (`FR-01`), define monitored zones, configure shift-to-zone schedules (`Open #5`), and edit rule-set parameters for access, housekeeping, and fire services **without code changes** (`FR-19`, `BR-07`, `NFR-09`).
+- **MVP Guardrails:**
+  - Direct configuration by IT/Maintenance with no approval workflow (`Open #6` proposed default).
+  - No RBAC or user-account administration (`MVP-C14`).
+  - All four MVP services remain configured on the shared platform; no end-user service enable/disable toggle (`Open #14` proposed default).
+- **Traces to:** `FR-01`, `FR-19`, `CR-06`, `CR-08`, `BR-07`, `NFR-09`, `Open #6`, `Open #14`.
+
+### A.4 `ILocalSiteOps`
+- **Role:** Provided by Platform (`Local Edge UI` in Edge/Cloud topology; `Local Site UI` in Fog topology; **not present** in Cloud-only topology) → Required by `IT / Maintenance` (and on-site staff) (`portin`).
+- **Transport:** HTTP over on-site LAN (operates with zero WAN connectivity).
+- **Contract:** Provides an on-site operational fallback when the central server or WAN link is unreachable: displays locally generated view-only safety alerts and permits on-site camera troubleshooting and site configuration.
+- **MVP Guardrails:**
+  - Same view-only alert constraint (`MVP-C12`) and direct IT configuration model (`Open #6`).
+  - Single-site scope only (`MVP-C04`). Final presence depends on the confirmed deployment topology (`Open #8`).
+- **Traces to:** `CR-06`, `FR-19`, `MVP-C04`, `MVP-C12`, `Open #6`, `Open #8`.
+
+### A.5 `IRtspStream`
+- **Role:** Provided by `Existing CCTV / IP Cameras <<external>>` → Required by Platform (`portout` / inbound media feed into `AI Detection Service` in Edge, `Ingestion Gateway` in Cloud, or `Edge Capture Agent` in Fog).
+- **Transport:** Live RTSP video streams (`H.264`/`H.265` over site LAN in Edge & Fog views; over WAN in Cloud view).
+- **Contract:** Continuous live video ingestion from existing facility IP cameras so the platform can perform real-time object detection and tracking without purchasing new hardware.
+- **MVP Guardrails:**
+  - Existing cameras only — no new cameras or external sensors (`MVP-C01`, `BR-02`), and no thermal/RFID/UWB/BLE/GPS/face recognition (`MVP-C02`).
+  - Live feeds only; recorded video ingestion is deferred (`Open #10` proposed default).
+  - In Edge and Fog topologies, raw video **never leaves the site LAN**; only structured events and single alert snapshots cross to central (`Open #7`).
+- **Traces to:** `FR-01`, `BR-02`, `CR-06`, `MVP-C01`, `MVP-C02`, `Open #7`, `Open #10`.
+
+### A.6 `IStandardEvent`
+- **Role:** Provided by Platform (`Backend API`) → Required by `External Alarm / Dashboard / Reporting Tools <<external>>` (`portout` exposing provided lollipop).
+- **Transport:** HTTP/JSON push (webhook/callback) and/or polling endpoint.
+- **Contract:** Standard outbound safety event stream exposing structured MVP events containing `event_id`, `event_type` (`access` | `housekeeping` | `fire`), `timestamp`, `camera_id`, `zone_id`, `source`, and `snapshot_ref` (see §6.1).
+- **MVP Guardrails:**
+  - **Outbound safety events only** — strictly forbids autonomous access denial, PLC/machinery shutdown, or closed-loop actuation (`BR-09`, `MVP-C03`).
+  - Documented MVP field set only; formal interface versioning is deferred (`Open #13` proposed default).
+  - ERP and WMS integrations are explicitly out of scope (`MVP-C05`).
+- **Traces to:** `CR-12`, `FR-07`, `FR-08`, `BR-04`, `BR-09`, `NFR-10`, `MVP-C03`, `MVP-C05`, `Open #13`.
+
+---
+
+## 4. Section B — Level 1 Inter-Container Interfaces
+
+These eleven interfaces wire internal containers inside the Level 1 Container diagrams (`container/container_edge.puml`, `container/container_cloud.puml`, `container/container_fog.puml`) and define the boundary contracts for Level 2 Component views.
+
+### B.1 `IFrameIngest`
+- **Provider:** `AI Detection Service` · **Consumer:** `Ingestion Gateway` (Cloud) or `Edge Capture Agent` (Fog).
+- **Topologies:** Cloud-based, Fog. *(In Edge/Cloud split, `AI Detection Service` ingests `IRtspStream` directly.)*
+- **Transport:** Internal network (Cloud) or Site LAN (Fog).
+- **Contract:** Delivers decoded video frames (Cloud) or motion-gated, zone-masked candidate frames plus periodic keyframes (Fog) accompanied by `camera_id` and capture timestamp for YOLO + ByteTrack inference.
+- **Traces to:** `FR-01`, `FR-02`.
+
+### B.2 `IDetectionIngest`
+- **Provider:** `Edge Backend` (Edge), `Fog Backend` (Fog), or `Backend API` (Cloud) · **Consumer:** `AI Detection Service`.
+- **Topologies:** Edge/Cloud split, Fog, Cloud-based.
+- **Transport:** Local IPC / loopback (Edge, Fog) or internal service call (Cloud).
+- **Contract:** Streams real-time structured object detections and ByteTrack multi-object tracks (bounding boxes, class labels for people, fire, and housekeeping hazards, track IDs, confidence scores, frame timestamps, and optional candidate frame reference) into the rule-evaluation host.
+- **Traces to:** `FR-02`, `FR-04`, `FR-25`, `FR-26`.
+
+### B.3 `ICaptureControl`
+- **Provider:** `Edge Capture Agent` · **Consumer:** `Fog Backend`.
+- **Topologies:** Fog only.
+- **Transport:** HTTP/RPC over Site LAN.
+- **Contract:** Sends two control directives from the Fog tier back to the edge camera-side agent: (1) **alert snapshot trigger** (requesting extraction of the best frame around a detected violation timestamp from the local ring buffer) and (2) **zone-mask / ROI configuration updates** whenever site configuration changes (`BR-07`).
+- **Traces to:** `FR-01`, `FR-07`, `BR-07`.
+
+### B.4 `ICaptureTelemetry`
+- **Provider:** `Fog Backend` · **Consumer:** `Edge Capture Agent`.
+- **Topologies:** Fog only.
+- **Transport:** HTTP/RPC over Site LAN.
+- **Contract:** Delivers (1) the selected **best-frame alert snapshot** triggered via `ICaptureControl` (one snapshot per alert, `CR-02`, `Open #4`) and (2) periodic **camera health/connectivity status** heartbeats (`FR-01`) to the Fog Backend.
+- **Traces to:** `FR-01`, `CR-02`, `FR-07`, `Open #4`.
+
+### B.5 `ILocalEdgeAPI`
+- **Provider:** `Edge Backend` (Edge) / `Fog Backend` (Fog) · **Consumer:** `Local Edge UI` / `Local Site UI`.
+- **Topologies:** Edge/Cloud split, Fog.
+- **Transport:** HTTP/JSON over Site LAN.
+- **Contract:** Serves local view-only alerts (with locally buffered snapshots) and local camera/zone/rule configuration endpoints so on-site staff can monitor alerts and troubleshoot cameras even when the central WAN link is down.
+- **Traces to:** `CR-06`, `FR-19`, `MVP-C12`, `Open #6`, `Open #8`.
+
+### B.6 `ILocalBuffer`
+- **Provider:** `Edge Local Store` (Edge) / `Fog Local Store` (Fog) · **Consumer:** `Edge Backend` / `Fog Backend`.
+- **Topologies:** Edge/Cloud split, Fog.
+- **Transport:** Local persistent storage / embedded database / durable disk queue.
+- **Contract:** Provides durable local append, ordered dequeue, and acknowledgment of structured safety events and their single alert snapshots so zero alerts are lost during central server or WAN outages; supports replay onto `IEventSync` upon reconnection.
+- **Traces to:** `FR-09`, `Open #8`.
+
+### B.7 `IEventSync`
+- **Provider:** `Backend API` (Central) · **Consumer:** `Edge Backend` (Edge) / `Fog Backend` (Fog).
+- **Topologies:** Edge/Cloud split, Fog.
+- **Transport:** HTTPS/JSON + snapshot binary payload (buffered, idempotent, offline-tolerant).
+- **Contract:** Synchronizes structured safety events and their single associated evidence snapshot from the on-site tier to the central `Backend API`. This is the **only WAN-bound hop on the alert critical path**; deliveries must be idempotent on `event_id` to handle retries safely after reconnects and meet the proposed `p95 ≤ 5 s` latency target during normal connectivity (`NFR-01`, `Open #2`).
+- **Traces to:** `FR-07`, `FR-09`, `NFR-01`, `Open #2`, `Open #8`.
+
+### B.8 `IConfigSync`
+- **Provider:** `Edge Backend` (Edge) / `Fog Backend` (Fog) · **Consumer:** `Backend API` (Central).
+- **Topologies:** Edge/Cloud split, Fog.
+- **Transport:** HTTPS/JSON push on configuration save.
+- **Contract:** Pushes updated camera definitions, zone polygons, rule-set parameters, and shift schedules from central `Backend API` to the on-site backend whenever IT saves a change in `Operator Web UI`, enabling rule updates without code changes or redeployment (`BR-07`, `NFR-09`).
+- **Traces to:** `BR-07`, `FR-19`, `NFR-09`, `Open #6`.
+
+### B.9 `IOperatorAPI`
+- **Provider:** `Backend API` (Central) · **Consumer:** `Operator Web UI`.
+- **Topologies:** All topologies (Edge/Cloud, Cloud, Fog).
+- **Transport:** HTTPS/JSON + real-time alert notification channel (SSE/WebSocket or short poll).
+- **Contract:** Unified central backend API powering the single operator interface (`BR-03`):
+  - **Alerts (read-only):** Fetch recent alerts, receive real-time alert pushes, and retrieve each alert's single snapshot reference (`FR-11`, `CR-02`, `MVP-C12`).
+  - **Risk summaries (read-only):** Query aggregated risk metrics and improvement trends by zone, shift, and crew (`FR-12`, `FR-14`, `Open #5`).
+  - **Configuration (read/write):** Manage cameras, zones, rule sets, and shift-to-zone mappings (`FR-19`, `CR-08`, `Open #6`).
+- **Traces to:** `FR-11`, `FR-12`, `FR-14`, `FR-19`, `BR-03`, `CR-08`, `MVP-C12`, `MVP-C13`, `MVP-C14`.
+
+### B.10 `IEventPersistence`
+- **Provider:** `Events Database` · **Consumer:** `Backend API` (Central).
+- **Topologies:** All topologies.
+- **Transport:** Central-local database wire protocol (SQL/relational or document store — stack TBD).
+- **Contract:** Persists and queries structured safety events (idempotent insert by `event_id`, time-range/zone/shift/crew aggregation queries) and platform configuration entities (cameras, zones, rule sets, shift-to-zone schedules). Retention period is TBD (`Open #15`; default: validation and review period).
+- **Traces to:** `FR-09`, `FR-14`, `FR-19`, `Open #5`, `Open #15`.
+
+### B.11 `ISnapshotPersistence`
+- **Provider:** `Snapshot Store` · **Consumer:** `Backend API` (Central).
+- **Topologies:** All topologies.
+- **Transport:** Central-local object-store API (blob storage — tech TBD).
+- **Contract:** Writes and retrieves binary image blobs representing alert evidence (**strictly one snapshot per alert**, keyed by `snapshot_ref`). Separated from `Events Database` so query-heavy event rows remain decoupled from image blobs. On-premise storage is the privacy default (`Open #7`); retention follows `Open #15`.
+- **Traces to:** `CR-02`, `FR-07`, `FR-09`, `Open #4`, `Open #7`, `Open #15`.
+
+---
+
+## 5. Section C — Level 2 Internal Component Interfaces
+
+These fourteen internal component interfaces appear inside the Level 2 Component diagrams under `docs/Digrams/C&C/`.
+
+### C.1 Edge Node (`C&C/edgeComponent.puml`)
+
+Boundary interfaces exposed/required on the Edge Node container: `IRtspStream` (required in), `ILocalEdgeAPI` (provided), `IConfigSync` (provided), `ILocalBuffer` (required out), `IEventSync` (required out).
+
+| Interface | Consumer → Provider | Responsibility & Contract | BRD Traceability |
+| --- | --- | --- | --- |
+| `IObjectDetector` | `RTSP Ingestion` → `Object Detector` | Accepts decoded live frames (`camera_id`, timestamp, frame tensor) and returns real-time YOLO detections (bounding boxes, classes, confidences) for people, visible fire, and housekeeping objects. | `FR-02` |
+| `IObjectTracker` | `Object Detector` → `Multi-Object Tracker` | Accepts per-frame detections and associates them across frames via ByteTrack, outputting persistent track IDs and trajectories for downstream rule evaluation (`IDetectionIngest`). | `FR-02` |
+| `IAccessRule` | `Local API & Rule Dispatcher` → `Access Rule Set` | Evaluates tracked persons against configured restricted-zone polygons/entry points to detect unauthorized presence (detection method `Open #1`; default: presence in restricted zone) and emits `access` events. | `FR-04`, `Open #1` |
+| `IHousekeepingRule` | `Local API & Rule Dispatcher` → `Housekeeping Rule Set` | Evaluates detections and track persistence against monitored walkways, egress routes, and floor zones to flag obstructions, spills, and clutter as `housekeeping` events. | `FR-26` |
+| `IFireRule` | `Local API & Rule Dispatcher` → `Fire Rule Set` | Evaluates visible fire detections for immediate high-priority alerting (`fire` events); validated first due to highest false-positive risk (`MVP-C09`). | `FR-25`, `MVP-C09` |
+| `IRuleConfig` | `Local API & Rule Dispatcher`, `Access Rule Set`, `Housekeeping Rule Set`, `Fire Rule Set` → `Config Manager` | Supplies active camera definitions, zone polygons, and service rule-set parameters at runtime, reloaded dynamically upon `IConfigSync` or local config updates without code changes or core modifications. | `BR-07`, `MVP-C08`, `NFR-09` |
+
+### C.2 Central Backend API (`C&C/backendApiComponent.puml`)
+
+Boundary interfaces exposed/required on the `Backend API` container: `IOperatorAPI` (provided), `IEventSync` (provided), `IStandardEvent` (provided), `IConfigSync` (required out), `IEventPersistence` (required out), `ISnapshotPersistence` (required out).
+
+| Interface | Consumer → Provider | Responsibility & Contract | BRD Traceability |
+| --- | --- | --- | --- |
+| `IRiskAggregator` | `Operator API Controller` → `Risk Aggregation Engine` | Computes and returns risk scores, counts, and improvement trends grouped by zone, shift, and crew using stored events and configured shift-to-zone mappings (`Open #5`). | `FR-12`, `FR-14`, `Open #5` |
+| `IConfigManager` | `Operator API Controller` → `Config Service` | Validates and persists camera, zone, rule-set, and shift configurations, then triggers outbound `IConfigSync` pushes to the edge/fog backend on save without code changes. | `FR-19`, `BR-07`, `NFR-09` |
+| `IEventQuery` | `Operator API Controller`, `Risk Aggregation Engine`, `Standard Event Publisher` → `Event Repository` | Executes read-only queries against persisted structured events for the alert list (`FR-11`), risk aggregation (`FR-14`), and external event polling (`FR-08`). | `FR-08`, `FR-09`, `FR-11`, `FR-14` |
+| `IEventWriter` | `Event Sync Receiver` → `Event Repository` | Persists incoming validated structured safety events idempotently (keyed by `event_id`) to `Events Database` via `IEventPersistence`. | `FR-07`, `FR-09` |
+| `IConfigRepository` | `Config Service` → `Event Repository` | Persists and loads camera feeds, zone geometries, rule-set definitions, and shift-to-zone schedules in `Events Database` via `IEventPersistence`. | `FR-19`, `Open #5` |
+| `ISnapshotReader` | `Operator API Controller` → `Snapshot Storage Client` | Retrieves a signed/internal URL or image payload for an alert's single evidence snapshot by `snapshot_ref` via `ISnapshotPersistence`. | `CR-02`, `FR-09`, `Open #4` |
+| `ISnapshotWriter` | `Event Sync Receiver` → `Snapshot Storage Client` | Writes the single alert evidence image blob to `Snapshot Store` via `ISnapshotPersistence` and returns the canonical `snapshot_ref`. | `CR-02`, `FR-07`, `Open #4` |
+| `IEventDispatch` | `Event Sync Receiver` → `Standard Event Publisher` | Hands off newly persisted structured events for immediate outbound publication onto `IStandardEvent` (push/poll for external tools; no autonomous actuation). | `FR-08`, `NFR-10`, `BR-09`, `MVP-C03` |
+
+---
+
+## 6. Common Data Payload Reference (MVP Schemas)
+
+Concrete field definitions are grounded directly in `BRD_MVP_v2.md` (`FR-07`, `FR-19`, `CR-02`, `BR-07`, `Open #4`, `Open #5`, `Open #13`). Formal schema versioning is deferred for the MVP (`Open #13`).
+
+### 6.1 MVP Structured Safety Event Payload (`IEventSync`, `IEventPersistence`, `IOperatorAPI`, `IStandardEvent`)
+
+| Field | Type | Required | Description | BRD Traceability |
+| --- | --- | --- | --- | --- |
+| `event_id` | `string` (UUID) | Yes | Globally unique event identifier; guarantees idempotent sync and deduplication across retries. | `FR-07`, `FR-09` |
+| `event_type` | `enum` | Yes | Service/violation class: `access` \| `housekeeping` \| `fire`. All MVP services share this single common format (`MVP-C08`). | `FR-04`, `FR-07`, `FR-25`, `FR-26`, `MVP-C08` |
+| `timestamp` | `string` (ISO-8601 UTC) | Yes | Exact detection time on the camera feed (`BR-01`); basis for latency measurement (`Open #2`) and shift mapping (`Open #5`). | `BR-01`, `FR-07`, `Open #2`, `Open #5` |
+| `camera_id` | `string` | Yes | Identifier of the existing CCTV/IP camera that captured the event. | `FR-01`, `FR-07` |
+| `zone_id` | `string` | Yes | Identifier of the configured monitored zone where the condition occurred. | `FR-07`, `FR-12`, `FR-14` |
+| `source` | `string` | Yes | Originating rule set / edge or fog node identifier that produced the event. | `FR-07`, `MVP-C08` |
+| `snapshot_ref` | `string` (URI/key) | Yes | Reference to the **single** evidence snapshot stored for this alert (`CR-02`, `Open #4`). | `CR-02`, `FR-07`, `FR-09`, `Open #4` |
+
+> [!NOTE]
+> **Explicitly omitted from the MVP event schema:** alert action/acknowledgement fields (`MVP-C12`), worker identity or facial-recognition attributes (`MVP-C02`, `Open #7`), video clip references (`MVP-C13`, `Open #10`), and schema version envelopes (`Open #13`).
+
+### 6.2 MVP Camera, Zone, Rule-Set & Shift Configuration Payload (`IPlatformConfig`, `IOperatorAPI`, `IConfigSync`, `IRuleConfig`)
+
+| Entity | Key Fields | Purpose | BRD Traceability |
+| --- | --- | --- | --- |
+| **Camera** | `camera_id`, `name`, `rtsp_uri`, `zone_ids[]`, `status` | Registers existing IP camera streams and surfaces connectivity/troubleshooting status. | `FR-01`, `FR-19`, `MVP-C01` |
+| **Zone** | `zone_id`, `name`, `camera_id`, `roi_polygon`, `is_restricted` | Maps camera image regions to logical facility zones without requiring a floor-plan map (`Open #12`). | `FR-12`, `FR-19`, `BR-07`, `Open #12` |
+| **Rule Set** | `rule_id`, `service_type` (`access`\|`housekeeping`\|`fire`), `zone_id`, `parameters` (thresholds, persistence/dwell, schedule window per `Open #1`/`Open #3`) | Expresses each MVP service as configuration rather than code (`BR-07`, `MVP-C08`, `NFR-09`). | `FR-04`, `FR-19`, `FR-25`, `FR-26`, `BR-07`, `NFR-09`, `Open #1`, `Open #3` |
+| **Shift / Crew Mapping** | `shift_id`, `crew_id`, `zone_id`, `start_time`, `end_time`, `days_of_week` | Maps event `(zone_id, timestamp)` to shift and crew for the Risk Quantification Dashboard (`Open #5` proposed default). | `FR-14`, `CR-04`, `BR-05`, `Open #5` |
+
+> [!NOTE]
+> **Explicitly omitted from MVP configuration:** approval workflow states (`Open #6`), user/role RBAC policies (`MVP-C14`), and end-user service enable/disable toggles (`Open #14`).
+
+---
+
+## 7. Cross-Level Consistency & Open Items Mapping
+
+### 7.1 Cross-Level Port & Interface Consistency Checklist
+
+| Level 0 Interface (`system_context`) | Level 1 Delegation (`container/`) | Level 2 Container Port (`C&C/`) | Topologies |
+| --- | --- | --- | --- |
+| `IAlertView` (`Supervisor` → Platform) | `Operator Web UI` → `IOperatorAPI` → `Backend API` | `Backend API`: `portin` `IOperatorAPI` → `Operator API Controller` (`IEventQuery`, `ISnapshotReader`) | Edge, Fog, Cloud |
+| `IRiskView` (`Supervisor` → Platform) | `Operator Web UI` → `IOperatorAPI` → `Backend API` | `Backend API`: `portin` `IOperatorAPI` → `Operator API Controller` (`IRiskAggregator` → `IEventQuery`) | Edge, Fog, Cloud |
+| `IPlatformConfig` (`IT` → Platform) | `Operator Web UI` → `IOperatorAPI` → `Backend API` → `IConfigSync` → Site Backend | `Backend API`: `portin` `IOperatorAPI` → `Config Service` (`IConfigRepository`, `portout` `IConfigSync`) · Edge Node: `portin` `IConfigSync` → `Config Manager` (`IRuleConfig`) | Edge, Fog, Cloud *(no `IConfigSync` in Cloud)* |
+| `ILocalSiteOps` (`IT` → Platform) | `Local Edge UI` / `Local Site UI` → `ILocalEdgeAPI` → `Edge Backend` / `Fog Backend` | Edge Node: `portin` `ILocalEdgeAPI` → `Local API & Rule Dispatcher` / `Config Manager` | Edge, Fog only |
+| `IRtspStream` (`Existing Cameras` → Platform) | Edge: `AI Detection Service` · Cloud: `Ingestion Gateway` (`IFrameIngest`) · Fog: `Edge Capture Agent` (`IFrameIngest`, `ICaptureControl`, `ICaptureTelemetry`) | Edge Node: `portin` `IRtspStream` → `RTSP Ingestion` (`IObjectDetector` → `IObjectTracker`) | Edge, Fog, Cloud |
+| `IStandardEvent` (Platform → `External Tools`) | `Backend API` `portout` → `External Alarm / Dashboard / Reporting Tools` | `Backend API`: `Standard Event Publisher` (`IEventDispatch`, `IEventQuery`) → `portout` `IStandardEvent` | Edge, Fog, Cloud |
+
+### 7.2 Open Items Impacting Interfaces (`BRD_MVP_v2.md` §8)
+
+| Open # | Topic | Type | Blocking? | Proposed MVP Default | Impacted Interfaces |
+| --- | --- | --- | --- | --- | --- |
+| **#1** | Detection method for unauthorized presence | Decision | Yes | Presence in a restricted zone (alternatives: vest/uniform colour or outside scheduled hours). | `IAccessRule`, `IRuleConfig`, `IPlatformConfig` |
+| **#2** | Alert latency target | TBD value | Yes | `p95 ≤ 5 s` end-to-end until confirmed during validation. | `IEventSync`, `IOperatorAPI`, `IAlertView` |
+| **#4** | Alert evidence requirement | Decision | Yes | One snapshot per alert (Must). | `ICaptureTelemetry`, `IEventSync`, `ISnapshotPersistence`, `ISnapshotWriter`, `ISnapshotReader`, `IAlertView`, `IStandardEvent` |
+| **#5** | Per-crew and per-shift data source | Decision | Yes | Shift schedule mapped to zones. | `IConfigRepository`, `IEventPersistence`, `IRiskAggregator`, `IOperatorAPI`, `IRiskView` |
+| **#6** | Configuration ownership and approval | Decision | Yes | IT (maintenance) configures directly; no approval workflow in MVP. | `IPlatformConfig`, `ILocalSiteOps`, `ILocalEdgeAPI`, `IConfigManager`, `IConfigSync` |
+| **#8** | Deployment model | Decision | Yes | Use compute available at pilot site; confirm final topology before validation. | Selects active Level 1 topology (`ILocalSiteOps`, `ILocalEdgeAPI`, `ILocalBuffer`, `IEventSync`, `IConfigSync`, `IFrameIngest`, `ICaptureControl`, `ICaptureTelemetry`) |
+| **#10** | Recorded video support | Decision | No | Live camera feeds only for MVP. | `IRtspStream`, `IFrameIngest` |
+| **#11** | Alert filtering and search | Decision | No | Basic alert list only; filtering and search deferred. | `IAlertView`, `IOperatorAPI`, `IEventQuery` |
+| **#13** | Event interface documentation & versioning | Decision | No | Document concrete MVP fields (§6.1); defer schema versioning. | `IStandardEvent`, `IEventDispatch`, `IEventSync` |
+| **#15** | Event and evidence retention period | TBD value | No | Retain for validation and review period. | `IEventPersistence`, `ISnapshotPersistence`, `ILocalBuffer` |
