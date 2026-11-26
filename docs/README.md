@@ -18,9 +18,13 @@ This folder holds all project documentation for the **AI-Powered Industrial Safe
 | [`overview/`](./overview/README.md) | Positioning — one-liner, executive summary, problem context, what we offer & differentiators, scope/MVP/future scope, users & roles. |
 | [`brd/`](./brd/README.md) | Unified Requirements Hub — **[Active MVP BRD v2.0](./brd/mvp/brd-mvp.md)** + changelog (`mvp/`) and [Full-Vision Reference BRD v1.3](./brd/full/README.md) (`full/`). |
 | [`diagrams/`](./diagrams/README.md) | Ordered UML 2.x architecture & behavioral diagrams (`01-use-case` through `06-deployment`) + **[UML Interface Catalog](./diagrams/interfaces.md)**. |
+| [`decisions/`](./decisions/README.md) | Architecture & Scope Decision Records (ADRs) closing the 9 blocking MVP Open Items (`adr-001`–`adr-006`). |
+| [`research/`](./research/README.md) | Research Round 4 — per-service validation studies (Fire FIRST, Access, Housekeeping), deployment/stack sizing, and dataset registry. |
+| [`meetings/`](./meetings/README.md) | Dated meeting folders (`presenter-guide.md` + `minutes.md`), cadence rules, and cross-meeting [`action-tracker.md`](./meetings/action-tracker.md). |
 | [`market/`](./market/README.md) | Market research — provider benchmark (11 companies), Egypt market & adopters, job-listing demand evidence, documented AI safety outcomes. |
 | [`incidents/`](./incidents/README.md) | Incident & work-injury evidence — injury cost impact, CAPMAS 2024 analysis, official source bulletin (PDF), and incident sheet. |
-| [`midterm/`](./midterm/README.md) | GP1 mid-semester evaluation — presentation template, slide-by-slide talking points, and official evaluation forms. |
+| [`midterm/`](./midterm/README.md) | GP1 mid-semester evaluation — presentation template, slide-by-slide talking points, literature/datasets slides, and official evaluation forms. |
+| [`final/`](./final/README.md) | GP2 final report, validation benchmarks, and final defense materials (placeholder). |
 
 ## Suggested Reading Order
 

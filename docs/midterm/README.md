@@ -19,6 +19,7 @@ Mid-semester evaluation materials for **CSE493/AIE493 — Graduation Project 1**
 |---|---|---|
 | [Presentation Template Outline](./presentation-template.md) | Markdown | Slide-by-slide outline extracted from the official 16-slide GP1 midterm template. |
 | [Slide-by-Slide Talking Points](./talking-points.md) | Markdown | 20-minute presenter script mapped to the project's docs, CAPMAS numbers, provider matrix, and MVP design. |
+| [Literature & Datasets Slides](./literature-and-datasets-slides.md) | Markdown | Detailed slide notes for Literature Review and Available Datasets sections. |
 | [GP1 Midterm Presentation Template](./gp1-midterm-presentation-template.pptx) | PowerPoint | Official midterm slide deck template. |
 | [GP1 Mid-Semester Evaluation (Fall 2026)](./gp1-midterm-evaluation-fall-2026.docx) | Word | Official mid-semester evaluation rubric / form. |
 

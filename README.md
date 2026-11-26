@@ -61,9 +61,13 @@ Start with the [Documentation Hub](docs/README.md) for the recommended reading o
 | [`docs/overview/`](docs/overview/README.md) | Positioning — one-liner, executive summary, problem context, offer & differentiators, scope/MVP, users & roles |
 | [`docs/brd/`](docs/brd/README.md) | Unified Requirements Hub — **[Active MVP BRD v2.0](docs/brd/mvp/brd-mvp.md)** + changelog, and [Full-Vision Reference BRD v1.3](docs/brd/full/README.md) |
 | [`docs/diagrams/`](docs/diagrams/README.md) | Ordered UML 2.x architecture diagrams (`01-use-case` → `06-deployment`) + **[UML Interface Catalog](docs/diagrams/interfaces.md)** |
+| [`docs/decisions/`](docs/decisions/README.md) | Architecture & Scope Decision Records (ADRs) tracking and closing the MVP Open Items (`adr-001`–`adr-006`) |
+| [`docs/research/`](docs/research/README.md) | Research Round 4 — per-service feasibility & validation (Fire FIRST, Access, Housekeeping), stack sizing, dataset registry |
+| [`docs/meetings/`](docs/meetings/README.md) | Dated meeting folders (presenter guides + minutes) and cross-meeting [action tracker](docs/meetings/action-tracker.md) |
 | [`docs/market/`](docs/market/README.md) | Provider benchmark (11 companies incl. Protex deep dive) · Egypt market & adopters · 23-listing demand evidence · AI safety outcomes |
 | [`docs/incidents/`](docs/incidents/README.md) | CAPMAS 2024 work-injury analysis, global injury cost research, source PDF bulletin, and incident sheet |
 | [`docs/midterm/`](docs/midterm/README.md) | GP1 mid-semester evaluation, presentation template, and [slide-by-slide talking points](docs/midterm/talking-points.md) |
+| [`docs/final/`](docs/final/README.md) | GP2 final report, validation benchmarks, and defense materials |
 | [`demo/wireframe/`](demo/wireframe/README.md) | Clickable midterm prototype — 10 role-gated screens, scenario replay, and a timed 5-minute demo script (mock data) |
 | [`CONTRIBUTING.md`](./CONTRIBUTING.md) | Team workflow — Git branching, Conventional Commits, PR review rules, and collaboration guidelines |
 
