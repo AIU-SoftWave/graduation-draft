@@ -1,0 +1,58 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultTextAlignment center
+skinparam roundcorner 12
+skinparam ArrowColor #455A64
+skinparam ArrowThickness 1.2
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #607D8B
+}
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #607D8B
+}
+skinparam rectangle {
+  BorderColor #B0BEC5
+  BackgroundColor #FFFFFF
+}
+skinparam noteBackgroundColor #FFF8E1
+skinparam noteBorderColor #FFB300
+
+hide stereotype
+
+title Use cases - MVP scope (BRD-MVP-2026-11 v2.0)
+
+left to right direction
+
+actor "Supervisor" as SUP
+actor "IT /\nmaintenance" as IT
+actor "External systems\n(alarm / dashboard / reporting)" as EXT
+
+rectangle "AI Safety & Surveillance Platform (MVP)" {
+  usecase "View safety alerts\n(one snapshot per alert)" as UC1
+  usecase "Review facility risk views\n(zone, shift, crew)" as UC2
+  usecase "Connect and configure\ncameras, zones and rule sets" as UC3
+  usecase "Consume standardized\nevent stream" as UC4
+
+  SUP -- UC1
+  SUP -- UC2
+  IT -- UC3
+  EXT -- UC4
+}
+
+note bottom of UC1
+  The Supervisor reviews alerts and acts
+  outside the system; no action record
+  is kept in the MVP (MVP-C12).
+end note
+
+note as N1
+  MVP scope only: no alert actions, no live
+  or replay feeds, no audit reports, no
+  assistant, no role-based access, no demo
+  replay (BRD_MVP_v2 sections 4.3, 5.2, 5.3).
+end note
+
+@enduml

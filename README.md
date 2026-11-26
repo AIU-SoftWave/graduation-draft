@@ -2,7 +2,7 @@
 
 > **No new hardware — an AI safety layer that turns the CCTV cameras a factory already owns into real-time, structured safety events; camera-only, pluggable, API-driven, and configurable per site without code.**
 
-Graduation project (CSE493/AIE493) · [AIU-SoftWave](https://github.com/AIU-SoftWave) · Team: 1 AI engineer + 5 software engineers
+Graduation project (CSE493/AIE493) · [AIU-SoftWave](https://github.com/AIU-SoftWave) · Team: 1 AI engineer + 5 software engineers · [Contributing Guidelines](./CONTRIBUTING.md)
 
 ---
 
@@ -18,50 +18,54 @@ A **config-driven platform** that converts existing RGB camera feeds into safety
 
 ```
 RTSP camera → YOLO (fine-tuned, shared) → ByteTrack → zone/rules engine (Shapely/PolygonZone)
-  → dwell/debounce filter → event schema → event API → alerts + risk dashboard + agentic AI
+  → dwell/debounce filter → event schema → event API → alerts + risk dashboard (+ future agentic AI)
 ```
 
 | Layer | What it does |
 |---|---|
-| **Detection** | One shared fine-tuned YOLO-family detector + ByteTrack tracking over the existing CCTV/IP feeds |
-| **Rules** | Config-driven zones & rules (polygon zones, PPE, speeds, dwell/debounce) — site policy as configuration, not code |
-| **Output** | Structured events via API → instant alerts, risk-quantification dashboard, agentic-AI assistant, audit-ready evidence trail |
+| **Detection** | One shared fine-tuned YOLO-family detector + ByteTrack tracking over existing CCTV/IP feeds |
+| **Rules** | Config-driven zones & rules (polygon zones, access, housekeeping, fire, dwell/debounce) — site policy as configuration, not code |
+| **Output** | Structured events via standard event API → real-time alerts (with one snapshot each), risk-quantification dashboard, and external tool integration |
 
-**Principles:** camera-only (no thermal, no RFID/UWB/BLE/GPS tags, no face recognition, no autonomous shutdown) · every service pluggable via the shared event schema · compute on existing infrastructure (deployment model TBD) · honest reporting of uncertainty and coverage gaps.
+**Principles:** camera-only (no thermal, no RFID/UWB/BLE/GPS tags, no face recognition, no autonomous shutdown) · every service pluggable via the shared event schema · compute on existing infrastructure (deployment topology Open item #8) · honest reporting of uncertainty and coverage gaps.
 
 ## The MVP — from a real factory, not a feature list
 
-Gathered from requirements we sat down and collected at a factory during Research Round 3. The platform is the committed deliverable; each service is validated incrementally and prioritized by feasibility. Full scope: **[Scope, MVP & Future Scope](docs/project_overview/scope_mvp.md)**
+Gathered from requirements collected at a factory during Research Round 3 and formalized in **[Active MVP BRD v2.0](docs/brd/mvp/brd-mvp.md)** (`BRD-MVP-2026-11`). The shared platform is the committed deliverable; each service is validated incrementally and prioritized by feasibility. See also **[Scope, MVP & Future Scope](docs/overview/scope-mvp.md)**.
 
 | MVP service | Feasibility |
 |---|---|
-| Access control (unauthorized presence at entries/restricted zones) | medium — well-studied detection class |
-| Housekeeping (blocked routes, spills, clutter) | medium — heuristic-first |
-| Fire detection (early visual detection + alerting) | highest risk — validated first |
-| Risk Quantification Dashboard (risk by zone/shift/crew) | most deterministic — integration backbone |
+| Access control (unauthorized presence at entries/restricted zones) | Medium — well-studied detection class (`FR-04`) |
+| Housekeeping (blocked routes, spills, clutter) | Medium — heuristic-first (`FR-26`) |
+| Fire detection (early visual detection + alerting) | Highest false-positive risk — validated first (`FR-25`, `MVP-C09`) |
+| Risk Quantification Dashboard (risk by zone/shift/crew) | Most deterministic — integration backbone (`FR-12`, `FR-14`) |
 
-**Future:** worker location & zones (tracking mapped to explicit zones) · agentic AI assistant (explains events, drafts reports, answers questions about camera feeds) · fire & smoke extension · behavioral/unsafe acts · work-at-height safety · fall detection.
+**Future scope:** worker location & zones · agentic AI assistant (explains events, drafts reports, answers questions about camera feeds) · smoke detection extension · behavioral/unsafe acts · work-at-height safety · fall detection.
 
 ## Why us
 
 - **No hardware** — software overlay on cameras the facility already owns; nothing per-worker to buy or charge.
 - **Pluggable & API-driven** — independent services on one event schema; no rip-and-replace.
-- **Configurable** — site rules set by the customer without code (the pattern Protex proves, aimed at a different market).
-- **Evidence-first** — every event carries time, camera, zone, and clip: audit-ready by construction.
+- **Configurable** — site rules set without code (the pattern Protex proves, aimed at the SME market).
+- **Evidence-first** — every alert carries time, camera, zone, source, and an evidence snapshot.
 - **Right-sized** — built and priced for the SME segment global platforms don't serve.
 
-Details: [What We Offer & How We Differ](docs/project_overview/what_we_offer.md) · [Egypt market & adopters](docs/market/egypt_market.md) · [Provider benchmark](docs/market/companies/README.md)
+Details: [What We Offer & How We Differ](docs/overview/what-we-offer.md) · [Egypt market & adopters](docs/market/egypt-market.md) · [Provider benchmark](docs/market/companies/README.md)
 
 ## Where everything lives
 
+Start with the [Documentation Hub](docs/README.md) for the recommended reading order.
+
 | Path | What's inside |
 |---|---|
-| [`docs/project_overview/`](docs/project_overview/README.md) | One-liner · offer & differentiators · executive summary · scope/MVP · problem context |
-| [`docs/brd/`](docs/brd/README.md) | Business Requirements Document — objectives, requirements, risks, traceability & market-evidence appendices |
-| [`docs/market/`](docs/market/README.md) | Provider benchmark (10 companies incl. Protex deep dive) · Egypt market landscape & adopters · 23-listing demand evidence |
-| [`docs/incidents/`](docs/incidents/capmas-work-injuries-2024.md) | CAPMAS 2024 work-injury statistics + incident report sheet |
-| [`docs/GP_Midterm/`](docs/GP_Midterm/) | Mid-semester evaluation + [slide-by-slide talking points](docs/GP_Midterm/midterm_talking_points.md) |
-| `archticure/` · `Porposals/` · `archive/` | Architecture research · early proposals · frozen project snapshot (legacy) |
+| [`docs/overview/`](docs/overview/README.md) | Positioning — one-liner, executive summary, problem context, offer & differentiators, scope/MVP, users & roles |
+| [`docs/brd/`](docs/brd/README.md) | Unified Requirements Hub — **[Active MVP BRD v2.0](docs/brd/mvp/brd-mvp.md)** + changelog, and [Full-Vision Reference BRD v1.3](docs/brd/full/README.md) |
+| [`docs/diagrams/`](docs/diagrams/README.md) | Ordered UML 2.x architecture diagrams (`01-use-case` → `06-deployment`) + **[UML Interface Catalog](docs/diagrams/interfaces.md)** |
+| [`docs/market/`](docs/market/README.md) | Provider benchmark (11 companies incl. Protex deep dive) · Egypt market & adopters · 23-listing demand evidence · AI safety outcomes |
+| [`docs/incidents/`](docs/incidents/README.md) | CAPMAS 2024 work-injury analysis, global injury cost research, source PDF bulletin, and incident sheet |
+| [`docs/midterm/`](docs/midterm/README.md) | GP1 mid-semester evaluation, presentation template, and [slide-by-slide talking points](docs/midterm/talking-points.md) |
+| [`demo/wireframe/`](demo/wireframe/README.md) | Clickable midterm prototype — 10 role-gated screens, scenario replay, and a timed 5-minute demo script (mock data) |
+| [`CONTRIBUTING.md`](./CONTRIBUTING.md) | Team workflow — Git branching, Conventional Commits, PR review rules, and collaboration guidelines |
 
 ## Roadmap
 
@@ -69,13 +73,11 @@ Details: [What We Offer & How We Differ](docs/project_overview/what_we_offer.md)
 |---|---|---|
 | 1 | Research Round 1 — broad idea landscape scan | ✅ Done |
 | 2 | Research Round 2 — filter to RGB-only catalog, 11 feasibility studies | ✅ Done |
-| 3 | Research Round 3 — business & technical overview + factory tour → MVP requirements | 🔵 Current |
-| 4 | Research Round 4 — per-service technical decisions (models, data, compute) | ⬜ Next |
-| 5 | Implementation Round 1 — build services, pluggable via API | ⬜ |
-| 6 | Implementation Round 2 — integration, unit tests, real-world validation | ⬜ |
-
-Mid-semester evaluation (Nov 2026) documentation: [`docs/GP_Midterm/`](docs/GP_Midterm/).
+| 3 | Research Round 3 — business & technical overview, factory requirements, MVP BRD v2.0, GP1 midterm & UML 2.x architecture | ✅ Done |
+| 4 | Research Round 4 — close blocking Open Items, per-service models/datasets/compute decisions | 🔵 Current |
+| 5 | Implementation Round 1 — build pluggable services against locked interface contracts | ⬜ Next |
+| 6 | Implementation Round 2 — integration, unit/E2E tests, real-world validation & final defense | ⬜ |
 
 ---
 
-*Internal meeting notes & history: [Notion](https://app.notion.com/p/the-Router-meeting-10-4-3ef63e100467800ca5ccd88b1e4652e7?source=copy_link) · legacy material in `archive/` and `Porposals/`.*
+*For team collaboration rules, branching conventions, and PR checklists, see [`CONTRIBUTING.md`](./CONTRIBUTING.md).*

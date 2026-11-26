@@ -1,0 +1,80 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultTextAlignment center
+skinparam linetype ortho
+skinparam roundcorner 12
+skinparam ArrowColor #455A64
+skinparam ArrowThickness 1.2
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam nodeBorderColor #607D8B
+skinparam nodeBackgroundColor #FFFFFF
+skinparam databaseBorderColor #607D8B
+skinparam databaseBackgroundColor #FFFFFF
+skinparam packageBorderColor #B0BEC5
+skinparam packageBackgroundColor #FFFFFF
+skinparam componentBorderColor #607D8B
+skinparam componentBackgroundColor #FFFFFF
+skinparam noteBackgroundColor #FFF8E1
+skinparam noteBorderColor #FFB300
+
+title Deployment - fog computing (edge gates, fog detects, cloud aggregates)
+
+top to bottom direction
+
+package "Factory site" as SITE {
+  package "Camera groups" as CAMS {
+    rectangle "Zone A\nCAM-01, CAM-02" as ZA
+    rectangle "Zone B\nCAM-03, CAM-04" as ZB
+  }
+
+  node "Edge box 1\nsmall compute at the cameras" as E1 {
+    component "Edge capture agent\nmotion gating, keyframes,\nzone masking, snapshot buffer" as C1
+  }
+
+  node "Edge box 2\nsmall compute at the cameras" as E2 {
+    component "Edge capture agent\nmotion gating, keyframes,\nzone masking, snapshot buffer" as C2
+  }
+
+  node "Fog node\non-site server" as FOG {
+    component "AI detection service\n(YOLO + ByteTrack)" as DET
+    component "Fog backend\n(rules + events)" as FB
+    database "Fog local store" as FS
+    component "Local site UI" as LUI
+  }
+}
+
+cloud "Cloud" as CLOUD {
+  component "Backend API" as API
+  database "Events database" as DB
+  database "Snapshot store" as SNAP
+  component "Operator web UI" as UI
+}
+
+component "External alarm / dashboard /\nreporting tools" as TOOLS #EEEEEE
+
+ZA --> C1 : RTSP
+ZB --> C2 : RTSP
+C1 --> DET : candidate frames\non change
+C2 --> DET : candidate frames\non change
+DET --> FB : tracks + detections
+FB --> FS : events + snapshots
+LUI --> FB : local alerts + config
+FB -down-> API : buffered sync\n(events + snapshots)
+API --> FB : config sync
+API --> DB : events
+API --> SNAP : snapshots
+API --> UI : alerts + risk views
+API --> TOOLS : standard event\ninterface
+
+note bottom of FOG
+  Edge filters what is worth processing;
+  the fog node runs detection only when
+  the scene changes. Lower bandwidth than
+  cloud-only, fewer moving parts than
+  per-camera edge detection (NFR-01,
+  target TBD - Open #2).
+end note
+
+@enduml

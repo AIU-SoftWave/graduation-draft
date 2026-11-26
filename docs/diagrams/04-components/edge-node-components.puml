@@ -1,0 +1,97 @@
+@startuml
+left to right direction
+skinparam componentStyle uml2
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #334155
+skinparam nodesep 30
+skinparam ranksep 50
+skinparam port {
+  BackgroundColor #FFFFFF
+  BorderColor #1E3A8A
+}
+skinparam component {
+  BackgroundColor #EFF6FF
+  BorderColor #1D4ED8
+  BackgroundColor<<service>> #FFFFFF
+  BorderColor<<service>> #2563EB
+  BackgroundColor<<webapp>> #EFF6FF
+  BorderColor<<webapp>> #1D4ED8
+  BackgroundColor<<external>> #F1F5F9
+  BorderColor<<external>> #475569
+}
+skinparam interface {
+  BackgroundColor #FFFFFF
+  BorderColor #1E3A8A
+}
+skinparam database {
+  BackgroundColor #F1F5F9
+  BorderColor #334155
+}
+
+title Level 2: Component Diagram - Edge Node (AI Detection Service + Edge Backend)
+
+component "Existing CCTV / IP Cameras\n(Live RTSP; MVP-C01)" as cameras <<external>>
+component "Local Edge UI\n(Offline site alerts & config)" as edgeui <<webapp>>
+component "Backend API (Central)\n(Event sync & config push)" as centralApi <<service>>
+database "Edge Local Store\n(local_events,\npending_snapshots,\nactive_config)" as edgestore <<database>>
+
+component "<<container>>\nAI Detection Service" as detContainer {
+  portin " " as p_det_rtsp
+  portout " " as p_det_out
+
+  component "RTSP Ingestion\n(FR-01)" as ingest
+  component "Object Detector\n(YOLO, FR-02)" as detector
+  component "Multi-Object Tracker\n(ByteTrack, FR-02)" as tracker
+
+  p_det_rtsp -- ingest
+  ingest -(0- detector : IObjectDetector
+  detector -(0- tracker : IObjectTracker
+  tracker -- p_det_out
+}
+
+component "<<container>>\nEdge Backend" as edgeContainer {
+  portin " " as p_eb_det
+  portin " " as p_eb_ui
+  portout " " as p_eb_cfg
+  portout " " as p_eb_sync
+  portout " " as p_eb_store
+
+  component "Local API &\nRule Dispatcher" as localapi
+  component "Access Rule Set\n(FR-04)" as access
+  component "Housekeeping Rule Set\n(FR-26)" as house
+  component "Fire Rule Set\n(FR-25)" as fire
+  component "Config Manager\n(BR-07, MVP-C08)" as config
+  component "Event Sync Worker\n(Offline-tolerant)" as sync
+
+  p_eb_det -- localapi
+  p_eb_ui -- localapi
+  localapi -(0- access : IAccessRule
+  localapi -(0- house : IHousekeepingRule
+  localapi -(0- fire : IFireRule
+  localapi -(0- config : IRuleConfig
+  access -(0- config : IRuleConfig
+  house -(0- config : IRuleConfig
+  fire -(0- config : IRuleConfig
+  config -- p_eb_cfg
+  localapi -- p_eb_store
+  sync -- p_eb_store
+  sync -- p_eb_sync
+}
+
+cameras -0)- p_det_rtsp : IRtspStream
+p_det_out -(0- p_eb_det : IDetectionIngest
+edgeui -(0- p_eb_ui : ILocalEdgeAPI
+p_eb_cfg -0)- centralApi : IConfigSync
+p_eb_sync -(0- centralApi : IEventSync
+p_eb_store -(0- edgestore : ILocalBuffer
+
+legend bottom
+  |= Symbol |= UML Meaning |
+  | Square on boundary | Boundary port (portin / portout) |
+  | Ball-and-socket -(0- | Assembly connector (requiring -> providing) |
+  | Ball-and-socket -0)- | Assembly connector (providing -> requiring) |
+  | Solid line to port | Internal delegation (port -- component) |
+endlegend
+@enduml

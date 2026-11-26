@@ -1,0 +1,95 @@
+@startuml
+top to bottom direction
+skinparam componentStyle uml2
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #334155
+skinparam nodesep 30
+skinparam ranksep 50
+skinparam port {
+  BackgroundColor #FFFFFF
+  BorderColor #1E3A8A
+}
+skinparam component {
+  BackgroundColor #EFF6FF
+  BorderColor #1D4ED8
+  BackgroundColor<<service>> #FFFFFF
+  BorderColor<<service>> #2563EB
+  BackgroundColor<<webapp>> #EFF6FF
+  BorderColor<<webapp>> #1D4ED8
+  BackgroundColor<<external>> #F1F5F9
+  BorderColor<<external>> #475569
+}
+skinparam interface {
+  BackgroundColor #FFFFFF
+  BorderColor #1E3A8A
+}
+skinparam database {
+  BackgroundColor #F1F5F9
+  BorderColor #334155
+}
+
+title Level 2: Component Diagram - Backend API (Central)
+
+component "Operator Web UI" as opui <<webapp>>
+component "Edge / Fog Backend" as edgeConsumer <<service>>
+component "External Alarm / Dashboard /\nReporting Tools" as extTools <<external>>
+
+component "<<container>>\nBackend API (Central)" as apiContainer {
+  portin " " as p_op_api
+  portin " " as p_event_sync
+  portin " " as p_std_event
+  portout " " as p_cfg_sync
+  portout " " as p_events_db
+  portout " " as p_snap_store
+
+  component "Operator API Controller\n(Alerts, Risk & Config;\nFR-11, FR-12, FR-19)" as opCtrl
+  component "Event Sync Receiver\n(Buffered Ingest;\nFR-07, FR-09)" as syncRecv
+  component "Config Service\n(Cameras, Zones, Rules;\nFR-19, BR-07)" as cfgSvc
+  component "Risk Aggregation Engine\n(By Zone, Shift, Crew;\nFR-14)" as riskEng
+  component "Snapshot Storage Client\n(CR-02, FR-07)" as snapClient
+  component "Standard Event Publisher\n(Event Feed Out;\nFR-08, NFR-10)" as evtPub
+  component "Event Repository\n(FR-09)" as evtRepo
+
+  cfgSvc -[hidden]right- riskEng
+  riskEng -[hidden]right- snapClient
+  snapClient -[hidden]right- evtPub
+
+  p_op_api -- opCtrl
+  p_event_sync -- syncRecv
+  p_std_event -- evtPub
+  opCtrl -(0- riskEng : IRiskAggregator
+  opCtrl -(0- cfgSvc : IConfigManager
+  opCtrl -(0- evtRepo : IEventQuery
+  opCtrl -(0- snapClient : ISnapshotReader
+  riskEng -(0- evtRepo : IEventQuery
+  syncRecv -(0- evtRepo : IEventWriter
+  syncRecv -(0- snapClient : ISnapshotWriter
+  syncRecv -(0- evtPub : IEventDispatch
+  evtPub -(0- evtRepo : IEventQuery
+  cfgSvc -(0- evtRepo : IConfigRepository
+  cfgSvc -- p_cfg_sync
+  evtRepo -- p_events_db
+  snapClient -- p_snap_store
+}
+
+component "Edge / Fog Backend\n(Config Target)" as edgeTarget <<service>>
+database "Events Database\n(events, zones, cameras,\nrule_sets, shifts;\nFR-09, Open #15)" as eventsdb <<database>>
+database "Snapshot Store\n(alert_snapshots — 1 per alert;\nCR-02, FR-07, FR-09)" as snaps <<database>>
+
+opui -(0- p_op_api : IOperatorAPI
+edgeConsumer -(0- p_event_sync : IEventSync
+extTools -(0- p_std_event : IStandardEvent
+
+p_cfg_sync -(0- edgeTarget : IConfigSync
+p_events_db -(0- eventsdb : IEventPersistence
+p_snap_store -(0- snaps : ISnapshotPersistence
+
+legend bottom
+  |= Symbol |= UML Meaning |
+  | Square on boundary | Boundary port (portin / portout) |
+  | Ball-and-socket -(0- | Assembly connector (requiring -> providing) |
+  | Solid line to port | Internal delegation (port -- component) |
+endlegend
+@enduml

@@ -1,0 +1,71 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultTextAlignment center
+skinparam roundcorner 12
+skinparam ArrowColor #455A64
+skinparam ArrowThickness 1.2
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam nodeBorderColor #607D8B
+skinparam nodeBackgroundColor #FFFFFF
+skinparam databaseBorderColor #607D8B
+skinparam databaseBackgroundColor #FFFFFF
+skinparam packageBorderColor #B0BEC5
+skinparam packageBackgroundColor #FFFFFF
+skinparam componentBorderColor #607D8B
+skinparam componentBackgroundColor #FFFFFF
+skinparam noteBackgroundColor #FFF8E1
+skinparam noteBorderColor #FFB300
+skinparam legendBackgroundColor #FFF8E1
+skinparam legendBorderColor #FFB300
+skinparam legendFontColor #455A64
+
+title Deployment styles at a glance - same workload, different placement (MVP)
+
+rectangle "Edge / cloud split" as A #FFFFFF;line.dashed {
+  rectangle "RECOMMENDED" as BADGE_A #E8F5E9;line:2E7D32
+  rectangle "Cameras" as CAM_A #EEEEEE
+  node "Edge node\nAI detection + rules\nlocal store + local edge UI" as EDGE
+  cloud "Cloud\nAPI + events DB + snapshot store\noperator UI" as CLOUD_A
+  rectangle "Pros: least WAN use · lowest latency · offline alerts\nCons: on-site compute · most operational effort" as FOOT_A #FFF8E1;line:FFB300
+  BADGE_A -[hidden]down- CAM_A
+  CAM_A --> EDGE : RTSP / site LAN
+  EDGE --> CLOUD_A : events + snapshots\nbuffered; tolerates offline
+  CLOUD_A -[hidden]down- FOOT_A
+}
+
+rectangle "Fog (edge / fog / cloud)" as B #FFFFFF;line.dashed {
+  rectangle "FALLBACK" as BADGE_B #FFF8E1;line:F9A825
+  rectangle "Cameras" as CAM_B #EEEEEE
+  node "Edge capture agent\nmotion gating + keyframes" as CAP
+  node "Fog node\nAI detection + rules\nlocal store + site UI" as FOGN
+  cloud "Cloud\nAPI + events DB + snapshot store\noperator UI" as CLOUD_B
+  rectangle "Pros: only candidate frames leave site · offline alerts\nCons: extra on-site hardware · more moving parts" as FOOT_B #FFF8E1;line:FFB300
+  BADGE_B -[hidden]down- CAM_B
+  CAM_B --> CAP : RTSP / site LAN
+  CAP --> FOGN : candidate frames\non change
+  FOGN --> CLOUD_B : events + snapshots\nbuffered; tolerates offline
+  CLOUD_B -[hidden]down- FOOT_B
+}
+
+rectangle "Cloud-based" as C #FFFFFF;line.dashed {
+  rectangle "REJECTED" as BADGE_C #FFEBEE;line:C62828
+  rectangle "Cameras" as CAM_C #EEEEEE
+  cloud "Cloud\nAI detection + rules\nAPI + events DB + snapshot store\noperator UI" as CLOUD_C
+  rectangle "Pros: no on-site compute · simplest to operate\nCons: all video over WAN · latency risk · no offline alerts" as FOOT_C #FFF8E1;line:FFB300
+  BADGE_C -[hidden]down- CAM_C
+  CAM_C --> CLOUD_C : RTSP over WAN
+  CLOUD_C -[hidden]down- FOOT_C
+}
+
+A -[hidden]right- B
+B -[hidden]right- C
+
+legend bottom center
+  <b>MVP direction: edge/cloud split</b> (final placement Open #8) ·
+  Fog = fallback if AI compute must consolidate on site ·
+  Cloud-only rejected: WAN latency and no offline alerts.
+endlegend
+
+@enduml

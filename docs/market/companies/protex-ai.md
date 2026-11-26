@@ -1,6 +1,6 @@
 # Protex AI — Deep Dive
 
-*Companion to the [Protex AI section in the market providers overview](README.md). See also [`../egypt_market.md`](../../egypt_market.md).*
+*Companion to the [Protex AI section in the market providers overview](README.md). See also [`../egypt-market.md`](../egypt-market.md).*
 
 | | |
 |---|---|

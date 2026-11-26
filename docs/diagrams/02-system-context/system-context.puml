@@ -1,0 +1,98 @@
+@startuml
+left to right direction
+skinparam componentStyle uml2
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #334155
+skinparam nodesep 22
+skinparam ranksep 85
+skinparam port {
+  BackgroundColor #FFFFFF
+  BorderColor #1E3A8A
+}
+skinparam actor {
+  BackgroundColor #DBEAFE
+  BorderColor #1E3A8A
+}
+skinparam component {
+  BackgroundColor #EFF6FF
+  BorderColor #1D4ED8
+  BackgroundColor<<external>> #F1F5F9
+  BorderColor<<external>> #475569
+}
+skinparam interface {
+  BackgroundColor #FFFFFF
+  BorderColor #1E3A8A
+}
+skinparam note {
+  BackgroundColor #FFF8E1
+  BorderColor #D97706
+}
+
+title Level 0: System Context Diagram - AI Safety & Surveillance Platform (MVP)
+
+' Left-side actors & provided interfaces
+actor "Supervisor" as sup
+actor "IT / Maintenance" as it
+
+interface "IAlertView" as i_alerts
+interface "IRiskView" as i_risk
+interface "IPlatformConfig" as i_config
+
+sup -[hidden]right- it
+i_alerts -[hidden]right- i_risk
+i_risk -[hidden]right- i_config
+
+' System under design
+component "<<system>>\nAI Safety & Surveillance\nPlatform (MVP)" as platform {
+  portin " " as p_alerts
+  portin " " as p_risk
+  portin " " as p_config
+  portout " " as p_rtsp
+  portout " " as p_events
+}
+
+' Right-side external systems
+component "Existing CCTV / IP Cameras\n(Live RTSP only; MVP-C01)" as cameras <<external>>
+component "External Alarm / Dashboard /\nReporting Tools\n(CR-12, FR-08, NFR-10)" as tools <<external>>
+
+cameras -[hidden]right- tools
+
+' Left provided interfaces wired to left boundary ports
+sup --( i_alerts
+i_alerts -- p_alerts
+
+sup --( i_risk
+i_risk -- p_risk
+
+it --( i_config
+i_config -- p_config
+
+' Right external assembly connectors (strict UML 2.x ball-and-socket)
+' Platform REQUIRES IRtspStream provided by Cameras
+p_rtsp -(0- cameras : IRtspStream
+' Platform PROVIDES IStandardEvent consumed by External Tools
+p_events -0)- tools : IStandardEvent
+
+note bottom of platform
+  **MVP Boundary Rules (BRD-MVP-2026-11 v2.0)**
+  - View-only alerts; Supervisor acts outside system (MVP-C12)
+  - No autonomous actions: no access denial or shutdown (BR-09, MVP-C03)
+  - Existing cameras only; raw video stays on-site (MVP-C01, Open #10)
+  - No RBAC in MVP; single shared access (MVP-C14, Open #6)
+  - Internal self-hosted detection models on-site; no LLM in MVP
+  - On-premise storage default (Open #7); deployment model TBD (Open #8)
+end note
+
+legend bottom
+  |= Symbol |= UML Meaning |
+  | <<system>> component | System under design (MVP platform) |
+  | <<external>> component | External existing or third-party system |
+  | Square on boundary | Port (portin left / portout right; every interface attaches to a port) |
+  | Circle (lollipop) | Provided interface exposed by the system |
+  | Half-circle (socket) | Required interface consumed by actor or system |
+  | Ball-and-socket -(0- | Assembly connector (requiring side -> providing side) |
+  | Ball-and-socket -0)- | Assembly connector (providing side -> consuming side) |
+endlegend
+@enduml
