@@ -19,15 +19,21 @@ Welcome to the **AI-Powered Industrial Safety & Surveillance System** repository
 
 Keep one clear tool per job so nothing gets duplicated or lost across platforms:
 
-| Job | Tool | How We Use It |
-|---|---|---|
-| **Tasks & Board** | **GitHub Projects + Issues** | Track all tasks, research studies, and ADRs using `.github/ISSUE_TEMPLATE/` and link every PR (`Closes #issue`). |
-| **Docs & Knowledge Base** | **GitHub Markdown + Obsidian** | All specs, BRDs, ADRs, and notes live in GitHub; Obsidian is an optional local viewer over your repo clone. |
-| **Architecture & Diagrams** | **PlantUML `1.2023+` + Mermaid** | PlantUML for formal UML 2.x diagrams (`docs/diagrams/`); Mermaid for quick inline flows in Markdown. |
-| **AI Coding Agents** | **Antigravity · OpenCode · GitHub Copilot** | All agents follow root [`AGENTS.md`](./AGENTS.md) and repo-local skills under `.agents/skills/` so outputs stay aligned with the MVP BRD and naming rules. |
-| **Communication & Meetings** | **WhatsApp / Discord + Meeting Folders** | Fast daily chat & PR review pings in chat; structured `present.md` + `recap.md` inside [`docs/meetings/`](./docs/meetings/README.md). |
-| **Heavy Media Storage** | **Google Drive** | Raw factory videos, datasets, and model weights live in Drive and are linked from docs (never committed to Git). |
-| **Automated Repo Hygiene** | **GitHub Actions** | Runs `python3 .github/scripts/check-docs.py` automatically on every PR to `main` (`.github/workflows/docs-check.yml`). |
+| Job                          | Tool                                        | How We Use It                                                                                                                                              |
+| ---------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tasks & Board**            | **GitHub Projects + Issues**                | Track all tasks, research studies, and ADRs using `.github/ISSUE_TEMPLATE/` and link every PR (`Closes #issue`).                                           |
+| **Docs & Knowledge Base**    | **GitHub Markdown + Obsidian**              | All specs, BRDs, ADRs, and notes live in GitHub; Obsidian is an optional local viewer over your repo clone.                                                |
+| **Architecture & Diagrams**  | **PlantUML `1.2023+` + Mermaid**            | PlantUML for formal UML 2.x diagrams (`docs/diagrams/`); Mermaid for quick inline flows in Markdown.                                                       |
+| **AI Coding Agents**         | **Antigravity · OpenCode · GitHub Copilot** | All agents follow root [`AGENTS.md`](./AGENTS.md) and repo-local skills under `.agents/skills/` so outputs stay aligned with the MVP BRD and naming rules. |
+| **Communication & Meetings** | **WhatsApp / Discord + Meeting Folders**    | Fast daily chat & PR review pings in chat; structured `present.md` + `recap.md` inside [`docs/meetings/`](./docs/meetings/README.md).                      |
+| **Heavy Media Storage**      | **Google Drive**                            | Raw factory videos, datasets, and model weights live in Drive and are linked from docs (never committed to Git).                                           |
+| **Automated Repo Hygiene**   | **GitHub Actions**                          | Runs `python3 .github/scripts/check-docs.py` automatically on every PR to `main` (`.github/workflows/docs-check.yml`).                                     |
+
+### CLI Quick-Reference
+- **GitHub CLI (`gh`):** One-time login via `gh auth login`, then use `gh issue list`, `gh issue create`, `gh pr create`, and `gh pr checks --watch` (full label & workflow guide in [`.agents/skills/github-workflow/SKILL.md`](./.agents/skills/github-workflow/SKILL.md)).
+- **Local hygiene check:** `python3 .github/scripts/check-docs.py`
+- **Fast search:** `rg "FR-25|Open #8"`
+- **Export doc for submission:** `pandoc docs/brd/mvp/brd-mvp.md -o brd-mvp.docx`
 
 ---
 

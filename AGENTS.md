@@ -43,7 +43,7 @@ If a user request conflicts with `brd-mvp.md`, flag the conflict explicitly rath
 | [`docs/market/`](./docs/market/README.md) & [`docs/incidents/`](./docs/incidents/README.md) | Competitive benchmarks, Egypt market, CAPMAS 2024 & injury costs | Cite sources; label vendor figures as reported |
 | [`docs/midterm/`](./docs/midterm/README.md) & [`docs/final/`](./docs/final/README.md) | GP1 midterm & GP2 final defense artifacts | Clean ASCII `kebab-case` filenames |
 | [`demo/wireframe/`](./demo/wireframe/README.md) | Clickable midterm prototype (10 screens, mock data) | Vanilla HTML/CSS/JS under `window.SS`; zero build/npm deps; works offline |
-| `.agents/skills/` | Repo-local agent skills (incl. `uml-architecture-diagrams`) | Follow `SKILL.md` when editing architecture diagrams |
+| `.agents/skills/` | Repo-local agent skills (`uml-architecture-diagrams`, `github-workflow`) | Follow each skill's `SKILL.md` for architecture diagrams & GitHub `gh` workflows |
 
 ---
 
@@ -69,10 +69,12 @@ When creating or updating architecture diagrams (Levels 0–3):
 
 ---
 
-## 6. Git Workflow & Pre-PR Verification
+## 6. CLI Toolkit, Git Workflow & Pre-PR Verification
 
-Follow [`CONTRIBUTING.md`](./CONTRIBUTING.md):
-- Never push directly to `main`; never use personal branches. Branch from `main` using `<type>/<issue-or-short-kebab>` (`docs/`, `research/`, `adr/`, `feat/`, `fix/`, `chore/`) and use Conventional Commits.
+Follow [`CONTRIBUTING.md`](./CONTRIBUTING.md) and [`.agents/skills/github-workflow/SKILL.md`](./.agents/skills/github-workflow/SKILL.md):
+- **Preferred Workflow CLIs:** `gh` (GitHub Issues, PRs, labels, CI logs), `git`, `rg` (fast cross-repo search for requirement/interface IDs), `plantuml` (`~/.local/bin/plantuml`), `pandoc` (Markdown → `.docx`/`.pdf` exports), and `python3 .github/scripts/check-docs.py`.
+- **`gh` Safety Guardrails:** Run read-only `gh` commands (`issue list`, `pr view`, `pr checks`, `run view`) freely; always ask for explicit user confirmation before `gh pr merge`, deleting remote branches, or bulk-closing Issues.
+- **Branching & Commits:** Never push directly to `main`; never use personal branches. Branch from `main` using `<type>/<issue-or-short-kebab>` (`docs/`, `research/`, `adr/`, `feat/`, `fix/`, `chore/`) and use Conventional Commits.
 - **Before finishing any task, run the automated verifier** (same check executed by GitHub Actions in `.github/workflows/docs-check.yml`):
   ```bash
   python3 .github/scripts/check-docs.py
