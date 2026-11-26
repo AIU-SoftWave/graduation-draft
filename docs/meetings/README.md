@@ -1,37 +1,21 @@
 ---
-title: "Team Meetings & Sync Log"
+title: "Meetings"
 status: "index"
 last_updated: "2026-11-26"
 tags:
   - meetings
-  - coordination
   - index
 ---
 
-# Team Meetings & Sync Log
+# Meetings
 
-Every meeting gets its **own dated folder** (`YYYY-MM-DD-<topic>/`) containing:
-- **`presenter-guide.md`** — Pre-meeting checklist, team pre-read message, timed talking points, screen-share links, and exact decisions to lock during the call.
-- **`minutes.md`** — Decisions locked, track updates, and action items captured during/after the call.
+Each meeting has its own dated folder (`YYYY-MM-DD-<topic>/`) with two simple files:
 
-All open action items across meetings are tracked in **[`action-tracker.md`](./action-tracker.md)**.
+- **`present.md`** — Pre-meeting prep + talking points to present from.
+- **`recap.md`** — Short summary of what we decided and who does what next.
 
-## Meeting Cadence
+## Meeting Folders
 
-| Meeting | Cadence & Length | Purpose | Required Artifact |
+| Date | Meeting | Present | Recap |
 |---|---|---|---|
-| **Weekly Team Sync** | 1× / week (45 min, fixed slot) | Blockers, merged PR demos, resolve 1–2 ADRs/Open Items, assign next week's Issues | `YYYY-MM-DD-weekly-sync/` (`presenter-guide.md` + `minutes.md`) |
-| **Supervisor Check-In** | Bi-weekly / pre-milestone (30 min) | Present 1-page progress & get formal sign-off on scope/validation targets | `YYYY-MM-DD-supervisor/` |
-| **Async Check-In** | 2× / week on WhatsApp/Discord | 3 lines only: **Done** (PR/Issue link) · **Next** · **Blocked by** | None (chat only) |
-
-## Meeting Log
-
-| Date | Folder | Type | Highlights / Key Outcomes |
-|---|---|---|---|
-| 2026-11-26 | [`2026-11-26-kickoff-sync/`](./2026-11-26-kickoff-sync/presenter-guide.md) | Team Kickoff Sync | New workflow (`CONTRIBUTING.md`), MVP BRD v2.0 alignment, UML 2.x review, Track ownership & Research Round 4 kickoff ([Minutes](./2026-11-26-kickoff-sync/minutes.md)) |
-
-## Starting a New Meeting Folder
-
-1. Create `docs/meetings/YYYY-MM-DD-<short-topic>/`.
-2. Copy the structure from [`TEMPLATE.md`](./TEMPLATE.md) into `presenter-guide.md` and `minutes.md`.
-3. Add a row to the Meeting Log above and update [`action-tracker.md`](./action-tracker.md) within 24 hours of the meeting.
+| 2026-11-26 | Kickoff Sync (Workflow, MVP BRD & Diagrams) | [`present.md`](./2026-11-26-kickoff-sync/present.md) | [`recap.md`](./2026-11-26-kickoff-sync/recap.md) |
