@@ -73,7 +73,8 @@ When creating or updating architecture diagrams (Levels 0–3):
 
 Follow [`CONTRIBUTING.md`](./CONTRIBUTING.md):
 - Never push directly to `main`; never use personal branches. Branch from `main` using `<type>/<issue-or-short-kebab>` (`docs/`, `research/`, `adr/`, `feat/`, `fix/`, `chore/`) and use Conventional Commits.
-- **Before finishing any task, verify:**
-  1. **0 broken relative links** across all `.md` files.
-  2. **0 non-standard filenames** under `docs/`.
-  3. **100% `.puml` ↔ `rendered/*.png` + `*.svg` parity** if any diagram was touched.
+- **Before finishing any task, run the automated verifier** (same check executed by GitHub Actions in `.github/workflows/docs-check.yml`):
+  ```bash
+  python3 .github/scripts/check-docs.py
+  ```
+  This enforces **0 broken relative links**, **0 non-standard filenames** under `docs/`, and **100% `.puml` ↔ `rendered/*.png` + `*.svg` parity**.
