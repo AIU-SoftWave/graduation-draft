@@ -69,7 +69,7 @@ Start with the [Documentation Hub](docs/README.md) for the recommended reading o
 | [`docs/midterm/`](docs/midterm/README.md) | GP1 mid-semester evaluation, presentation template, and [slide-by-slide talking points](docs/midterm/talking-points.md) |
 | [`docs/final/`](docs/final/README.md) | GP2 final report, validation benchmarks, and defense materials |
 | [`demo/wireframe/`](demo/wireframe/README.md) | Clickable midterm prototype — 10 role-gated screens, scenario replay, and a timed 5-minute demo script (mock data) |
-| [`CONTRIBUTING.md`](./CONTRIBUTING.md) | Team workflow — Git branching, Conventional Commits, PR review rules, and collaboration guidelines |
+| [`CONTRIBUTING.md`](./CONTRIBUTING.md) · [`AGENTS.md`](./AGENTS.md) | Team workflow (Git branching, Conventional Commits, PR rules) & AI agent repository guide |
 
 ## Roadmap
 
