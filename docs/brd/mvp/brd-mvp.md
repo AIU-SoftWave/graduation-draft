@@ -1,9 +1,9 @@
 ---
 doc_id: "BRD-MVP-2026-11"
-title: "Business Requirements Document — MVP (v2.0)"
-version: "2.0"
+title: "Business Requirements Document — MVP (v2.1)"
+version: "2.1"
 status: "active"
-date: "2026-11-16"
+date: "2026-11-26"
 last_updated: "2026-11-26"
 owners:
   - "Muhammed Hany Hamdy AboAlia"
@@ -13,7 +13,7 @@ tags:
   - requirements
 ---
 
-[← BRD Hub](../README.md) | [MVP Index](./README.md) | [Changelog vs Full BRD](./changelog.md)
+[← BRD Hub](../README.md) | [MVP Index](./README.md) | [Changelog](./changelog.md) | [Companion MVP SRS](../../srs/srs-mvp.md)
 
 # Business Requirements Document — MVP
 
@@ -21,233 +21,263 @@ tags:
 
 | Field | Value |
 |---|---|
-| Document | BRD-MVP-2026-11 |
-| Version | 2.0 |
+| Document ID | `BRD-MVP-2026-11` |
+| Version | `2.1` |
 | Status | Draft for review |
-| Date | 16 November 2026 |
+| Date | 26 November 2026 |
 | Owner | Muhammed Hany Hamdy AboAlia |
 | Reviewer | To be assigned |
+| Companion SRS | [`docs/srs/srs-mvp.md`](../../srs/srs-mvp.md) (`SRS-MVP-2026-11` v1.0) |
+
+> [!NOTE]
+> **Document Boundary:** This BRD defines **business objectives, users, scope, processes, business rules, customer needs (`CR`), constraints, and open decisions**. Software-level Functional Requirements (`FR`), Non-Functional Requirements (`NFR`), and the Conceptual Data Model live in the companion **[MVP SRS](../../srs/srs-mvp.md)** and **[UML Interface Catalog](../../diagrams/interfaces.md)**.
 
 ---
 
-## 1. Purpose and MVP Goal
+## 1. Executive Summary & Problem Statement
 
-The MVP proves that existing camera feeds can be turned into a usable safety alert stream and a facility risk view without buying new cameras or sensors. It delivers four services — access control, housekeeping, fire detection and a risk quantification dashboard — on one shared platform. Each service is validated incrementally; a service that does not perform is descoped with a documented reason and revisited later.
+The MVP proves that existing factory camera feeds can be turned into a usable real-time safety alert stream and a facility risk view **without buying new cameras or sensors**. It delivers four services — **access control**, **housekeeping**, **fire detection**, and a **risk quantification dashboard** — as configured rule sets on one shared platform. Each service is validated incrementally against real site conditions; any underperforming service is descoped with a documented reason and revisited later.
 
-| ID | Problem | Consequence |
+| ID | Business Problem | Operational Consequence |
 |---|---|---|
-| P1 | Safety monitoring is reactive; footage is reviewed after an incident and safety relies on manual checks, paper logs and spreadsheets. | Violations surface late; regulatory data is hard to produce. |
-| P2 | Camera, safety and operational information are not connected. | There is no single view of floor activity or facility risk. |
-| P3 | Commercial AI video analytics and AI-ready hardware are expensive and closed. | Small and mid-sized facilities cannot adopt them. |
+| **P1** | Safety monitoring is reactive; CCTV is reviewed after incidents and safety relies on manual checks, paper logs, and spreadsheets. | Violations surface late; compliance and risk data are hard to produce. |
+| **P2** | Camera, safety, and operational information are disconnected. | Supervisors have no unified view of floor hazards or facility risk. |
+| **P3** | Commercial AI video analytics and AI-ready hardware are closed and expensive. | Small and mid-sized factories cannot adopt them. |
 
 ---
 
-## 2. Users and Stakeholders
+## 2. Business Objectives & Success Criteria
 
-### 2.1 MVP Users
+### 2.1 Business Goals
 
-| Role | What they do | What they get from the MVP |
+| ID | Goal | How MVP Measures It |
 |---|---|---|
-| Supervisor | Monitors workplace safety day to day; reviews alerts and risk summaries; follows up outside the system. | Real-time alerts for access, housekeeping and fire; one interface to review alerts; risk views by zone, shift and crew. |
-| IT (maintenance) | Keeps the platform running; connects and troubleshoots cameras; maintains the deployment. | A working shared platform on existing cameras; one place to configure cameras, zones and rules. |
+| **G-01** | Detect access, housekeeping, and fire conditions as they happen instead of after incidents or audits. | `S-01`, `S-02`, `S-03` |
+| **G-02** | Provide one unified view of safety alerts and facility risk. | `S-01` |
+| **G-03** | Keep AI safety monitoring affordable by reusing existing cameras with zero new camera or sensor CapEx. | `S-04` *(commercial TCO target: Open #16)* |
 
-The system does not record or perform alert actions. No action record is kept in the MVP.
+### 2.2 Business Requirements
 
-### 2.2 Future Users
-
-| Future user | What the role adds |
+| ID | Business Requirement |
 |---|---|
-| Factory General Manager | Facility-wide risk oversight, escalated critical events, approval of high-consequence actions, audit and regulatory reports, privacy and security oversight. |
-| QA (Safety Operator) | Owns the safety logic: zones, rule types, thresholds and required PPE; tunes rule effectiveness over time. |
-| Supervisor | Fuller configuration rights once approval workflows exist. |
+| **BR-01** | Convert existing camera feeds into structured, timestamped safety events in real time for access control, housekeeping, and fire detection, and aggregate those events into the risk dashboard. |
+| **BR-02** | Operate strictly on existing cameras with no new cameras or external sensors. |
+| **BR-03** | Provide one operator interface for alerts and one facility risk view. |
+| **BR-04** | Expose a standard outbound event interface that alerts, dashboards, and external tools can consume (`Open #13`). |
+| **BR-05** | Provide a facility risk picture by zone, shift, and crew (`Open #5`). |
+| **BR-07** | Keep cameras, zones, rule sets, and shift-to-zone schedules configurable without code changes (`Open #5`, `Open #6`). |
+| **BR-08** | Deliver all MVP services as configured rule sets on one shared platform rather than separate products (`Open #14`). |
+| **BR-09** | Keep high-consequence actions strictly with humans; the system never acts autonomously. |
+| **BR-11** | Deliver a working shared platform and validate each MVP service incrementally. |
 
-The Supervisor is an MVP user today; the future row describes how the role expands once approval workflows exist.
+### 2.3 Success Criteria
 
-### 2.3 Stakeholders
-
-| Stakeholder | Expectation |
-|---|---|
-| Security operator | Sees violations as they happen and reviews alerts. |
-| Safety/operations manager | One risk picture and reports to prioritise action. |
-| Facility owner | Adoption without new cameras or sensors at an affordable cost. |
-| Auditor/regulator | Traceable evidence and reports for compliance. |
-| Graduation supervisor and examiners | A feasible, scoped, demonstrable build. |
-
----
-
-## 3. Business Objectives
-
-### 3.1 Goals
-
-| ID | Goal |
-|---|---|
-| G-01 | Detect access, housekeeping and fire conditions as they happen, instead of at audits or after incidents. |
-| G-02 | Give one unified view of alerts and facility risk. |
-| G-03 | Make AI safety monitoring affordable by reusing existing cameras, with no new cameras or sensors. |
-
-### 3.2 Business Requirements
-
-| ID | Requirement |
-|---|---|
-| BR-01 | Turn existing camera feeds into structured, timestamped safety events in real time for access control, housekeeping and fire detection. The risk dashboard aggregates those events. |
-| BR-02 | Operate on existing cameras only, with no new cameras or sensors. |
-| BR-03 | Provide one operator interface for alerts and one facility risk view. |
-| BR-04 | Expose a standard event interface that alerts, dashboards and other tools can consume (see Open item #13). |
-| BR-05 | Provide a facility risk picture by zone, shift and crew (see Open item #5). |
-| BR-07 | Keep zones and rule sets configurable rather than coded (see Open item #6). |
-| BR-08 | Deliver the MVP services as configured rule sets on one shared platform, not as separate products (see Open item #14). |
-| BR-09 | Keep high-consequence actions with people; the system does not act on its own. |
-| BR-11 | Deliver a working shared platform and validate the MVP services incrementally. |
-
----
-
-## 4. Scope
-
-### 4.1 In Scope
-
-- **Access control:** detect and log unauthorized presence at monitored entry points and restricted zones from existing cameras. “Unauthorized presence” means a person who is not one of the workers assigned to that section; the detection method is Open item #1.
-- **Housekeeping:** flag blocked walkways and egress routes, spills, and clutter that create slip, trip and obstruction hazards.
-- **Fire detection:** early visual detection of visible fire on camera feeds, with immediate alerting.
-- **Risk Quantification Dashboard:** aggregate events into per-zone, per-shift and per-crew risk views and show whether risk is improving.
-- **Shared platform:** a detection and rules capability, a standard event interface, and an operator interface.
-- **Event-based delivery:** each service is a configured rule set over one common event format, not a separate product.
-- **Alert review:** the Supervisor reviews alerts in the operator interface and acts outside the system; no action record is kept.
-- **Configuration:** cameras, zones and rule sets can be configured without code changes.
-- **Existing cameras:** the MVP works with the cameras already on site.
-- **Incremental validation:** each service is validated against real site conditions; an underperforming service is descoped with a documented reason and revisited later.
-
-### 4.2 Out of Scope
-
-- Thermal imaging.
-- RFID, UWB, BLE or GPS tags.
-- Face recognition.
-- Autonomous access denial or machinery shutdown.
-- Multi-site deployment.
-- ERP or WMS integration.
-
-### 4.3 Future Scope
-
-| Capability | What it adds |
-|---|---|
-| Worker location and zones | Tracks workers on camera and maps them to explicit zones, following workers as they move. |
-| Agentic AI assistant | Explains events, answers safety questions and drafts reports, and can also see camera feeds. |
-| Smoke detection extension | Adds smoke-plume recognition to the MVP fire service for earlier warning in more conditions. |
-| Behavioral and unsafe acts | Detects running, climbing, unsafe positioning and phone use in hazard zones. |
-| Work at height safety | Monitors work-at-height zones for missing fall protection and unauthorized presence. |
-| Fall detection | Detects worker falls and down-person events with immediate alerting. |
-
----
-
-## 5. Requirements
-
-### 5.1 Customer Requirements
-
-| ID | Requirement | Priority | Traces to (BR) | Origin |
-|---|---|---|---|---|
-| CR-01 | See access, housekeeping and fire alerts as they are detected, without watching raw video all day. | Must | BR-01, BR-03 | Original |
-| CR-02 | Get a clear alert for each detected condition, with one snapshot per alert, so I can decide quickly (see Open item #4). | Must | BR-01, BR-09 | Narrowed |
-| CR-03 | See alerts and per-zone risk in one place instead of paper logs and spreadsheets. | Must | BR-03, BR-05 | Original |
-| CR-04 | Measure risk by zone, shift and crew, and see whether it is improving (see Open item #5). | Must | BR-05 | Narrowed |
-| CR-06 | Adopt the system using existing cameras, without buying new cameras or sensors (cost and deployment: see Open items #8 and #16). | Must | BR-02 | Original |
-| CR-08 | Configure cameras, zones and rule sets in one place without code changes (ownership: see Open item #6). | Must | BR-07 | Narrowed |
-| CR-12 | Connect safety events to existing tools through a standard event interface (documentation: see Open item #13). | Must | BR-04 | Original |
-
-### 5.2 Functional Requirements
-
-Service requirements appear first, followed by platform requirements.
-
-| ID | Requirement | Priority | Traces to (BR) | Origin |
-|---|---|---|---|---|
-| FR-04 | Detect and log unauthorized presence at monitored entry points and restricted zones. “Unauthorized” means a person who is not one of the workers assigned to that section (detection method: see Open item #1). | Must | BR-01, BR-07 | Narrowed |
-| FR-26 | Detect blocked walkways and egress routes, spills and clutter on camera feeds and raise an alert. | Must | BR-01 | New |
-| FR-25 | Detect visible fire on existing camera feeds and raise an alert immediately. | Must | BR-01 | New |
-| FR-12 | Show risk by zone in the risk dashboard (facility layout: see Open item #12). | Should | BR-03 | Narrowed |
-| FR-14 | Aggregate events into per-zone, per-shift and per-crew risk views and show whether risk is improving (data source: see Open item #5). | Must | BR-05 | Original |
-| FR-01 | Connect to existing camera feeds (recorded video: see Open item #10). | Must | BR-01, BR-02 | Narrowed |
-| FR-02 | Detect people and the objects relevant to each enabled rule in camera feeds in real time. | Must | BR-01 | Original |
-| FR-07 | Create a structured event for each detected condition, including type, time, camera or zone, and source, with one snapshot per alert (see Open item #4). | Must | BR-01, BR-04 | Narrowed |
-| FR-08 | Publish events through the standard event interface. | Must | BR-04 | Original |
-| FR-09 | Store events and the snapshot so the operator interface and risk dashboard can retrieve them (retention: see Open item #15; evidence: see Open item #4). | Must | BR-04, BR-05 | Narrowed |
-| FR-11 | Show detected events as alerts in the operator interface (filtering and search: see Open item #11). | Must | BR-03 | Narrowed |
-| FR-19 | Configure cameras, zones and rule sets without code changes (ownership: see Open item #6). | Must | BR-07 | Narrowed |
-
-### 5.3 Non-Functional Requirements
-
-| ID | Requirement | Priority | Traces to (BR) | Origin |
-|---|---|---|---|---|
-| NFR-01 | Deliver alerts in real time (latency target: see Open item #2). | Must | BR-01, BR-03 | Narrowed |
-| NFR-02 | Each MVP service meets the accuracy targets agreed after validation (targets: see Open item #3). | Must | BR-01 | Narrowed |
-| NFR-03 | False alerts stay below an agreed maximum per camera per hour for each MVP service (targets: see Open item #3). | Must | BR-01, BR-09 | Narrowed |
-| NFR-09 | Add a new rule or service through configuration on the shared platform without changing the core. | Must | BR-07, BR-08 | Original |
-| NFR-10 | Provide a documented and versioned event interface (documentation: see Open item #13). | Must | BR-04 | Original |
-
----
-
-## 6. Success Criteria
-
-| ID | Criterion | Traces to |
+| ID | Success Criterion | Traces to |
 |---|---|---|
-| S-01 | Access control, housekeeping and fire detection each produce an event during validation; the risk dashboard aggregates them. | BR-01, BR-05 |
-| S-02 | Alerts appear in real time (target: see Open item #2). | BR-01, BR-03 |
-| S-03 | Each MVP service meets the accuracy and false-alert thresholds agreed after validation (targets: see Open item #3). | BR-01, BR-09 |
-| S-04 | Validation uses footage from existing cameras, with no new cameras or sensors. | BR-02, BR-11 |
-| S-05 | A new zone or rule is added through configuration without code changes. | BR-07 |
+| **S-01** | Access control, housekeeping, and fire detection each produce structured events during validation, and the risk dashboard aggregates them. | `BR-01`, `BR-05` |
+| **S-02** | Alerts reach the operator interface in real time within the agreed latency target (`Open #2`). | `BR-01`, `BR-03` |
+| **S-03** | Each MVP service meets the accuracy and false-alert thresholds agreed after baseline testing (`Open #3`). | `BR-01`, `BR-09` |
+| **S-04** | Validation runs on existing facility cameras with zero new cameras or sensors purchased. | `BR-02`, `BR-11` |
+| **S-05** | A new zone or rule is added through configuration alone without code changes. | `BR-07` |
 
 ---
 
-## 7. Constraints and Assumptions
+## 3. Stakeholders & User Personas
 
-### 7.1 Constraints
+### 3.1 MVP Users
+
+| Persona | Core Needs | Current Pains | MVP Value & Boundary |
+|---|---|---|---|
+| **Supervisor** | See access, housekeeping, and fire alerts as they happen; track risk by zone, shift, and crew. | Reviews footage after incidents; relies on paper logs and spreadsheets; lacks a single risk picture. | Gets real-time view-only alerts (1 snapshot each) and risk summaries. **Acts outside the system** — no alert action records, live video, or exports in MVP (`MVP-C12`, `MVP-C13`). |
+| **IT / Maintenance** | Connect and troubleshoot existing cameras; maintain zones, rules, and shift mappings without coding. | Fragmented tools; high maintenance effort; commercial systems require new hardware or vendor lock-in. | Gets one shared platform on existing cameras and direct configuration access (`Open #6`). No RBAC or user-account management in MVP (`MVP-C14`). |
+
+### 3.2 Future Users (Post-MVP)
+
+| Role | What the Role Adds Beyond MVP |
+|---|---|
+| **Factory General Manager** | Facility-wide risk oversight, escalated critical events, approval of high-consequence actions, audit/regulatory reports, privacy/security oversight. |
+| **QA (Safety Operator)** | Owns safety logic (zones, rule types, thresholds, required PPE) and tunes rule effectiveness over time. |
+| **Supervisor (Expanded)** | Fuller configuration rights and in-app alert workflows once approval and RBAC exist. |
+
+### 3.3 Non-User Stakeholders
+
+| Stakeholder | Key Expectation |
+|---|---|
+| **Security operator** | Sees violations as they happen and reviews alerts. |
+| **Safety / operations manager** | Single risk picture to prioritize corrective action. |
+| **Facility owner** | Affordable adoption on existing cameras with no new hardware. |
+| **Auditor / regulator** | Traceable evidence and compliance reporting *(post-MVP)*. |
+| **Graduation supervisor & examiners** | Feasible, cleanly scoped, demonstrable engineering build. |
+
+---
+
+## 4. Scope & Boundaries
+
+### 4.1 In Scope (MVP)
+
+- **Access control:** Detect and log unauthorized presence at monitored entry points and restricted zones using non-biometric, camera-only rules (`Open #1`).
+- **Housekeeping:** Flag blocked walkways/egress routes, spills, and clutter that create slip, trip, or obstruction hazards.
+- **Fire detection:** Early visual detection of visible fire on existing camera feeds with immediate alerting (validated **first** per `MVP-C09`).
+- **Risk Quantification Dashboard:** Aggregate events into per-zone, per-shift, and per-crew risk views and show whether risk is improving (`Open #5`).
+- **Shared platform:** Common detection/rules pipeline, standard outbound event interface, and single operator web interface.
+- **Configuration without code:** IT configures cameras, zones, rule sets, and shift-to-zone schedules directly (`Open #6`).
+- **Incremental validation:** Each service is validated against real site conditions; underperforming services are descoped with documented rationale (`MVP-C07`).
+
+### 4.2 Out of Scope (Strictly Excluded from MVP)
+
+- New cameras or external sensors, thermal imaging, RFID/UWB/BLE/GPS tags, and face recognition/biometrics (`MVP-C01`, `MVP-C02`).
+- Autonomous access denial, PLC actuation, or machinery shutdown (`BR-09`, `MVP-C03`).
+- Live or replay video viewing (`MVP-C13`).
+- In-app alert actions (confirm, dismiss, escalate) or action records (`MVP-C12`).
+- Role-based access control (RBAC) or user-account management (`MVP-C14`).
+- Audit/regulatory report exports, multi-site deployment, and ERP/WMS integration (`MVP-C04`, `MVP-C05`).
+
+### 4.3 Future Scope (Post-MVP Roadmap)
+
+| Capability | Business Value Added |
+|---|---|
+| **Worker location & zones** | Tracks workers across zones as they move for dynamic zone and proximity rules. |
+| **Agentic AI assistant** | Explains events, answers safety questions, drafts reports, and inspects camera feeds. |
+| **Smoke detection extension** | Adds smoke-plume detection to fire monitoring for earlier warning. |
+| **Behavioral & unsafe acts** | Detects running, climbing, unsafe positioning, and phone use in hazard zones. |
+| **Work at height safety** | Monitors scaffolding/ladders for missing fall protection and unauthorized presence. |
+| **Fall detection** | Detects worker falls / down-person events with immediate alerting. |
+
+---
+
+## 5. Business Processes (As-Is vs. To-Be)
+
+| Dimension | As-Is (Current Factory) | To-Be (With MVP) |
+|---|---|---|
+| **Hazard detection** | Manual walkthroughs; CCTV checked only after an incident. | Continuous automated detection on existing camera feeds. |
+| **Alerting & proof** | Verbal radio calls; no structured timestamped proof. | Real-time structured alert with 1 JPEG snapshot in one view. |
+| **Risk tracking** | Paper logs and manual spreadsheets updated periodically. | Automated per-zone, per-shift, and per-crew risk dashboard. |
+| **Rule changes** | Requires vendor intervention or manual SOP memos. | IT updates zones, rules, and shift mappings via config UI. |
+
+### Core MVP Operational Flows
+
+1. **Site Onboarding & Configuration:** IT registers existing camera RTSP URIs → defines monitored zones → configures rule parameters and shift-to-zone schedules → saves without code changes → platform pushes config to detection pipeline.
+2. **Real-Time Hazard Alerting:** Camera feed detects a rule breach (Access, Housekeeping, or Fire) → cooldown/debounce check passes → system creates structured event + 1 JPEG snapshot → alert appears on Supervisor's view-only feed (and publishes to `IStandardEvent`) → Supervisor responds externally (radio, floor check, emergency protocol).
+3. **Risk Review:** Supervisor opens Risk Quantification Dashboard → reviews aggregated incident counts and improvement trends by zone, shift, and crew → prioritizes floor follow-up outside the system.
+4. **Failure & Fallback Handling:**
+   - *Camera offline:* Platform surfaces camera status (`offline`/`failed`) to IT so blind spots on monitored zones are visible.
+   - *WAN/central outage (Edge/Fog topologies):* Local site store buffers events/snapshots and serves on-site fallback UI (`ILocalSiteOps`), syncing automatically upon reconnect.
+   - *Service underperformance:* If a service fails validation thresholds (starting with Fire), it is descoped with documented rationale without blocking the shared platform (`MVP-C07`).
+
+---
+
+## 6. Business Rules
+
+| ID | Rule Name | Rule Statement | Traces to |
+|---|---|---|---|
+| **OPR-01** | Single-Snapshot Evidence | Every generated safety alert must carry **strictly one** JPEG snapshot (`snapshot_ref`); raw video clips are never stored or exposed in MVP. | `CR-02`, `MVP-C13`, `Open #4` |
+| **OPR-02** | Alert Deduplication & Cooldown | Repeat detections of the same hazard in the same zone within a configurable cooldown window must be suppressed to prevent alert flooding on the view-only list. | `BR-01`, `MVP-C09`, `MVP-C12` |
+| **OPR-03** | Human-Only Response | The platform informs humans only; it must never trigger physical locks, relays, PLCs, or machinery shutdowns, and records no alert actions in MVP. | `BR-09`, `MVP-C03`, `MVP-C12` |
+| **OPR-04** | Fire-First Validation Gate | Visual fire detection is validated first against site-representative footage; any service failing agreed accuracy/false-alert thresholds is descoped with documented rationale. | `BR-11`, `MVP-C07`, `MVP-C09` |
+| **OPR-05** | Shift-to-Zone Attribution | Per-shift and per-crew risk is attributed by matching event `(zone_id, timestamp)` against configured shift schedules; if no schedule matches, the event degrades gracefully to zone-only risk. | `BR-05`, `Open #5` |
+| **OPR-06** | On-Premise Privacy & LAN Control | Video remains on-premise with zero biometric/identity fields (`MVP-C02`); because RBAC is excluded (`MVP-C14`), configuration access must be restricted to the trusted factory LAN / control room. | `MVP-C02`, `MVP-C14`, `Open #7` |
+
+---
+
+## 7. Customer Requirements
+
+| ID | Short Title | Customer Need | Priority | Traces to |
+|---|---|---|---|---|
+| **CR-01** | Real-Time Safety Alerts | See access, housekeeping, and fire alerts as they are detected without watching raw video all day. | Must | `BR-01`, `BR-03` |
+| **CR-02** | Snapshot Alert Evidence | Receive a clear alert with one JPEG snapshot per alert to judge the situation quickly (`Open #4`). | Must | `BR-01`, `BR-09` |
+| **CR-03** | Unified Safety View | See alerts and per-zone risk in one interface instead of paper logs and spreadsheets. | Must | `BR-03`, `BR-05` |
+| **CR-04** | Risk Trends by Dimension | Measure risk by zone, shift, and crew and see whether safety is improving (`Open #5`). | Must | `BR-05` |
+| **CR-06** | Existing-Camera Adoption | Adopt the platform on existing cameras without buying new cameras or sensors (`Open #8`, `Open #16`). | Must | `BR-02` |
+| **CR-08** | No-Code Site Configuration | Configure cameras, zones, rule sets, and shift-to-zone schedules in one place without code changes (`Open #5`, `Open #6`). | Must | `BR-07` |
+| **CR-12** | Standard Event Integration | Connect safety events to external alarm, dashboard, or reporting tools through a standard event interface (`Open #13`). | Must | `BR-04` |
+
+*(Software-level `FR-01`–`FR-26` and `NFR-01`–`NFR-10` derived from these `CR`s are specified in [`docs/srs/srs-mvp.md`](../../srs/srs-mvp.md).)*
+
+---
+
+## 8. Constraints, Assumptions & Key Risks
+
+### 8.1 Constraints (`MVP-C01`–`MVP-C14`)
 
 | ID | Constraint |
 |---|---|
-| MVP-C01 | The system uses existing cameras only; no new cameras or sensors. |
-| MVP-C02 | Thermal imaging, RFID, UWB, BLE or GPS tags, and face recognition are not used. |
-| MVP-C03 | Autonomous access denial and machinery shutdown are not allowed. |
-| MVP-C04 | The MVP is for a single site; multi-site deployment is not included. |
-| MVP-C05 | ERP and WMS integration are not included. |
-| MVP-C06 | The shared platform is the committed deliverable: detection and rules capability, event interface and operator interface. |
-| MVP-C07 | Each MVP service is validated incrementally; an underperforming service is descoped with a documented reason and revisited later. |
-| MVP-C08 | Services are configured rule sets over one common event format, not separate products. |
-| MVP-C09 | Fire detection has the highest false-positive risk and is validated first in conditions closest to the target sites. |
-| MVP-C10 | The risk dashboard is the most deterministic service; access control and housekeeping are well-studied detection classes. |
-| MVP-C11 | The MVP set comes from safety problems gathered from a factory, not from a generic feature list. |
-| MVP-C12 | The Supervisor reviews alerts in the operator interface and acts on them outside the system. The system does not record or perform alert actions, and no action record is kept in the MVP. Confirm, dismiss and escalate workflows remain deferred. |
-| MVP-C13 | Live and replay feed viewing is not included. |
-| MVP-C14 | Role-based access is not included. |
+| **MVP-C01** | Existing cameras only; no new cameras or external sensors. |
+| **MVP-C02** | No thermal imaging, RFID/UWB/BLE/GPS tags, or face recognition/biometrics. |
+| **MVP-C03** | No autonomous access denial or machinery shutdown. |
+| **MVP-C04** | Single-site deployment only; multi-site is out of scope. |
+| **MVP-C05** | No ERP or WMS integration. |
+| **MVP-C06** | The shared platform (detection/rules pipeline, event interface, operator interface) is the committed deliverable. |
+| **MVP-C07** | Each MVP service is validated incrementally; underperforming services are descoped with documented rationale. |
+| **MVP-C08** | Services are configured rule sets over one common event format, not separate products. |
+| **MVP-C09** | Fire detection has the highest false-positive risk and is validated first in site-representative conditions. |
+| **MVP-C10** | The risk dashboard is the most deterministic service; access control and housekeeping are well-studied detection classes. |
+| **MVP-C11** | The MVP service set comes from factory-gathered safety problems, not a generic feature list. |
+| **MVP-C12** | Supervisor reviews alerts and acts outside the system; no confirm, dismiss, escalate, or action records exist in MVP. |
+| **MVP-C13** | Live and replay video viewing are excluded. |
+| **MVP-C14** | Role-based access control (RBAC) is excluded; configuration access is protected at the network/control-room boundary (`OPR-06`). |
 
-### 7.2 Assumptions
+### 8.2 Assumptions
 
 | ID | Assumption |
 |---|---|
-| A-01 | Existing cameras provide usable video quality and a stable view of the monitored area. |
-| A-02 | The target is one facility or a lab mockup. |
-| A-03 | Labelled or sample footage is available for validation. |
-| A-04 | Compute is available; the deployment model is not fixed. |
-| A-05 | Each MVP service can be validated incrementally against real site conditions. |
-| A-06 | An underperforming service can be descoped without blocking the shared platform. |
+| **A-01** | Existing cameras provide usable video quality and a stable view of monitored areas. |
+| **A-02** | The target deployment is one factory pilot or a lab mockup. |
+| **A-03** | Representative or labelled footage is available for service validation. |
+| **A-04** | Compute is available at the pilot site; final deployment topology is pending (`Open #8`). |
+| **A-05** | Each MVP service can be validated incrementally against real site conditions. |
+| **A-06** | An underperforming service can be descoped without blocking the shared platform. |
+
+### 8.3 Key MVP Risks
+
+| ID | Risk | Impact | Mitigation |
+|---|---|---|---|
+| **R-01** | Fire false positives (glare, welding sparks, orange vests) | Alert fatigue; supervisors ignore alerts (`MVP-C12`). | Validate fire first (`MVP-C09`), apply temporal debounce & cooldown (`OPR-02`), descope if thresholds fail (`MVP-C07`). |
+| **R-02** | Poor lighting, camera angle, or stream drops | Missed hazards or silent blind spots. | Surface camera status (`offline`/`failed`) to IT; define minimum camera guidance during validation. |
+| **R-03** | Privacy or worker-trust concerns | Blocked pilot approval. | On-premise storage, zero biometrics (`MVP-C02`), 1 snapshot per alert (`OPR-01`), legal sign-off (`Open #7`). |
+| **R-04** | Unbounded scope vs. academic schedule | Core platform misses defense deadline. | Lock MVP guardrails (`MVP-C01`–`MVP-C14`); ship shared platform first (`MVP-C06`). |
+| **R-05** | Unauthorized config edits without RBAC | Accidental misconfiguration of safety rules. | Restrict platform/config access to factory LAN / control room (`OPR-06`). |
 
 ---
 
-## 8. Open Items
+## 9. Open Items, Domain Glossary & Approval
 
-| # | Item | Type | Blocking for MVP? | Proposed default |
-|---|---|---|---|---|
-| 1 | Detection method for “unauthorized presence” | Decision needed | Yes | Presence in a restricted zone; alternatives are vest/uniform colour or presence outside scheduled hours. |
-| 2 | Alert latency target | TBD value | Yes | Use the original proposed p95 target of 5 seconds until confirmed. |
-| 3 | Accuracy and false-alert thresholds | TBD value | Yes | Agree after baseline testing; no numeric threshold assumed. |
-| 4 | Alert evidence requirement | Decision needed | Yes | One snapshot per alert (Must). |
-| 5 | Per-crew and per-shift data source | Decision needed | Yes | Shift schedule mapped to zones. |
-| 6 | Configuration ownership and approval | Decision needed | Yes | IT (maintenance) configures directly; no approval workflow in the MVP. |
-| 7 | Privacy and security obligations | Decision needed | Yes | On-premise storage only; no identity features; legal review before deployment. |
-| 8 | Deployment model | Decision needed | Yes | Use the compute available at the pilot site; confirm the final model before validation. |
-| 9 | Capacity and concurrent cameras | TBD value | Yes | Use the cameras available at the pilot site; record the count during validation. |
-| 10 | Recorded video support | Decision needed | No | Live camera feeds only for the MVP. |
-| 11 | Alert filtering and search | Decision needed | No | Basic alert list only; filtering and search later. |
-| 12 | Facility layout on the dashboard | Decision needed | No | Risk by zone without a floor-plan layout. |
-| 13 | Event interface documentation and versioning | Decision needed | No | Document the event fields the MVP uses; defer versioning. |
-| 14 | User-controlled service enable or disable | Decision needed | No | All four services configured on the shared platform; no end-user toggle. |
-| 15 | Event and evidence retention period | TBD value | No | Keep events for the validation and review period. |
-| 16 | Cost or affordability target | TBD value | No | No numeric cost target for the MVP. |
-| 17 | Validation start and end dates | TBD value | No | Follow the academic schedule; confirm dates with the supervisor. |
-| 18 | Demo | Decision needed | No | Deferred. |
+### 9.1 Open Items (`#1`–`#18`)
+
+| # | Open Item | Type | Blocking? | Proposed Default | Tracking ADR |
+|---|---|---|---|---|---|
+| **1** | Detection method for unauthorized presence | Decision | **Yes** | Presence in a restricted zone + dwell (optional schedule window; no biometrics) | [`ADR-005`](../../decisions/adr-005-access-control-method.md) |
+| **2** | Alert latency target | TBD value | **Yes** | `p95 ≤ 5 s` end-to-end until confirmed in validation | [`ADR-006`](../../decisions/adr-006-tech-stack-and-latency.md) |
+| **3** | Accuracy & false-alert thresholds | TBD value | **Yes** | Agree after baseline testing (fire validated first) | [`ADR-004`](../../decisions/adr-004-fire-detection-baseline.md) |
+| **4** | Alert evidence requirement | Decision | **Yes** | Strictly 1 JPEG snapshot per alert (`Must`) | [`ADR-002`](../../decisions/adr-002-evidence-and-privacy.md) |
+| **5** | Per-crew and per-shift data source | Decision | **Yes** | Configured shift-to-zone schedule table (`OPR-05`) | [`ADR-003`](../../decisions/adr-003-config-and-shift-model.md) |
+| **6** | Configuration ownership & approval | Decision | **Yes** | IT configures directly; no approval workflow in MVP | [`ADR-003`](../../decisions/adr-003-config-and-shift-model.md) |
+| **7** | Privacy and security obligations | Decision | **Yes** | On-premise only, zero biometrics, LAN control, legal review pre-pilot | [`ADR-002`](../../decisions/adr-002-evidence-and-privacy.md) |
+| **8** | Deployment model | Decision | **Yes** | Use compute available at pilot site; lock Edge/Fog/Cloud before validation | [`ADR-001`](../../decisions/adr-001-deployment-topology.md) |
+| **9** | Capacity & concurrent cameras | TBD value | **Yes** | Match pilot-site cameras; record exact count during validation | [`ADR-001`](../../decisions/adr-001-deployment-topology.md) |
+| **10** | Recorded video support | Decision | No | Live RTSP feeds only for MVP | — |
+| **11** | Alert filtering and search | Decision | No | Basic chronological alert list; filtering/search post-MVP | — |
+| **12** | Facility layout on dashboard | Decision | No | Tabular/chart risk by zone without floor-plan overlay | — |
+| **13** | Event interface docs & versioning | Decision | No | Document concrete MVP fields (`interfaces.md` §6.1); defer versioning | — |
+| **14** | User-controlled service toggle | Decision | No | All 4 services configured on shared platform; no end-user toggle | — |
+| **15** | Event & snapshot retention period | TBD value | No | Retain for validation and review period | — |
+| **16** | Cost / affordability target | TBD value | No | Zero new hardware CapEx for MVP (`S-04`); numeric TCO post-MVP | — |
+| **17** | Validation start and end dates | TBD value | No | Follow academic schedule; confirm with graduation supervisor | — |
+| **18** | Demo mode | Decision | No | Deferred | — |
+
+### 9.2 Business Domain Glossary
+
+| Term | MVP Definition |
+|---|---|
+| **Unauthorized Presence** | A person detected inside a configured restricted zone or monitored entry point violating non-biometric zone rules (default: presence + dwell, optionally bounded by hours — `Open #1`). Does **not** imply individual worker identification (`MVP-C02`). |
+| **Zone** | A named logical area of a facility mapped to a region of interest (ROI polygon) on an existing camera feed. |
+| **Safety Event** | A structured, timestamped record emitted when a configured rule triggers (`access`, `housekeeping`, or `fire`), paired with 1 JPEG snapshot. |
+| **Alert** | The real-time, view-only presentation of a Safety Event in the Supervisor's operator interface. |
+| **Shift / Crew Mapping** | A configured schedule linking a `zone_id` and time window to a `shift_id` and `crew_id` for risk aggregation (`Open #5`). |
+
+### 9.3 Approval & Sign-Off
+
+| Role | Name | Status | Date |
+|---|---|---|---|
+| Document Owner | Muhammed Hany Hamdy AboAlia | Drafted | 2026-11-26 |
+| Technical Reviewer | TBD | Pending | — |
+| Graduation Supervisor | TBD | Pending | — |

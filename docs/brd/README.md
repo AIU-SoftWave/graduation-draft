@@ -13,15 +13,16 @@ tags:
 This folder is the single home for all formal and MVP business requirements for the **AI-Powered Industrial Safety & Surveillance System**.
 
 > [!IMPORTANT]
-> **Which BRD should I read?**
-> - **Building, designing, or reviewing the current MVP?** Start with **[`mvp/brd-mvp.md`](./mvp/brd-mvp.md)** (`BRD-MVP-2026-11` v2.0) — this is the **active source of truth** governing all UML 2.x architecture diagrams and interface contracts in [`../diagrams/`](../diagrams/README.md).
-> - **Reviewing the full multi-phase vision, low-level FRs (93 items), or full traceability matrix?** See **[`full/README.md`](./full/README.md)** (`BRD-2026-Q4-001` v1.3).
+> **Which document should I read?**
+> - **Business goals, scope, processes, business rules & customer needs (`CR`)?** Start with **[`mvp/brd-mvp.md`](./mvp/brd-mvp.md)** (`BRD-MVP-2026-11` v2.1).
+> - **Software functional requirements (`FR` / `FR-xx.y`), `NFR`s & data model?** Read the companion **[`../srs/srs-mvp.md`](../srs/srs-mvp.md)** (`SRS-MVP-2026-11` v1.0).
+> - **Reviewing the full multi-phase vision or historical v1.3 baseline?** See **[`full/README.md`](./full/README.md)** (`BRD-2026-Q4-001` v1.3).
 
 ## Structure
 
 | Folder | Document ID & Version | Status | What's Inside |
 |---|---|---|---|
-| **[`mvp/`](./mvp/README.md)** | `BRD-MVP-2026-11` (v2.0) | **Active (MVP Source of Truth)** | Standalone MVP BRD ([`brd-mvp.md`](./mvp/brd-mvp.md)) and full delta against v1.3 ([`changelog.md`](./mvp/changelog.md)). Covers the 4 factory-validated MVP services (access control, housekeeping, fire detection, risk dashboard), 2 MVP users, 12 FRs, 5 NFRs, and 18 tracked open items. |
+| **[`mvp/`](./mvp/README.md)** | `BRD-MVP-2026-11` (v2.1) | **Active (MVP Business Source of Truth)** | Pure MVP BRD ([`brd-mvp.md`](./mvp/brd-mvp.md)) and changelog ([`changelog.md`](./mvp/changelog.md)). Covers the 4 factory-validated MVP services, 2 MVP users, As-Is/To-Be processes, business rules (`OPR-01`–`OPR-06`), `CR`s, constraints, risks, and 18 open items. Software `FR`/`NFR` live in [`../srs/srs-mvp.md`](../srs/srs-mvp.md). |
 | **[`full/`](./full/README.md)** | `BRD-2026-Q4-001` (v1.3) | **Reference (Full Vision)** | Complete 10-section BRD + Appendices A & B: 11 BRs, 12 CRs, 24 high-level FRs, 93 low-level FRs, 12 NFRs, 9 success criteria, full traceability matrix, and market evidence summary. |
 
 ## How the Two Documents Relate

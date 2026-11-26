@@ -16,7 +16,8 @@ This folder holds all project documentation for the **AI-Powered Industrial Safe
 | Folder | Contents |
 |---|---|
 | [`overview/`](./overview/README.md) | Positioning — one-liner, executive summary, problem context, what we offer & differentiators, scope/MVP/future scope, users & roles. |
-| [`brd/`](./brd/README.md) | Unified Requirements Hub — **[Active MVP BRD v2.0](./brd/mvp/brd-mvp.md)** + changelog (`mvp/`) and [Full-Vision Reference BRD v1.3](./brd/full/README.md) (`full/`). |
+| [`brd/`](./brd/README.md) | Business Requirements Hub — **[Active MVP BRD v2.1](./brd/mvp/brd-mvp.md)** + changelog (`mvp/`) and [Full-Vision Reference BRD v1.3](./brd/full/README.md) (`full/`). |
+| [`srs/`](./srs/README.md) | Software Requirements Specification — **[Active MVP SRS v1.0](./srs/srs-mvp.md)** (high-level & low-level `FR`s, `NFR`s, conceptual ERD, traceability). |
 | [`diagrams/`](./diagrams/README.md) | Ordered UML 2.x architecture & behavioral diagrams (`01-use-case` through `06-deployment`) + **[UML Interface Catalog](./diagrams/interfaces.md)**. |
 | [`decisions/`](./decisions/README.md) | Architecture & Scope Decision Records (ADRs) closing the 9 blocking MVP Open Items (`adr-001`–`adr-006`). |
 | [`research/`](./research/README.md) | Research Round 4 — per-service validation studies (Fire FIRST, Access, Housekeeping), deployment/stack sizing, and dataset registry. |
@@ -31,9 +32,10 @@ This folder holds all project documentation for the **AI-Powered Industrial Safe
 1. [Root README](../README.md) — the pitch in one page
 2. [Executive Summary](./overview/executive-summary.md) — problem → solution narrative
 3. [Scope, MVP & Future Scope](./overview/scope-mvp.md) — what we commit to vs. defer
-4. [Active MVP BRD (v2.0)](./brd/mvp/brd-mvp.md) — formal MVP requirements, constraints & open items
-5. [UML 2.x Diagrams](./diagrams/README.md) & [Interface Catalog](./diagrams/interfaces.md) — system context, containers, components & contracts
-6. [Market Research](./market/README.md) & [Incidents Evidence](./incidents/README.md) — evidence behind the business case
+4. [Active MVP BRD (v2.1)](./brd/mvp/brd-mvp.md) — business goals, scope, processes, business rules, constraints & open items
+5. [Active MVP SRS (v1.0)](./srs/srs-mvp.md) — high-level & low-level functional requirements (`FR`), `NFR`s & data model
+6. [UML 2.x Diagrams](./diagrams/README.md) & [Interface Catalog](./diagrams/interfaces.md) — system context, containers, components & contracts
+7. [Market Research](./market/README.md) & [Incidents Evidence](./incidents/README.md) — evidence behind the business case
 
 ## Conventions
 
