@@ -293,3 +293,20 @@ Deferred from the MVP BRD:
 - 4 success criteria: S-06, S-07, S-08, S-09.
 
 All original identifiers are preserved. No identifier was renumbered or reused. FR-25 and FR-26 are new. FR-12 remains the only Should requirement. All other MVP requirements are Must.
+
+---
+
+## 12. Revision Note: MVP BRD v2.0 → v2.1 (BRD / SRS Separation)
+
+In **v2.1** (26 November 2026), the MVP requirements were cleanly split into a pure business document and a companion software specification without renumbering any requirement IDs:
+
+- **Moved to [`docs/srs/srs-mvp.md`](../../srs/srs-mvp.md) (`SRS-MVP-2026-11` v1.0):** All 12 active High-Level Functional Requirements (`FR-01`–`FR-26` active subset, now with short verb-noun titles), 42 atomic Low-Level Functional Requirements (`FR-xx.y`), all 5 active Non-Functional Requirements (`NFR-01`, `NFR-02`, `NFR-03`, `NFR-09`, `NFR-10`), the Conceptual Data Model (Mermaid ERD), and the `BR → CR → FR/NFR` traceability matrix.
+- **Added to `brd-mvp.md` v2.1:** As-Is vs. To-Be Business Processes (§5), Operational Business Rules (`OPR-01`–`OPR-06`, §6), Key MVP Risks (§8.3), Business Domain Glossary (§9.2), and Approval table (§9.3).
+- **Consistency fixes applied (zero scope expansion):**
+  1. Aligned `BR-07`, `CR-08`, and `FR-19` with `Open #5` by including shift-to-zone schedule configuration.
+  2. Aligned `FR-04` and the Domain Glossary with `MVP-C02` (non-biometric zone rules, no individual worker identification).
+  3. Scoped `FR-12` (`Should`) cleanly to optional visual floor-plan layout (`Open #12`), eliminating overlap with `FR-14` (`Must`).
+  4. Added `OPR-02` (alert deduplication/cooldown) and camera connectivity status (`FR-01.3`) to prevent alert flooding and silent camera drops.
+  5. Added `OPR-06` (trusted LAN / control-room boundary for configuration access under `MVP-C14`).
+  6. Clarified `G-03` MVP measurability via `S-04` (zero new camera/sensor CapEx), keeping numeric commercial TCO in `Open #16`.
+
