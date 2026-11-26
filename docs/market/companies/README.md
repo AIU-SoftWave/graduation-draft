@@ -1,6 +1,16 @@
+---
+title: "Market Providers — CV-Based Industrial Safety Companies"
+status: "reference"
+last_updated: "2026-11-26"
+tags:
+  - market-research
+  - companies
+  - benchmark
+---
+
 # Market Providers — CV-Based Industrial Safety Companies
 
-The market for computer-vision-based workplace safety ("Site Intelligence" / EHS AI) is growing fast. These providers share a common model: they plug into **existing CCTV infrastructure**, run vision AI to detect unsafe acts and conditions in real time (PPE compliance, vehicle–pedestrian proximity, restricted-zone intrusion, ergonomics, fire/smoke, housekeeping), and deliver instant alerts, dashboards, and analytics for EHS teams. Below are the **five international benchmarks** plus the **five Egyptian-market providers** benchmarked for this project — see [`../egypt_market.md`](../egypt_market.md) for the market-level comparison and adopters, and the dedicated file per local provider.
+The market for computer-vision-based workplace safety ("Site Intelligence" / EHS AI) is growing fast. These providers share a common model: they plug into **existing CCTV infrastructure**, run vision AI to detect unsafe acts and conditions in real time (PPE compliance, vehicle–pedestrian proximity, restricted-zone intrusion, ergonomics, fire/smoke, housekeeping), and deliver instant alerts, dashboards, and analytics for EHS teams. Below are **4 international EHS-AI benchmarks**, **6 Egyptian-market providers** (led by AvidBeam), and **1 industrial platform reference** (Siemens) — see [`../egypt-market.md`](../egypt-market.md) for the market-level comparison and adopters, and the dedicated file per local provider.
 
 ---
 
@@ -68,28 +78,6 @@ Site intelligence platform for warehouses, manufacturing plants, and ports. Runs
 - **Workflow & coaching** — converts detections into coaching moments, task assignments, follow-ups, and corrective-action tracking through to resolution.
 - **Executive Hub** — executive-grade reporting proving risk trends, team response, and ROI of safety actions (e.g., 48% injury-frequency reduction, 86% forklift-incident reduction at Piston Automotive).
 - **Deployment** — edge appliance + cloud analysis on existing CCTV; multi-site centralized visibility.
-
----
-
-## AvidBeam
-
-| | |
-|---|---|
-| **HQ** | Amsterdam, Netherlands — MENA office in **Cairo, Egypt** |
-| **Founded** | 2014 (by ex-Intel engineers) |
-| **Website** | [avidbeam.com](https://www.avidbeam.com) |
-
-AI video analytics suite (the *Avid Suite*) running server-side on existing cameras on its scalable **ATUN** video-processing platform (<200 ms frame-to-alert, 100+ use cases). Fully integrated with VMS platforms (Milestone, Genetec) and IoT systems. Selected by the World Economic Forum among top 100 AI startups; strategic investment from Giza Systems (2022). Active in Egypt, Saudi Arabia, and North America — **the most regionally relevant provider** for our market.
-
-**Services offered (the Avid Suite):**
-
-- **AvidGenAI** — video-to-language intelligence: Visual Language Model for video-to-natural-language transformation, conversational search, real-time anomaly detection and alerts.
-- **AvidFace** — facial detection & recognition, individual watchlists, person tracking, face-attribute detection, auto-enrollment (used e.g. for access authorization at Coca-Cola bottling plants).
-- **AvidGuard** — safety & security detection: intrusion, loitering, crowd monitoring, left-object detection, PPE compliance (helmets, vests, headcovers), fence-breach alerts for oil & gas sites.
-- **AvidAuto** — vehicle & traffic intelligence: license-plate recognition (Arabic/Latin), vehicle counting, allow/deny lists, traffic-violation alerts, smart parking.
-- **AvidSight** — business intelligence: visitor counting, footfall forecasting, pathway analysis, heatmaps, dwell-time tracking for retail and operations.
-- **Deployment services** — on-premise, cloud, or hybrid edge+data-center via Kubernetes; hardware sizing and project estimation; works with system integrators on tenders.
-- **Verticals** — smart cities, smart railway, airports, smart ports, banking, data centers, retail, oil & gas, stadiums, smart buildings.
 
 ---
 

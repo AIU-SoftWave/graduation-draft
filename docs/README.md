@@ -1,36 +1,39 @@
 ---
-title: "Documentation"
+title: "Documentation Hub"
 status: "index"
-last_updated: "2026-11-15"
+last_updated: "2026-11-26"
 tags:
   - documentation
   - index
 ---
 
-# Documentation
+# Documentation Hub
 
-This folder holds all project documentation for the **AI-Powered Industrial Safety & Surveillance System** — an AI-first, camera-only safety platform for small and mid-sized factories in Egypt/MENA. Start with the [root README](../README.md) for the full pitch.
+This folder holds all project documentation for the **AI-Powered Industrial Safety & Surveillance System** — an AI-first, camera-only safety platform for small and mid-sized factories in Egypt/MENA. Start with the [root README](../README.md) for the one-page pitch or [`CONTRIBUTING.md`](../CONTRIBUTING.md) for team workflow guidelines.
 
 ## Folders
 
 | Folder | Contents |
 |---|---|
-| [project_overview/](./project_overview/README.md) | Positioning — one-liner, what we offer & differentiators, executive summary, scope/MVP/future scope, users & roles, problem context. |
-| [brd/](./brd/README.md) | Business Requirements Document — objectives, requirements, stakeholders, risks, dependencies, traceability (Appendix A) and market evidence (Appendix B). |
-| [market/](./market/README.md) | Market research — provider benchmark (10 companies), Egypt market & adopters, job-listing demand evidence, impact & ROI research. |
-| [incidents/](./incidents/README.md) | Incident & work-injury evidence — cost of the problem (impact.md), CAPMAS 2024 analysis, source bulletin, incident sheet. |
-| [GP_Midterm/](./GP_Midterm/) | Mid-semester evaluation — presentation template, talking points per slide, official docs (pptx/docx). |
+| [`overview/`](./overview/README.md) | Positioning — one-liner, executive summary, problem context, what we offer & differentiators, scope/MVP/future scope, users & roles. |
+| [`brd/`](./brd/README.md) | Unified Requirements Hub — **[Active MVP BRD v2.0](./brd/mvp/brd-mvp.md)** + changelog (`mvp/`) and [Full-Vision Reference BRD v1.3](./brd/full/README.md) (`full/`). |
+| [`diagrams/`](./diagrams/README.md) | Ordered UML 2.x architecture & behavioral diagrams (`01-use-case` through `06-deployment`) + **[UML Interface Catalog](./diagrams/interfaces.md)**. |
+| [`market/`](./market/README.md) | Market research — provider benchmark (11 companies), Egypt market & adopters, job-listing demand evidence, documented AI safety outcomes. |
+| [`incidents/`](./incidents/README.md) | Incident & work-injury evidence — injury cost impact, CAPMAS 2024 analysis, official source bulletin (PDF), and incident sheet. |
+| [`midterm/`](./midterm/README.md) | GP1 mid-semester evaluation — presentation template, slide-by-slide talking points, and official evaluation forms. |
 
-## Suggested reading order
+## Suggested Reading Order
 
 1. [Root README](../README.md) — the pitch in one page
-2. [Executive summary](./project_overview/executive_summary.md) — problem → solution narrative
-3. [Scope, MVP & future scope](./project_overview/scope_mvp.md) — what we commit to
-4. [BRD](./brd/README.md) — the formal requirements
-5. [Market research](./market/README.md) — evidence behind the claims
+2. [Executive Summary](./overview/executive-summary.md) — problem → solution narrative
+3. [Scope, MVP & Future Scope](./overview/scope-mvp.md) — what we commit to vs. defer
+4. [Active MVP BRD (v2.0)](./brd/mvp/brd-mvp.md) — formal MVP requirements, constraints & open items
+5. [UML 2.x Diagrams](./diagrams/README.md) & [Interface Catalog](./diagrams/interfaces.md) — system context, containers, components & contracts
+6. [Market Research](./market/README.md) & [Incidents Evidence](./incidents/README.md) — evidence behind the business case
 
 ## Conventions
 
-- Each folder has its own `README.md` as the entry point.
-- Documents carry frontmatter (`title`, `status`, `last_updated`, `tags`) where applicable.
-- Evidence claims link back to their sources; vendor-reported figures are labeled as reported, not verified.
+- Every folder has a `README.md` as its entry point.
+- All folders and files use lowercase `kebab-case` (no spaces, parentheses, or special characters).
+- Key documents carry YAML frontmatter (`title`, `status`, `last_updated`, `tags`).
+- Evidence claims link back to their sources; vendor-reported figures are labeled as reported, not independently verified.

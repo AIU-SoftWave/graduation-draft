@@ -1,2 +1,31 @@
+# Editor / Obsidian / OS noise
 .obsidian/*
 *:Zone.Identifier
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Microsoft Office temporary lock files
+~$*.docx
+~$*.pptx
+~$*.xlsx
+
+# Python / ML caches & local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Large media & model weights (store in shared Drive/cloud, never commit to Git)
+*.mp4
+*.avi
+*.mkv
+*.mov
+*.pt
+*.pth
+*.onnx
+*.engine
+*.weights

@@ -56,7 +56,7 @@ Scenario buttons on the same screen create one of the five event types immediate
 
 ## Coverage against the BRD
 
-This prototype intentionally follows the MVP service set recorded in `docs/project_overview/scope_mvp.md`, which is narrower than the full BRD FR list.
+This prototype illustrates the midterm full-vision UX built around the service set recorded in [`docs/overview/scope-mvp.md`](../../docs/overview/scope-mvp.md) and the full-vision BRD ([`docs/brd/full/`](../../docs/brd/full/README.md)). Note that the narrowed implementation scope is governed by [`docs/brd/mvp/brd-mvp.md`](../../docs/brd/mvp/brd-mvp.md) (`BRD-MVP-2026-11` v2.0), which defers live/replay feeds, alert actions, audit reports, RBAC, and the assistant.
 
 | BRD requirement | Demonstrated in the wireframe |
 |---|---|
@@ -112,6 +112,7 @@ All modules attach to a single `window.SS` namespace. Screens expose `{ title, r
 
 ## Related documents
 
-- BRD: `docs/brd/` (FR/CR/NFR IDs above), traceability: `docs/brd/appendix-a-traceability-matrix.md`
-- MVP scope and roles: `docs/project_overview/scope_mvp.md`, `docs/project_overview/users.md`
-- Diagrams: `docs/GP_Midterm/design/` (`operator_wireframe.puml`, `system_components.puml`, `deployment_topology.puml`, `use_case.puml`)
+- Active MVP BRD: [`docs/brd/mvp/brd-mvp.md`](../../docs/brd/mvp/brd-mvp.md)
+- Full-Vision Reference BRD: [`docs/brd/full/`](../../docs/brd/full/README.md) (FR/CR/NFR IDs above), traceability: [`docs/brd/full/appendix-a-traceability-matrix.md`](../../docs/brd/full/appendix-a-traceability-matrix.md)
+- MVP scope and roles: [`docs/overview/scope-mvp.md`](../../docs/overview/scope-mvp.md), [`docs/overview/users-and-roles.md`](../../docs/overview/users-and-roles.md)
+- UML 2.x Architecture Diagrams & Interface Catalog: [`docs/diagrams/`](../../docs/diagrams/README.md) (`01-use-case/` through `06-deployment/`, plus [`interfaces.md`](../../docs/diagrams/interfaces.md))

@@ -1,7 +1,7 @@
 ---
 title: "Market Research"
 status: "reference"
-last_updated: "2026-11-15"
+last_updated: "2026-11-26"
 tags:
   - market-research
   - computer-vision
@@ -18,23 +18,23 @@ This folder holds market context that supports the BRD without turning the BRD i
 
 | Item | Purpose |
 |---|---|
-| [Egypt Market](./egypt_market.md) | Overview of CV-based safety providers active in Egypt: comparison matrix, documented adopters, and market takeaways. |
-| [Companies](./companies/README.md) | Benchmark of ten providers — five international (Protex AI, viAct, Voxel, Intenseye, Siemens) and five Egyptian-market (AvidBeam, GSD, Carrot Vision, MAKKN, InfoTraff, Yellow Helmet) — with per-company deep dives, service catalogs, and a quick-comparison table. |
-| [Job Listings](./job_listings/README.md) | Snapshot of 23 Upwork and Freelancer.com listings, grouped by relevance, with budgets, skills and BRD mapping. |
-| [Impact Research](./impact.md) | Collected blog & case-study research on what AI video analytics delivers: ~30 documented vendor-reported outcomes (PPE, zones, vehicles) plus ROI/business-case blogs, with full references and caveats. Cost side lives in [`../incidents/impact.md`](../incidents/impact.md). |
-| [CAPMAS Work Injuries 2024](../incidents/capmas-work-injuries-2024.md) | Extracted Egyptian work-injury statistics for sector prioritization and problem framing. *(Moved to [`docs/incidents/`](../incidents/).)* |
+| [Egypt Market](./egypt-market.md) | Overview of CV-based safety providers active in Egypt: comparison matrix, documented adopters, and market takeaways. |
+| [Companies](./companies/README.md) | Benchmark of 11 providers — 4 international EHS-AI (Protex AI, viAct, Voxel, Intenseye), 6 Egyptian-market (AvidBeam, GSD, Carrot Vision, MAKKN, InfoTraff, Yellow Helmet), and 1 industrial platform reference (Siemens) — with per-company deep dives, service catalogs, and a quick-comparison table. |
+| [Job Listings](./job-listings/README.md) | Snapshot of 23 Upwork and Freelancer.com listings, grouped by relevance, with budgets, skills and BRD mapping. |
+| [AI Safety Outcomes](./ai-safety-outcomes.md) | Collected blog & case-study research on what AI video analytics delivers: ~30 documented vendor-reported outcomes (PPE, zones, vehicles) plus ROI/business-case blogs, with full references and caveats. Cost side lives in [`../incidents/injury-cost-impact.md`](../incidents/injury-cost-impact.md). |
+| [CAPMAS Work Injuries 2024](../incidents/capmas-work-injuries-2024.md) | Extracted Egyptian work-injury statistics for sector prioritization and problem framing. *(Moved to [`docs/incidents/`](../incidents/README.md).)* |
 
 ### Companies folder contents
 
 - Provider overview + quick comparison: [`companies/README.md`](./companies/README.md)
 - Deep dives: [`protex-ai.md`](./companies/protex-ai.md) (incl. rule-builder configurability), [`avidbeam-egypt.md`](./companies/avidbeam-egypt.md) (Egypt track record), [`gsd-technologies.md`](./companies/gsd-technologies.md), [`carrot-vision.md`](./companies/carrot-vision.md), [`makkn.md`](./companies/makkn.md), [`infotraff.md`](./companies/infotraff.md), [`yellow-helmet-egypt.md`](./companies/yellow-helmet-egypt.md), [`siemens.md`](./companies/siemens.md)
-- Service catalogs: [`viAct_services.md`](./companies/viAct_services.md), [`VoxelAI_services.md`](./companies/VoxelAI_services.md)
+- Service catalogs: [`viact-services.md`](./companies/viact-services.md), [`voxel-ai-services.md`](./companies/voxel-ai-services.md)
 
-The BRD summary of this evidence is [Appendix B: Market Evidence](../brd/appendix-b-market-evidence.md).
+The BRD summary of this evidence is [Appendix B: Market Evidence](../brd/full/appendix-b-market-evidence.md).
 
 ## Method and Limitations
 
-- **Listing snapshot:** 23 public listings collected on October 26, 2026 from Upwork and Freelancer.com — see [Job Listings](./job_listings/README.md) for method details.
+- **Listing snapshot:** 23 public listings collected on October 26, 2026 from Upwork and Freelancer.com — see [Job Listings](./job-listings/README.md) for method details.
 - **Provider research:** based on public company websites, case-study pages, press coverage, and LinkedIn profiles, collected November 2026. Vendor-reported impact figures are labeled as reported, not independently verified.
 - **Use:** qualitative evidence of demand patterns, common scopes, skill expectations, and the competitive/adopters landscape.
 - **Not:** a market-size study, pricing benchmark, or proof of willingness to pay.
@@ -43,6 +43,6 @@ The BRD summary of this evidence is [Appendix B: Market Evidence](../brd/appendi
 
 ## Related
 
-- [BRD index](../brd/README.md)
-- [Appendix B: Market Evidence](../brd/appendix-b-market-evidence.md)
+- [BRD Hub](../brd/README.md)
+- [Appendix B: Market Evidence](../brd/full/appendix-b-market-evidence.md)
 - [Incidents & statistics](../incidents/capmas-work-injuries-2024.md)
