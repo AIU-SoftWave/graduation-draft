@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Delivery Board (Sprint 0 & Milestones)
+    url: https://github.com/orgs/AIU-SoftWave/projects/14
+    about: Check active sprint tasks, priorities, and dependencies before opening a new issue.
+  - name: Living MVP Requirements
+    url: https://github.com/AIU-SoftWave/graduation-draft/blob/main/docs/01-requirements/requirements.md
+    about: Review scope, hard guardrails (MVP-C01..C14), and open decisions (#1..#18).

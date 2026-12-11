@@ -1,0 +1,12 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "type:chore"
+      - "priority:p2"
+    commit-message:
+      prefix: "chore(ci)"
+  # Add pip / npm ecosystems here once Sprint 1 services are scaffolded (ADR-006).

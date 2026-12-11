@@ -1,34 +1,32 @@
 ---
-name: Research Study
-about: Time-boxed Research Round 4 investigation (model, dataset, architecture, or stack)
+name: Research Spike
+about: Time-boxed technical investigation (model, dataset, latency, or stack)
 title: "[RESEARCH] "
-labels: research
+labels: type:research
 assignees: ""
 ---
 
 ## Research Question
-<!-- One clear question this study must answer (e.g., "Which YOLO variant meets fire-detection FP limits on factory RGB feeds?"). -->
+<!-- One concrete engineering question this spike must answer. -->
 
-## Linked BRD Requirement / Open Item
-- Open Item / Requirement ID:
-- Target Service / Component:
+## Linked Requirement / ADR
+- Requirement / Open Item (`docs/01-requirements/requirements.md`):
+- Target ADR (`docs/03-decisions/`):
 
-## Options to Evaluate
+## Options to Benchmark
 1. Option A:
 2. Option B:
-3. Option C:
 
 ## Evaluation Criteria
-- Accuracy / false-positive rate:
+- Accuracy / false-positive rate (per camera/hour):
 - Latency / compute budget:
-- Deployment / integration complexity:
+- Deployment / integration simplicity:
 
 ## Timebox & Deliverable
-- **Timebox:** <!-- e.g., 5 days (Due YYYY-MM-DD) -->
-- **Deliverable:** Structured study doc + concrete recommendation (or linked ADR if closing a blocking Open Item).
+- **Timebox:** <!-- e.g., 5 days -->
+- **Deliverable:** Study doc in `docs/04-research/` + recommendation closing the linked ADR.
 
-## Acceptance Criteria
-- [ ] Options compared with concrete evidence/benchmarks (not opinion)
-- [ ] Risks, failure modes, and dataset/hardware limits documented
-- [ ] Clear recommendation ready for team sign-off
-- [ ] Merged via PR
+## Definition of Done
+- [ ] Options compared with real measurements (no guesswork)
+- [ ] Failure modes & dataset/hardware limits documented
+- [ ] Merged via approved PR

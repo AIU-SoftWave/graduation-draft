@@ -1,13 +1,17 @@
-name: Docs & Repo Hygiene Check
+name: Docs & Diagram Hygiene
 
 on:
   pull_request:
-    branches: [main]
+    branches: ["main"]
   push:
-    branches: [main]
+    branches: ["main"]
+
+permissions:
+  contents: read
 
 jobs:
   docs-check:
+    name: Docs & Diagram Hygiene
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
