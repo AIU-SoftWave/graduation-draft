@@ -53,22 +53,29 @@ If a request conflicts with `docs/01-requirements/requirements.md`, flag the con
 
 ---
 
-## 5. UML 2.x Diagrams (`docs/02-architecture/`)
+## 5. UML 2.x Diagrams (`docs/02-architecture/`) — Just-In-Time Rule
 
 1. Follow [`.agents/skills/uml-architecture-diagrams/SKILL.md`](./.agents/skills/uml-architecture-diagrams/SKILL.md).
-2. Use native UML 2.x syntax (`skinparam componentStyle uml2`, `portin`/`portout`, `-(0-` ball-and-socket) — zero C4-PlantUML macros.
-3. Render with PlantUML `1.2023+`:
+2. **Just-In-Time cadence:** Update high-level views (`01-use-case`, `02-system-context`, `06-deployment`, `03-containers`, `05-sequence`, `interfaces.md`) in `M1`; update Level 2 Components (`04-components/`) and selective Level 3 Class diagrams in `M2`/`M3` **in the same PR as the code**. Never create UML diagrams for trivial user stories.
+3. Use native UML 2.x syntax (`skinparam componentStyle uml2`, `portin`/`portout`, `-(0-` ball-and-socket) — zero C4-PlantUML macros.
+4. Render with PlantUML `1.2023+`:
    ```bash
    plantuml -tpng -o rendered <file>.puml
    plantuml -tsvg -o rendered <file>.puml
    ```
-4. Keep `rendered/*.png`, `rendered/*.svg`, folder `README.md`, and `interfaces.md` in sync.
+5. Keep `rendered/*.png`, `rendered/*.svg`, folder `README.md`, and `interfaces.md` in sync.
 
 ---
 
-## 6. Verification & GitHub Guardrails
+## 6. Scrum Board (Project #14), Verification & GitHub Guardrails
 
-Follow [`CONTRIBUTING.md`](./CONTRIBUTING.md) and [`.agents/skills/github-workflow/SKILL.md`](./.agents/skills/github-workflow/SKILL.md):
+Follow [`docs/05-team-and-workflow/team-playbook.md`](./docs/05-team-and-workflow/team-playbook.md), [`CONTRIBUTING.md`](./CONTRIBUTING.md), and [`.agents/skills/github-workflow/SKILL.md`](./.agents/skills/github-workflow/SKILL.md):
+
+- **Delivery Board ([Project #14](https://github.com/orgs/AIU-SoftWave/projects/14)):**
+  - Views: `Sprint Board` (filtered `sprint:@current`), `Backlog & Milestones` (grouped by Milestone), `Squad Board` (columns by Squad), `Roadmap`.
+  - **Backlog vs. Sprint rule:** Keep `Sprint` **empty** on `Backlog`/blocked issues; assign `Sprint` only when moving unblocked items to `Ready`.
+  - **Issue hygiene:** Apply `type:*` + `priority:*` + `squad:*` + active Milestone (`M1`–`M4`), set `Size` (`S`/`M`/`L`), and link blockers natively via GitHub's `blocked_by` API.
+- **Branch Protection & Security:** `main` enforces `1` peer approval + passing `Hygiene & Secret Scan` + `Docs & Diagram Hygiene`, Squash-only merges, auto-delete branches, and GitHub Secret Scanning + Push Protection.
 - **Before opening or updating any PR**, run both verifiers locally:
   ```bash
   python3 .github/scripts/check-docs.py
