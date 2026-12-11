@@ -1,14 +1,14 @@
 # Team Playbook — How We Work (6 Engineers)
 
-[← Team Hub](./README.md) | [Team Roster](./roster.md) | [Contributing Guide](../../CONTRIBUTING.md)
+[← Team Hub](./README.md) | [Team Roster](./roster.md) | [Contributing Guide](../../CONTRIBUTING.md) | [Delivery Board (Project #14)](https://github.com/orgs/AIU-SoftWave/projects/14)
 
-Real engineering teams do not fail because they lack talent — they fail because of unclear ownership, 1-person bottlenecks, undocumented contracts, and giant unreviewable PRs. This playbook sets the simple rules we follow from Sprint 0 through final defense.
+Real engineering teams do not fail because they lack talent — they fail because of unclear ownership, 1-person bottlenecks, undocumented contracts, and giant unreviewable PRs. This playbook is the single guide for how our **6 engineers (2 AI + 4 SWE)** organize, plan, and ship from Sprint 0 through final defense.
 
 ---
 
 ## 1. Mini-Team Structure: 3 Pairs (`2 + 2 + 2`)
 
-We organize our **6 engineers (2 AI + 4 SWE)** into **3 two-person squads**. Every squad owns a clear vertical slice, and **no one works in a 1-person silo** — your pair is your primary reviewer and backup during exams.
+Every squad owns a vertical slice, and **no one works in a 1-person silo** — your pair is your primary PR reviewer and backup during exams.
 
 ```mermaid
 flowchart LR
@@ -21,68 +21,84 @@ flowchart LR
     B -- "IAlertView · IRiskView · IPlatformConfig" --> C
 ```
 
-| Squad | Size | Core Ownership | Primary Labels |
+| Squad | Size | Core Ownership | Label |
 |---|---|---|---|
-| **Squad A — AI & Vision Pipeline** | 2 | RTSP frame ingestion, shared YOLO + ByteTrack pipeline, Fire-first validation (`FR-25`), Access (`FR-04`) & Housekeeping (`FR-26`) rule engines, datasets & benchmark metrics | `squad:ai` |
-| **Squad B — Backend, Data & DevOps** | 2 | Central/Edge API (`IStandardEvent`, `IPlatformConfig`, `IConfigSync`), Events DB, Snapshot Blob Store, Risk Aggregation (`FR-14`), local offline buffer, Docker Compose & CI | `squad:backend` |
-| **Squad C — Operator Web UI & E2E QA** | 2 | Supervisor view-only Alert Stream (`FR-11`), Risk Quantification Dashboard (`FR-12`, `FR-14`), IT Config UI (`FR-19` — camera/zone polygon editor, rules, shifts), E2E smoke tests | `squad:ui` |
+| **Squad A — AI & Vision Pipeline** | 2 | RTSP ingestion, shared YOLO + ByteTrack pipeline, Fire-first validation (`FR-25`), Access (`FR-04`) & Housekeeping (`FR-26`) rules, datasets & benchmarks | `squad:ai` |
+| **Squad B — Backend, Data & DevOps** | 2 | Central/Edge API (`IStandardEvent`, `IPlatformConfig`, `IConfigSync`), Events DB, Snapshot Store, Risk Engine (`FR-14`), local offline buffer, Docker Compose & CI | `squad:backend` |
+| **Squad C — Operator Web UI & E2E QA** | 2 | View-only Alert Stream (`FR-11`), Risk Quantification Dashboard (`FR-12`, `FR-14`), IT Config UI (`FR-19`), E2E smoke tests | `squad:ui` |
 
-> **Why pairs work:** Everyone learns across boundaries, every PR has an immediate knowledgeable reviewer, and all 3 squads ship in parallel once [`interfaces.md`](../02-architecture/interfaces.md) is locked.
+### Lightweight Hats (Not Managers — Everyone Codes 85%+)
+
+| Hat | Responsibilities |
+|---|---|
+| **Tech Lead / Integrator** | Guards [`docs/02-architecture/interfaces.md`](../02-architecture/interfaces.md), unblocks cross-squad contract mismatches, keeps CI & Docker Compose green |
+| **Product / Factory Liaison** | Guards [`docs/01-requirements/requirements.md`](../01-requirements/requirements.md), tracks factory questions/clips, runs the weekly 30-min planning call on Project #14 |
 
 ---
 
-## 2. Lightweight Hats (Not Managers — Everyone Codes 85%+)
+## 2. Scrum on GitHub — How Project #14 Works
 
-Two people wear a lightweight coordination hat on top of their squad work (~10–15% time):
+Our delivery board is **[AIU-SoftWave — Delivery Board (Project #14)](https://github.com/orgs/AIU-SoftWave/projects/14)**. All 6 members of `Graduation Team` have **Write** access.
 
-| Hat | Responsibilities | What They Do NOT Do |
+### 2.1 Hierarchy (Milestone vs. Sprint vs. Backlog vs. Issue)
+
+| Concept | Meaning | Rule |
 |---|---|---|
-| **Tech Lead / Integrator** | Guards [`docs/02-architecture/interfaces.md`](../02-architecture/interfaces.md), unblocks cross-squad contract mismatches, maintains CI/Docker Compose health, runs weekly integration check | Does not micromanage code or write everyone's features |
-| **Product / Factory Liaison** | Guards [`docs/01-requirements/requirements.md`](../01-requirements/requirements.md), tracks factory questions/clips, keeps GitHub Milestones & Project Board clean, runs the 30-min weekly planning call | Does not take meeting notes nobody reads — converts decisions directly into GitHub Issues |
+| **Milestone** (`M1`–`M4`) | Major 2–4 week checkpoint (`M1: Factory Validation & ADRs` → `M2: Core Platform & Fire MVP` → `M3: Full MVP Services & Dashboard` → `M4: Site Validation & Defense`) | Only break down the **active** Milestone into small issues; don't write 50 guessed tasks for future milestones. |
+| **Backlog** | Unscheduled or blocked issues belonging to a Milestone | **`Sprint` stays EMPTY** while an item is in `Backlog`. |
+| **Sprint** (7-day cycle) | Work the 6 of us commit to finish **this week** | Assign a `Sprint` **only** when an issue is unblocked and moved to `Ready` during weekly Sprint Planning. |
+| **Issue** (1–3 days) | One concrete deliverable (`Task`, `ADR`, or `Research Spike`) | Use **1 Issue + checklist** for 1-pair/1-PR work; use **Parent Issue + Sub-issues** for multi-squad epics spanning parallel PRs. |
+
+### 2.2 The 4 Saved Views
+
+| View | URL Tab | When to Use It |
+|---|---|---|
+| **Sprint Board** *(filtered: `sprint:@current`)* | `views/1` | **Daily work** — shows *only* this week's active sprint cards (`Backlog → Ready → In Progress → In Review → Done`) and rolls over automatically each week. |
+| **Backlog & Milestones** *(grouped by `Milestone`)* | `views/2` | **Weekly Sprint Planning** — review unblocked Backlog items, set `Priority`, `Size`, `Squad`, `Assignees`, and assign `Sprint` + move to `Ready`. |
+| **Squad Board** *(columns by `Squad`)* | `views/3` | **Balance check** — verify Squad A, B, and C each have balanced work. |
+| **Roadmap** | `views/4` | **Timeline check** — track Sprints & Milestones against the defense calendar. |
+
+### 2.3 Board Fields & Automated Workflows
+
+- **Fields:** `Status` (`Backlog`, `Ready`, `In Progress`, `In Review`, `Done`), `Priority` (`P0 - Critical`, `P1 - High`, `P2 - Normal`), `Squad`, `Sprint` (7-day iterations), `Size` (`S (1d)`, `M (2-3d)`, `L (4-5d)`).
+- **Native Dependencies:** Link blocking issues via GitHub's `blocked_by` API (never bury blockers in chat).
+- **Built-in Automation (Active):**
+  - New issues/PRs in this repo → **auto-added** to Project #14 as `Status = Backlog`.
+  - Closed issues & merged PRs → **auto-moved** to `Status = Done` (and head branches auto-delete).
 
 ---
 
-## 3. Contract-First Parallel Development
+## 3. Weekly Cadence & Issue-to-Merge Lifecycle
 
-Do **not** wait for Squad A's real AI model before Squad B and Squad C start coding:
-1. **Lock [`interfaces.md`](../02-architecture/interfaces.md) in Sprint 0** (exact JSON payloads for `SafetyEvent`, `Camera`, `Zone`, `RuleSet`, `ShiftCrewMapping`, and REST/WebSocket endpoints).
-2. **Mock across boundaries in Sprint 1:**
-   - Squad A pushes synthetic/real events to a tiny mock endpoint or directly to Squad B's OpenAPI spec.
-   - Squad B provides a seed script emitting realistic mock alerts + sample JPEG snapshots.
-   - Squad C builds the entire Alert Stream, Risk Dashboard, and Config UI against Squad B's mocked API from Day 1.
-3. **Integrate every week:** Every Friday/weekend, run the full Docker Compose stack end-to-end so integration bugs never pile up before the defense.
-
----
-
-## 4. Weekly Engineering Cadence (1-Week Sprints)
-
-Keep meetings short and predictable:
-
-| Ritual | When | Duration | Output |
+| Ritual | Cadence | Duration | Output |
 |---|---|---|---|
-| **Sprint Planning & Demo** | Weekly (pick fixed day) | 30–45 min | Demo what merged to `main` (working software/benchmarks only, not slides) → close completed issues → assign next week's issues on the GitHub Project Board |
-| **Async Check-in** | Twice a week in team chat | 2 min each | 3 bullets: *Merged / Working on `#issue` / Blocked on X* |
-| **Mid-Week Unblock** | Optional (only if blocked) | 15 min | Resolve contract/API mismatches live |
+| **Sprint Planning & Demo** | Weekly (fixed day) | 30–45 min | Demo what merged to `main` (working code/benchmarks, not slides) → pull next week's unblocked Backlog items into `Ready` + active `Sprint` |
+| **Async Check-in** | Twice weekly in chat | 2 min each | 3 bullets: *Merged / Working on `#issue` / Blocked on X* |
+| **Mid-Week Unblock** | Only if blocked | 15 min | Resolve API/contract mismatches live |
+
+### Daily Flow for Every Engineer
+1. Pick **1** `Ready` issue from **Sprint Board** (max 1–2 `In Progress` per person) → move to **`In Progress`**.
+2. Branch off `main` (`<type>/<issue-id>-<short-slug>`), implement, run local checks (`check-docs.py` + `gitleaks`), push, and open a PR with `Closes #<issue-id>`.
+3. Move card to **`In Review`** — your squad pair reviews within **24 hours**.
+4. Once `1` peer approves and both CI checks (`Hygiene & Secret Scan` + `Docs & Diagram Hygiene`) pass, click **Squash and Merge** → branch deletes, issue closes, and card moves to **`Done`** automatically.
 
 ---
 
-## 5. Task Lifecycle (GitHub Projects + Issues)
+## 4. Contract-First Parallel Work & Just-In-Time Diagrams
 
-1. **No untracked work:** Every non-trivial doc, research spike, ADR, or feature starts as a GitHub Issue (`type:*` + `priority:*` + `squad:*` + active Milestone).
-2. **Track dependencies explicitly:** If Issue `#B` cannot finish until `#A` lands, link them with GitHub's native `blocked_by` dependency (never bury blockers in WhatsApp).
-3. **Board columns:** `Backlog → Ready → In Progress → In Review → Done`. Each person holds at most **1–2 issues `In Progress`** at a time.
-4. **Small PRs, fast reviews:**
-   - Target `< 400 lines` per PR, linked with `Closes #<issue>`.
-   - **Review SLA:** Pair partner reviews within **24 hours**.
-   - **Merge rule:** `1` peer approval + green `Hygiene & Secret Scan` + green `Docs & Diagram Hygiene` → **Squash and Merge** → delete branch.
+- **Mock across boundaries:** Lock [`docs/02-architecture/interfaces.md`](../02-architecture/interfaces.md) in `M1` so Squad A (AI), Squad B (Backend), and Squad C (UI) code in parallel in `M2` using mock payloads/RTSP loops — never wait for one squad to finish before another starts.
+- **Just-In-Time UML diagrams (never Big Design Up Front):**
+  - **`M1` (High-Level only):** Update `01-use-case`, `02-system-context` (Level 0), `06-deployment` (winning topology from `ADR-001`), `03-containers` (Level 1), `05-sequence`, and `interfaces.md`.
+  - **`M2` & `M3` (Per-Service, alongside code):** Update `04-components` (Level 2) and selective Level 3 Class diagrams (for complex modules like Rules Engine / Risk Aggregator) **in the same PR as the code** so diagrams always match reality. Do not draw UML diagrams for trivial user stories.
 
 ---
 
-## 6. Tool Boundaries (Single Source of Truth)
+## 5. Standard Tooling & Boundaries
 
-| Tool | Owns | Never Put Here |
+| Job | Tool | Rule |
 |---|---|---|
-| **GitHub Repo** | Code, `docs/01`–`06`, UML diagrams, ADRs, CI, runbooks | Videos, datasets, `.pt`/`.onnx` weights, `.env` secrets, market PDFs, slide decks |
-| **GitHub Issues & Project Board** | All tasks, research spikes, bugs, milestones, blockers | Long specifications (write in `docs/` and link from the issue) |
-| **Google Drive** | Factory footage, labeled datasets, model checkpoints, academic slides/reports, business/market archive | Active source code or engineering specs |
-| **WhatsApp / Discord** | Quick syncs, PR review pings, logistics | Decisions or tasks (if it's not an Issue or merged PR, it doesn't exist) |
+| **Code, Specs, ADRs, UML, CI** | **GitHub Repo** | Zero secrets, `.env`, videos, datasets, `.pt`/`.onnx` weights, or business PDFs |
+| **Tasks, Sprints & Roadmap** | **GitHub Issues + Project #14** | Single source of truth for all tasks — no separate Jira/Trello/Notion |
+| **Heavy Media & Archive** | **Google Drive** | Factory clips, datasets, model weights, academic slides, market archive |
+| **Daily Coordination** | **One Team Chat** (WhatsApp or Discord) | Fast pings only — if a decision isn't an Issue or merged PR, it isn't final |
+| **Recommended Dev Stack Tools** | **MediaMTX + FFmpeg** (mock live RTSP), **MinIO** (local JPEG blob store), **Docker Compose**, **Roboflow / CVAT** (labeling), **W&B / MLflow** (AI benchmarks), **OpenAPI + Bruno** (API testing) | Adopted in `M2` once `ADR-006` locks the tech stack |
