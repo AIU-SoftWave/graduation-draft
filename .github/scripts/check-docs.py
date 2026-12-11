@@ -3,8 +3,9 @@
 
 Checks:
 1. Zero broken relative Markdown links across all .md files (excluding fenced code blocks).
-2. Zero non-standard filenames under docs/ (strict lowercase kebab-case; README.md and TEMPLATE.md allowed).
-3. 100% PlantUML parity under docs/diagrams/ (every .puml has rendered/<stem>.png and .svg).
+2. Top-level directories in docs/ must follow numbered kebab-case (NN-slug) with only README.md as top-level file.
+3. Zero non-standard filenames under docs/ (strict lowercase kebab-case; README.md and TEMPLATE.md allowed).
+4. 100% PlantUML parity under docs/02-architecture/ (every .puml has rendered/<stem>.png and .svg).
 """
 
 from __future__ import annotations
@@ -17,8 +18,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
 FENCE_RE = re.compile(r"```.*?```", re.DOTALL)
+NUMBERED_DIR_RE = re.compile(r"^\d{2}-[a-z0-9-]+$")
 ALLOWED_UPPERCASE_IN_DOCS = {"README.md", "TEMPLATE.md"}
-SKIP_DIRS = {".git", ".obsidian", "node_modules"}
+SKIP_DIRS = {".git", ".obsidian", "node_modules", ".venv"}
 
 
 def check_broken_links() -> list[str]:
@@ -40,6 +42,24 @@ def check_broken_links() -> list[str]:
             if not resolved.exists():
                 rel = md_file.relative_to(ROOT)
                 errors.append(f"Broken link in {rel}: {raw_target}")
+    return errors
+
+
+def check_numbered_docs_root() -> list[str]:
+    errors: list[str] = []
+    docs_dir = ROOT / "docs"
+    if not docs_dir.exists():
+        return ["Missing docs/ directory"]
+    for entry in sorted(docs_dir.iterdir()):
+        if entry.is_dir():
+            if not NUMBERED_DIR_RE.match(entry.name):
+                errors.append(
+                    f"Unnumbered top-level folder in docs/: {entry.name} (expected NN-kebab-case)"
+                )
+        elif entry.name != "README.md":
+            errors.append(
+                f"Unexpected top-level file in docs/: {entry.name} (only README.md allowed)"
+            )
     return errors
 
 
@@ -71,10 +91,10 @@ def check_docs_filenames() -> list[str]:
 
 def check_plantuml_parity() -> tuple[int, list[str]]:
     errors: list[str] = []
-    diagrams_dir = ROOT / "docs" / "diagrams"
-    if not diagrams_dir.exists():
+    arch_dir = ROOT / "docs" / "02-architecture"
+    if not arch_dir.exists():
         return 0, errors
-    pumls = sorted(diagrams_dir.rglob("*.puml"))
+    pumls = sorted(arch_dir.rglob("*.puml"))
     for puml in pumls:
         for ext in (".png", ".svg"):
             rendered = puml.parent / "rendered" / f"{puml.stem}{ext}"
@@ -86,11 +106,16 @@ def check_plantuml_parity() -> tuple[int, list[str]]:
 
 def main() -> int:
     link_errors = check_broken_links()
+    root_errors = check_numbered_docs_root()
     name_errors = check_docs_filenames()
     puml_count, puml_errors = check_plantuml_parity()
 
     print(f"Broken relative links: {len(link_errors)}")
     for err in link_errors:
+        print(f"  - {err}")
+
+    print(f"Numbered docs/ root violations: {len(root_errors)}")
+    for err in root_errors:
         print(f"  - {err}")
 
     print(f"Non-standard filenames in docs/: {len(name_errors)}")
@@ -101,7 +126,7 @@ def main() -> int:
     for err in puml_errors:
         print(f"  - {err}")
 
-    total_errors = len(link_errors) + len(name_errors) + len(puml_errors)
+    total_errors = len(link_errors) + len(root_errors) + len(name_errors) + len(puml_errors)
     if total_errors > 0:
         print(f"\nFAILED with {total_errors} hygiene issue(s).")
         return 1
