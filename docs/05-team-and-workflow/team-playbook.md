@@ -6,26 +6,24 @@ Real engineering teams do not fail because they lack talent — they fail becaus
 
 ---
 
-## 1. Mini-Team Structure: 3 Pairs (`2 + 2 + 2`)
+## 1. Team Structure: 2 Flexible Teams (`3 AI + 3 Software`)
 
-Every squad owns a vertical slice, and **no one works in a 1-person silo** — your pair is your primary PR reviewer and backup during exams.
+Every team owns a clear vertical slice, and **no one works in a 1-person silo** — your teammates are your primary PR reviewers and backup during exams. The `3 + 3` split is **flexible**: any engineer can cross over between AI and Software when Fire validation or UI integration needs an extra hand.
 
 ```mermaid
 flowchart LR
-    A["Squad A: AI & Vision Pipeline (2)\nRTSP · YOLO · ByteTrack · Rules Engine\nFire (1st) · Access · Housekeeping"]
-    B["Squad B: Backend, Data & DevOps (2)\nEvent API · Events DB · Snapshot Store\nRisk Engine · Edge Sync · Docker/CI"]
-    C["Squad C: Operator Web UI & E2E QA (2)\nAlert Stream · Risk Dashboard\nIT Config UI · E2E Integration Tests"]
+    A["AI Team (3)\nRTSP · YOLO · ByteTrack · Rules Engine\nFire (1st) · Access · Housekeeping"]
+    B["Software Team (3)\nEvent API · Events DB · Snapshot Store\nRisk Engine · Edge Sync · Docker/CI\nOperator Web UI · E2E QA"]
 
     A -- "IStandardEvent + JPEG Snapshot" --> B
     B -- "IConfigSync (Cameras/Zones/Rules)" --> A
-    B -- "IAlertView · IRiskView · IPlatformConfig" --> C
 ```
 
-| Squad | Size | Core Ownership | Label |
+| Team | Size | Core Ownership | Label |
 |---|---|---|---|
-| **Squad A — AI & Vision Pipeline** | 2 | RTSP ingestion, shared YOLO + ByteTrack pipeline, Fire-first validation (`FR-25`), Access (`FR-04`) & Housekeeping (`FR-26`) rules, datasets & benchmarks | `squad:ai` |
-| **Squad B — Backend, Data & DevOps** | 2 | Central/Edge API (`IStandardEvent`, `IPlatformConfig`, `IConfigSync`), Events DB, Snapshot Store, Risk Engine (`FR-14`), local offline buffer, Docker Compose & CI | `squad:backend` |
-| **Squad C — Operator Web UI & E2E QA** | 2 | View-only Alert Stream (`FR-11`), Risk Quantification Dashboard (`FR-12`, `FR-14`), IT Config UI (`FR-19`), E2E smoke tests | `squad:ui` |
+| **AI Team — Vision & Detection Pipeline** | 3 *(flexible)* | RTSP ingestion, shared YOLO + ByteTrack pipeline, 1 primary owner per detection service — Fire-first validation (`FR-25`), Access (`FR-04`), and Housekeeping (`FR-26`) — plus datasets & benchmarks | `squad:ai` |
+| **Software Team — Backend, Infra, UI & QA** | 3 *(flexible)* | Central/Edge API (`IStandardEvent`, `IPlatformConfig`, `IConfigSync`), Events DB, Snapshot Store, Risk Engine (`FR-14`), local offline buffer, Docker Compose & CI, View-only Alert Stream (`FR-11`), Risk Quantification Dashboard (`FR-12`, `FR-14`), IT Config UI (`FR-19`), and E2E QA | `squad:software` |
+| **All Teams — Cross-Team Alignment** | 6 | Architecture decisions (`ADR-006`), `interfaces.md`, high-level UML diagrams, factory validation & defense | `squad:all` |
 
 ### Lightweight Hats (Not Managers — Everyone Codes 85%+)
 
@@ -55,7 +53,7 @@ Our delivery board is **[AIU-SoftWave — Delivery Board (Project #14)](https://
 |---|---|---|
 | **Sprint Board** *(filtered: `sprint:@current`)* | `views/1` | **Daily work** — shows *only* this week's active sprint cards (`Backlog → Ready → In Progress → In Review → Done`) and rolls over automatically each week. |
 | **Backlog & Milestones** *(grouped by `Milestone`)* | `views/2` | **Weekly Sprint Planning** — review unblocked Backlog items, set `Priority`, `Size`, `Squad`, `Assignees`, and assign `Sprint` + move to `Ready`. |
-| **Squad Board** *(columns by `Squad`)* | `views/3` | **Balance check** — verify Squad A, B, and C each have balanced work. |
+| **Squad Board** *(columns by `Squad`)* | `views/3` | **Balance check** — verify AI Team and Software Team each have balanced work. |
 | **Roadmap** | `views/4` | **Timeline check** — track Sprints & Milestones against the defense calendar. |
 
 ### 2.3 Board Fields & Automated Workflows
@@ -86,7 +84,7 @@ Our delivery board is **[AIU-SoftWave — Delivery Board (Project #14)](https://
 
 ## 4. Contract-First Parallel Work & Just-In-Time Diagrams
 
-- **Mock across boundaries:** Lock [`docs/02-architecture/interfaces.md`](../02-architecture/interfaces.md) in `M1` so Squad A (AI), Squad B (Backend), and Squad C (UI) code in parallel in `M2` using mock payloads/RTSP loops — never wait for one squad to finish before another starts.
+- **Mock across boundaries:** Lock [`docs/02-architecture/interfaces.md`](../02-architecture/interfaces.md) in `M1` so the AI Team and Software Team code in parallel in `M2` using mock payloads/RTSP loops — never wait for one team to finish before the other starts.
 - **Just-In-Time UML diagrams (never Big Design Up Front):**
   - **`M1` (High-Level only):** Update `01-use-case`, `02-system-context` (Level 0), `06-deployment` (winning topology from `ADR-001`), `03-containers` (Level 1), `05-sequence`, and `interfaces.md`.
   - **`M2` & `M3` (Per-Service, alongside code):** Update `04-components` (Level 2) and selective Level 3 Class diagrams (for complex modules like Rules Engine / Risk Aggregator) **in the same PR as the code** so diagrams always match reality. Do not draw UML diagrams for trivial user stories.

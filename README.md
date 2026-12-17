@@ -37,7 +37,7 @@ Only living engineering artifacts live in Git. Start at [`docs/README.md`](./doc
 | **02** | [`docs/02-architecture/`](./docs/02-architecture/README.md) | UML 2.x diagrams (`01-use-case` → `06-deployment`) & canonical [`interfaces.md`](./docs/02-architecture/interfaces.md) |
 | **03** | [`docs/03-decisions/`](./docs/03-decisions/README.md) | Architecture & Scope Decision Records (`ADR-001`–`ADR-006`) |
 | **04** | [`docs/04-research/`](./docs/04-research/README.md) | Technical R&D spikes (Fire, Access, Housekeeping, Stack/Edge, Datasets) |
-| **05** | [`docs/05-team-and-workflow/`](./docs/05-team-and-workflow/README.md) | 3-pair squad playbook (`2+2+2`), lightweight hats, and team roster |
+| **05** | [`docs/05-team-and-workflow/`](./docs/05-team-and-workflow/README.md) | 2-team playbook (`3 AI + 3 Software`, flexible), lightweight hats, and team roster |
 | **06** | [`docs/06-runbooks/`](./docs/06-runbooks/README.md) | Local development, deployment, and validation runbooks |
 
 > **Off-Repo Storage (Google Drive):** Factory video clips, labeled datasets, model weights (`.pt`/`.onnx`), market/business research, and academic slide decks live in the team's shared Google Drive — never commit them to Git. Pre-reset GP1 history is tagged at `archive/gp1-pre-clean`.
