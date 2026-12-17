@@ -248,8 +248,8 @@ erDiagram
 | **5** | Shift & crew data source | Configured shift-to-zone schedule table (`OPR-05`) | [`ADR-003`](../03-decisions/adr-003-config-and-shift-model.md) |
 | **6** | Config ownership & approval | IT configures directly; no approval workflow | [`ADR-003`](../03-decisions/adr-003-config-and-shift-model.md) |
 | **7** | On-premise privacy & security | Video on-prem, zero biometrics, LAN-restricted config | [`ADR-002`](../03-decisions/adr-002-evidence-and-privacy.md) |
-| **8** | Deployment topology | Edge–Cloud split or single on-prem box using site compute | [`ADR-001`](../03-decisions/adr-001-deployment-topology.md) |
-| **9** | Concurrent pilot camera count | Match real pilot cameras inspected on tour | [`ADR-001`](../03-decisions/adr-001-deployment-topology.md) |
+| **8** | Deployment topology | **Accepted (Provisional):** Edge–Central Split (`RTX 4060/3050` Edge laptop + Central PC via Docker Compose; Option A vs. B benchmark tracked; ratify post-tour `#83`) | [`ADR-001`](../03-decisions/adr-001-deployment-topology.md) |
+| **9** | Concurrent pilot camera count | **Accepted (Provisional):** `2` concurrent RTSP streams @ 720p/1080p, 10 FPS (accuracy-first multi-model baseline) → `4` streams stretch target (ratify post-tour `#83`) | [`ADR-001`](../03-decisions/adr-001-deployment-topology.md) |
 
 ### Non-Blocking Defaults (`#10`–`#18` — Active Unless Overridden)
 

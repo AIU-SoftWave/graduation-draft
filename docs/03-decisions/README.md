@@ -8,7 +8,7 @@ This folder tracks every binding technical and scope decision for the **AI-Power
 
 | ADR | Covers Open Item(s) | Topic | Status | Owner |
 |---|---|---|---|---|
-| [`adr-001-deployment-topology.md`](./adr-001-deployment-topology.md) | **#8, #9** | Deployment topology (Edge–Cloud vs. Fog vs. Cloud) & pilot camera capacity | `Proposed` | TBD |
+| [`adr-001-deployment-topology.md`](./adr-001-deployment-topology.md) | **#8, #9** | Deployment topology (Edge–Central Split baseline; Option A vs. B benchmark) & pilot camera capacity | `Accepted (Provisional)` | Software & AI Teams |
 | [`adr-002-evidence-and-privacy.md`](./adr-002-evidence-and-privacy.md) | **#4, #7** | Alert snapshot specification (1 per alert) & privacy/on-premise controls | `Proposed` | TBD |
 | [`adr-003-config-and-shift-model.md`](./adr-003-config-and-shift-model.md) | **#5, #6** | IT direct configuration ownership & shift-to-zone crew mapping | `Proposed` | TBD |
 | [`adr-004-fire-detection-baseline.md`](./adr-004-fire-detection-baseline.md) | **#3** (Fire) | Visual fire detection model, temporal debounce & false-alert threshold *(validated FIRST per `MVP-C09`)* | `Proposed` | TBD |
