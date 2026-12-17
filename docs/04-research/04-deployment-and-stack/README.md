@@ -11,4 +11,4 @@
 4. **Code Repository Strategy (`adr-006`):** Decide whether Implementation Round 1 code lives in a **monorepo inside `graduation-draft`** or in a **separate `AIU-SoftWave` code repository**.
 
 ## Studies in This Folder
-*(Add study files here using [`../TEMPLATE.md`](../TEMPLATE.md).)*
+- [`hardware-and-camera-sizing.md`](./hardware-and-camera-sizing.md) — Hardware × multi-model × camera capacity sizing (`RTX 3050` / `RTX 4060`) and Option A (Edge AI) vs. Option B (Edge-Gated Cascade) benchmark protocol.
