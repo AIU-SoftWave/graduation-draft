@@ -21,7 +21,7 @@ Apply **one type label**, **one priority label**, and **one squad label** on eve
 |---|---|
 | **Type** | `type:feat`, `type:fix`, `type:docs`, `type:research`, `type:adr`, `type:chore` |
 | **Priority** | `priority:p0`, `priority:p1`, `priority:p2` |
-| **Squad** | `squad:ai`, `squad:backend`, `squad:ui`, `squad:all` |
+| **Squad** | `squad:ai`, `squad:software`, `squad:all` |
 | **State** | `blocked` |
 
 ---
@@ -38,7 +38,7 @@ gh pr list --state open --json number,title,headRefName,author
 ```bash
 gh issue create \
   --title "[TASK] <imperative title>" \
-  --label "type:chore" --label "priority:p1" --label "squad:backend" \
+  --label "type:chore" --label "priority:p1" --label "squad:software" \
   --milestone "M1: Factory Validation & ADRs" \
   --body "..."
 ```

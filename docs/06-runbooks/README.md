@@ -6,6 +6,6 @@ Step-by-step commands to run, deploy, and validate the system. Populated via Spr
 
 | Runbook | Owner | Added When |
 |---|---|---|
-| `local-dev.md` — Booting the full stack locally with Docker Compose & mock RTSP | Squad B + Squad C | Sprint 1 scaffold |
-| `deployment.md` — On-premise / Edge-Cloud pilot installation & camera onboarding | Squad B | Sprint 2 integration |
-| `validation-testing.md` — Running accuracy, false-alert, and `p95 ≤ 5 s` latency benchmarks | Squad A + Squad C | Fire-first validation |
+| `local-dev.md` — Booting the full stack locally with Docker Compose & mock RTSP | Software Team | Sprint 1 scaffold |
+| `deployment.md` — On-premise / Edge-Cloud pilot installation & camera onboarding | Software Team | Sprint 2 integration |
+| `validation-testing.md` — Running accuracy, false-alert, and `p95 ≤ 5 s` latency benchmarks | AI Team + Software Team | Fire-first validation |

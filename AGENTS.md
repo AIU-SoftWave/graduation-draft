@@ -38,7 +38,7 @@ If a request conflicts with `docs/01-requirements/requirements.md`, flag the con
 | [`docs/02-architecture/`](./docs/02-architecture/README.md) | UML 2.x diagrams (`01-use-case/` → `06-deployment/`) + `interfaces.md` | `.puml` + `rendered/*.png` & `*.svg` + `README.md` |
 | [`docs/03-decisions/`](./docs/03-decisions/README.md) | Architecture & scope ADRs (`adr-001`–`adr-006`) | `adr-NNN-short-kebab.md` using `TEMPLATE.md` |
 | [`docs/04-research/`](./docs/04-research/README.md) | Time-boxed technical spikes (`01-fire-detection/` → `05-datasets-and-validation/`) | Study docs using `TEMPLATE.md`; datasets linked on Drive |
-| [`docs/05-team-and-workflow/`](./docs/05-team-and-workflow/README.md) | 6-engineer (`2 AI + 4 SWE`) 3-pair squad playbook & roster | Lowercase `kebab-case` `.md` |
+| [`docs/05-team-and-workflow/`](./docs/05-team-and-workflow/README.md) | 6-engineer (`3 AI + 3 Software`, flexible) 2-team playbook & roster | Lowercase `kebab-case` `.md` |
 | [`docs/06-runbooks/`](./docs/06-runbooks/README.md) | Local dev, deployment, and validation runbooks | Added alongside implementation PRs |
 | `.agents/skills/` | Repo-local agent skills (`uml-architecture-diagrams`, `github-workflow`) | Follow each skill's `SKILL.md` |
 
