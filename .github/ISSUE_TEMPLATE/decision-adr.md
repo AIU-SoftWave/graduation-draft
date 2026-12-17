@@ -1,20 +1,17 @@
 ---
 name: Decision / ADR
-about: Propose and record a technical or scope decision (e.g., closing a BRD Open Item)
+about: Propose and lock a technical or scope decision (closing an Open Item)
 title: "[ADR] "
-labels: decision
+labels: type:adr
 assignees: ""
 ---
 
 ## Decision Needed
-<!-- State the decision to be made in one sentence. -->
+<!-- State the decision in one sentence. -->
 
-## Linked BRD Open Item / Requirement
-- Open Item # (from `docs/brd/mvp/brd-mvp.md` §8):
-- Blocking for MVP? Yes / No
-
-## Context
-<!-- Why do we need to decide this now? What constraints apply (e.g., MVP-C01..C14)? -->
+## Linked Open Item
+- Open Item # (`docs/01-requirements/requirements.md` §7):
+- Blocking for Sprint 1? Yes / No
 
 ## Options Considered
 | Option | Pros | Cons |
@@ -23,12 +20,9 @@ assignees: ""
 | Option B | | |
 
 ## Proposed Decision
-<!-- State the recommended choice and rationale. -->
+<!-- Recommended choice + concrete evidence/rationale. -->
 
 ## Impacted Artifacts
-- [ ] `docs/brd/mvp/brd-mvp.md` (close/update Open Item)
-- [ ] `docs/diagrams/interfaces.md`
-- [ ] `docs/diagrams/` (specify which `.puml` views)
-
-## Sign-Off Required
-- [ ] Peer review (at least 2 team members for blocking MVP decisions)
+- [ ] `docs/03-decisions/adr-NNN-*.md`
+- [ ] `docs/01-requirements/requirements.md`
+- [ ] `docs/02-architecture/interfaces.md` (if contracts change)

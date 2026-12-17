@@ -1,27 +1,23 @@
 ---
 name: Task
-about: Track a concrete documentation, diagram, engineering, or project task
+about: Track a concrete engineering, documentation, or infrastructure task
 title: "[TASK] "
-labels: task
+labels: type:chore
 assignees: ""
 ---
 
 ## Goal
 <!-- What needs to be built, updated, or fixed, and why? -->
 
-## Related Requirements / Docs
-<!-- Link relevant BRD IDs (e.g., FR-04, NFR-01, Open #8) or docs/diagrams/interfaces.md contracts -->
-- BRD / Open Item:
-- Related Doc / Interface:
+## Linked Requirements / Contracts
+- Requirement / Open Item (`docs/01-requirements/requirements.md`):
+- Interface / ADR (`docs/02-architecture/interfaces.md` or `docs/03-decisions/`):
 
-## Scope & Deliverable
+## Scope & Deliverables
 - [ ] Deliverable 1
 - [ ] Deliverable 2
 
-## Acceptance Criteria (Definition of Done)
-- [ ] Merged to `main` via approved PR
-- [ ] Documentation / links updated (0 broken links)
-- [ ] Verified locally (describe check below)
-
-## Target Due Date
-<!-- YYYY-MM-DD -->
+## Definition of Done
+- [ ] Merged to `main` via approved PR (`Closes #<issue>`)
+- [ ] `python3 .github/scripts/check-docs.py` & `gitleaks` pass
+- [ ] Verified locally (add command/output in PR)

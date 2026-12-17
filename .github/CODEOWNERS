@@ -1,0 +1,9 @@
+# Code Ownership (AIU-SoftWave)
+# Uncomment and assign the 3 squads + Tech Lead / Factory Liaison once docs/05-team-and-workflow/roster.md is finalized after the factory tour.
+
+# Default reviewers for governance & requirements
+# /docs/01-requirements/   @<factory-liaison> @<tech-lead>
+# /docs/02-architecture/   @<tech-lead>
+# /docs/03-decisions/      @<tech-lead>
+# /docs/04-research/       @<squad-ai-1> @<squad-ai-2>
+# /.github/                @<tech-lead> @<squad-backend-1>

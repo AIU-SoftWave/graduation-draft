@@ -1,3 +1,12 @@
+# Secrets & environment files (never commit real secrets)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
 # Editor / Obsidian / OS noise
 .obsidian/*
 *:Zone.Identifier
@@ -18,8 +27,17 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
-# Large media & model weights (store in shared Drive/cloud, never commit to Git)
+# Node / Web UI build outputs
+node_modules/
+dist/
+build/
+.next/
+coverage/
+
+# Large media, datasets & model weights (store in shared Google Drive, never in Git)
 *.mp4
 *.avi
 *.mkv
