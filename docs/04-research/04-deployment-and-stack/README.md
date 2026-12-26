@@ -11,4 +11,4 @@
 4. **Code Repository Strategy (`adr-006`):** Decide whether Implementation Round 1 code lives in a **monorepo inside `graduation-draft`** or in a **separate `AIU-SoftWave` code repository**.
 
 ## Studies in This Folder
-*(Add study files here using [`../TEMPLATE.md`](../TEMPLATE.md).)*
+- [`single-feed-video-ingestion.md`](./single-feed-video-ingestion.md) — GP1 direct `.mp4` single-feed ingestion abstraction, real-time pacing vs. FIFO buffer latency profile, and GP2 `RtspFrameSource` migration path (`#100`).
