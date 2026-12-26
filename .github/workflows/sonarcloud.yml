@@ -36,6 +36,6 @@ jobs:
 
       - name: Run SonarQube Cloud Scan
         if: steps.check_token.outputs.configured == 'true'
-        uses: SonarSource/sonarqube-scan-action@v5
+        uses: SonarSource/sonarqube-scan-action@v6
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
