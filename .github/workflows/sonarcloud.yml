@@ -34,6 +34,22 @@ jobs:
             echo "configured=true" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Set up Python for coverage
+        if: steps.check_token.outputs.configured == 'true'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - name: Run Python tests with coverage
+        if: steps.check_token.outputs.configured == 'true'
+        run: |
+          if [ -f "pyproject.toml" ] && [ -d "tests" ]; then
+            python -m pip install --no-cache-dir -e ".[dev]"
+            pytest --cov=src --cov-report=xml:coverage.xml --cov-report=term-missing
+          else
+            echo "No Python project/tests found yet; skipping coverage generation."
+          fi
+
       - name: Run SonarQube Cloud Scan
         if: steps.check_token.outputs.configured == 'true'
         uses: SonarSource/sonarqube-scan-action@fd88b7d7ccbaefd23d8f36f73b59db7a3d246602 # v6
