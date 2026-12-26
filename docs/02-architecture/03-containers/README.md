@@ -10,6 +10,22 @@ Three views of the same MVP system, one per deployment style. Deployment model i
 
 **Source of truth:** [`docs/01-requirements/requirements.md`](../../01-requirements/requirements.md). MVP-only — no future elements are drawn. The tier packages are deployment groupings, not committed placement (Open #8). Zooms into the system shown in the [Level 0 System Context diagram](../02-system-context/README.md); Level 2 component internals are documented in [`../04-components/README.md`](../04-components/README.md). Full interface definitions live in [`../interfaces.md`](../interfaces.md).
 
+## GP1 Single-Device Physical Mapping — Draft
+
+For GP1, all logical responsibilities below execute on **one local device**. This is a physical co-location of the Fire critical path, not a new production topology or a new set of canonical interfaces. The existing rendered variants below remain full-MVP reference designs until T4 ([#101](https://github.com/AIU-SoftWave/graduation-draft/issues/101)) finalizes the contracts.
+
+| Logical role | GP1 physical placement / responsibility | Contract trace |
+|---|---|---|
+| Video input | One authorized local recorded RGB file read directly by the AI service; no RTSP server, no user-visible playback | FR-01.1 / Open #10 exception; IRtspStream reserved for GP2 |
+| Detection + Fire rules | Local AI service, frame inference and configured temporal rule; no tracking-dependent Access or Housekeeping in GP1 | FR-02, FR-25; IDetectionIngest / IRuleConfig logical boundary |
+| Durable buffer | Local retry store for the event and evidence until accepted by API | ILocalBuffer, IEventSync; FR-09 |
+| Backend API | Local event/config endpoints, schema validation, idempotent event acceptance, local publication | IEventSync, IConfigSync, IOperatorAPI, IStandardEvent |
+| Events DB + Snapshot Store | Separate logical stores on the same local device; event rows and one JPEG blob per alert | IEventPersistence, ISnapshotPersistence, FR-07, FR-09 |
+| Operator Web UI | Same-device browser: view-only Fire list and trusted IT source/ROI/rule config | IAlertView, IPlatformConfig, IOperatorAPI; FR-11, FR-19 |
+| External consumer | Optional local verification consumer; seven event fields only, no commands | IStandardEvent, NFR-10, MVP-C03 |
+
+**L0 → L1 → L2 parity:** Keep the canonical names `IAlertView`, `IPlatformConfig`, `IStandardEvent`, `IEventSync`, `IConfigSync`, `IOperatorAPI`, `IEventPersistence` and `ISnapshotPersistence`. `IRtspStream` and `IRiskView` are full-MVP ports deferred for GP1; a local file is not an RTSP stream. `ILocalSiteOps` and the second site UI apply to distributed full-MVP options, not a separate GP1 UI. Existing L2 views remain reference decompositions; refresh implementation-level component diagrams alongside code after the contract lock. No extra public event fields or direct AI-to-backend-database dependency are introduced.
+
 ## Notation
 
 Rendered in strict native **UML 2.x** (`skinparam componentStyle uml2`, PlantUML `1.2023+`, zero C4-PlantUML includes):

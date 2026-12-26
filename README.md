@@ -2,11 +2,17 @@
 
 > **Zero new hardware — a config-driven AI safety layer that turns existing factory CCTV/IP cameras into real-time structured safety alerts and a facility risk dashboard.**
 
-Graduation Project (`CSE493/AIE493`) · [AIU-SoftWave](https://github.com/AIU-SoftWave) · Team: **6 Engineers (2 AI + 4 SWE)** · [Contributing Guide](./CONTRIBUTING.md)
+Graduation Project (`CSE493/AIE493`) · [AIU-SoftWave](https://github.com/AIU-SoftWave) · Team: **6 Engineers (3 AI + 3 SWE)** · [Contributing Guide](./CONTRIBUTING.md)
 
 ---
 
-## Architecture at a Glance
+## Semester Scope
+
+**GP1 (first semester):** one local device, one authorized recorded RGB `.mp4` feed read directly by the detection service, Fire-only detection, configurable ROI/rules, 7-field safety events, one JPEG per alert, and a view-only alert UI. This is a demonstrator, not a validated fire alarm or a live camera deployment.
+
+**GP2 (second semester):** extend to live RTSP/MediaMTX, multi-camera operation within one site, access control, housekeeping, risk views, and shift/crew configuration, subject to validation and approved ADRs. See the [semester scope in the requirements](./docs/01-requirements/requirements.md#11-semester-delivery-scope).
+
+## Architecture at a Glance (Full MVP)
 
 ```text
 Existing RTSP Cameras → Shared YOLO + ByteTrack Pipeline → Config-Driven Rules Engine
@@ -14,7 +20,7 @@ Existing RTSP Cameras → Shared YOLO + ByteTrack Pipeline → Config-Driven Rul
   → Event API (IStandardEvent) → View-Only Alert Stream + Risk Quantification Dashboard
 ```
 
-## MVP Services (One Shared Platform)
+## MVP Services (One Shared Platform; GP2 Completes Scope)
 
 | Service | Scope | Priority / Gate |
 |---|---|---|
@@ -33,18 +39,21 @@ Only living engineering artifacts live in Git. Start at [`docs/README.md`](./doc
 
 | # | Path | Contents |
 |---|---|---|
-| **01** | [`docs/01-requirements/`](./docs/01-requirements/README.md) | Living MVP specification (`requirements.md`) & [`factory-tour-checklist.md`](./docs/01-requirements/factory-tour-checklist.md) |
+| **01** | [`docs/01-requirements/`](./docs/01-requirements/README.md) | Living MVP specification (`requirements.md`), [ethics & licensing analysis](./docs/01-requirements/ethics-and-licensing-analysis.md) & [`factory-tour-checklist.md`](./docs/01-requirements/factory-tour-checklist.md) |
 | **02** | [`docs/02-architecture/`](./docs/02-architecture/README.md) | UML 2.x diagrams (`01-use-case` → `06-deployment`) & canonical [`interfaces.md`](./docs/02-architecture/interfaces.md) |
 | **03** | [`docs/03-decisions/`](./docs/03-decisions/README.md) | Architecture & Scope Decision Records (`ADR-001`–`ADR-006`) |
 | **04** | [`docs/04-research/`](./docs/04-research/README.md) | Technical R&D spikes (Fire, Access, Housekeeping, Stack/Edge, Datasets) |
 | **05** | [`docs/05-team-and-workflow/`](./docs/05-team-and-workflow/README.md) | 2-team playbook (`3 AI + 3 Software`, flexible), lightweight hats, and team roster |
 | **06** | [`docs/06-runbooks/`](./docs/06-runbooks/README.md) | Local development, deployment, and validation runbooks |
+| **07** | `docs/07-deliverables/` (planned) | GP1 report and defense-slide Markdown drafts; final PDFs/slides remain on Drive |
 
 > **Off-Repo Storage (Google Drive):** Factory video clips, labeled datasets, model weights (`.pt`/`.onnx`), market/business research, and academic slide decks live in the team's shared Google Drive — never commit them to Git. Pre-reset GP1 history is tagged at `archive/gp1-pre-clean`.
 
 ---
 
-## Delivery Milestones
+## Delivery Milestones (Full MVP Roadmap)
+
+GP1 delivery follows the active sprint issues on [Project #14](https://github.com/orgs/AIU-SoftWave/projects/14); the broader milestones below describe the full MVP roadmap, not promises that GP1 delivers all four services.
 
 | Milestone | Goal | Status |
 |---|---|---|

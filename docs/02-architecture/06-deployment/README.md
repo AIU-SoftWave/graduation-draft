@@ -9,6 +9,19 @@ Three deployment styles for the same MVP platform ([`docs/01-requirements/requir
 | Fog computing | [`deployment-fog.puml`](./deployment-fog.puml) | [`rendered/deployment-fog.png`](./rendered/deployment-fog.png) (also SVG) | Three tiers: edge boxes gate on scene change, the on-site fog node runs detection + rules, the cloud stores and presents. Middle ground on bandwidth and complexity. |
 | One-glance comparison (slide) | [`deployment-comparison.puml`](./deployment-comparison.puml) | [`rendered/deployment-comparison.png`](./rendered/deployment-comparison.png) (also SVG) | Each style as a self-contained card: verdict badge (recommended / fallback / rejected), mini topology, pros/cons footer. Intended for the midterm design slide. |
 
+## GP1 Single-Device Physical Mapping — Draft
+
+[Semester requirements](../../01-requirements/requirements.md#11-semester-delivery-scope) constrain GP1 to one local device and one authorized recorded video file. The existing distributed deployment alternatives remain the full-MVP comparison for GP2, not the GP1 deployment claim.
+
+| Node / execution environment | Deployed responsibilities | Boundary |
+|---|---|---|
+| One local workstation/laptop | AI video decode, Fire inference, debounce and evidence capture; durable retry buffer; Backend API; events database; snapshot store; web UI/browser | Local-only processing, storage, and communication; no WAN/cloud dependency |
+| Local approved file input | One authorized recorded RGB source, provided as controlled input | No RTSP/MediaMTX required in GP1; not a platform video-recording or playback capability |
+| Local persistent volumes | Buffer, structured events and one JPEG per accepted event | Approved retention and access; never Git or public storage |
+| Local mock consumer (validation only) | Receives canonical `IStandardEvent` JSON | No actuator, PLC, or automatic response path |
+
+Containers/services remain logically distinct even when co-located. Event/snapshot writes go through the Backend API and its persistence interfaces; AI retries do not bypass the API. A backend outage is handled by local buffering and idempotent retry, not by a second physical edge/cloud tier. Exact runtime/deployment artifact, volumes, endpoint bindings and technology labels are pending T4 ([#101](https://github.com/AIU-SoftWave/graduation-draft/issues/101)); finalize and re-render the UML deployment once that source of truth is locked.
+
 ## Tier split (fog style)
 
 - **Edge (at the cameras):** motion/change gating, keyframe extraction, zone masking, snapshot buffer — no heavy AI.

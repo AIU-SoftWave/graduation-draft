@@ -21,7 +21,29 @@ Each detection service is validated incrementally against real site conditions; 
 
 ---
 
+### 1.1 Semester Delivery Scope
+
+The full MVP above remains the product target; **GP1 is a constrained Fire-only demonstrator**, not a claim that the entire MVP is implemented. This semester split governs acceptance without renumbering or deleting full-MVP requirements.
+
+| Capability | GP1 — first semester | GP2 — extension to full MVP |
+|---|---|---|
+| Deployment | Single local device, one video source; AI, API, event and evidence stores, and UI co-located but logically separate | Select factory topology and validate existing cameras on-site (ADR-001) |
+| Ingestion (`FR-01`, `Open #10`) | Read one authorized recorded RGB `.mp4` directly; no RTSP server/MediaMTX required | Live RTSP/MediaMTX, reconnect/status and concurrent camera validation |
+| Detection | Fire (`FR-25`); configurable confidence, temporal debounce, cooldown and smoke policy per locked contract | Extend to Access (`FR-04`), Housekeeping (`FR-26`) and tracking when validated |
+| Events and alerts | `FR-07`–`FR-09`, `FR-11`: canonical seven-field `IStandardEvent` with exactly one JPEG, local persistence, view-only UI, safe retry | Same contract; site topology/fault tolerance and broader hazards |
+| Config (`FR-19`) | One source, ROI polygon, Fire rule settings, config sync/hot reload; trusted local access | Live camera management, access/housekeeping rule sets, schedules and shift/crew mappings |
+| Risk views (`FR-12`, `FR-14`) | Deferred; no claim of risk trends, shift/crew attribution, or dashboard delivery | Zone/shift/crew risk views and trends, subject to site validation |
+| Evaluation | Authorized Fire and hard-negative clips; measure recall/precision, false alerts, timing, evidence integrity and event schema | Live site verification, all supported hazards and factory sign-off |
+
+**GP1 input-only exception:** Direct-file ingestion is permitted only for GP1 validation and demonstration. Source clips are controlled, local inputs; they are not recorded by the platform, emitted with alerts, committed to Git, or exposed through a live/replay viewer. All privacy and human-response guardrails (`MVP-C02`, `MVP-C03`, `MVP-C12`–`MVP-C14`, `OPR-01`, `OPR-06`) remain binding.
+
+**Decision boundaries:** Sprint 1 T4 ([#101](https://github.com/AIU-SoftWave/graduation-draft/issues/101)) locks the exact technology choices, APIs, rule fields and deployment mapping; it does not expand GP1. Final verification is tracked in [#110](https://github.com/AIU-SoftWave/graduation-draft/issues/110). The prototype supplements, never replaces, certified fire protection or human safety procedures. See the [ethics and licensing analysis](./ethics-and-licensing-analysis.md).
+
+---
+
 ## 2. MVP Users & Operational Flows
+
+The roles and flows below describe the full MVP; GP1 implements only the Fire alert/configuration subset in §1.1.
 
 Only **2 user roles** exist in MVP:
 
@@ -70,10 +92,10 @@ Only **2 user roles** exist in MVP:
 
 ### 3.3 Success Criteria (`S-01`–`S-05`)
 
-- **S-01:** Access, housekeeping, and fire each emit structured events during validation and populate the risk dashboard.
+- **S-01 (Full MVP / GP2):** Access, housekeeping, and fire each emit structured events during validation and populate the risk dashboard. GP1 validates Fire events and the view-only alert stream only.
 - **S-02:** End-to-end alert latency meets target (`NFR-01`, proposed `p95 ≤ 5 s`).
 - **S-03:** Each validated service meets agreed precision/recall and false-alert thresholds (`Open #3`).
-- **S-04:** Validation runs on existing facility cameras with zero new camera/sensor hardware purchased.
+- **S-04 (Full MVP / GP2):** Validation runs on existing facility cameras with zero new camera/sensor hardware purchased. GP1 validates authorized existing-camera RGB recordings without purchasing hardware; this is not live-site validation.
 - **S-05:** Adding a new zone or rule requires configuration only — zero core code edits.
 
 ---
@@ -84,8 +106,10 @@ Canonical IDs are preserved across specs and architecture contracts (`interfaces
 
 ### 4.1 MVP Services
 
+GP1 covers `FR-25` only; `FR-04`, `FR-26`, `FR-12` and `FR-14` are GP2 requirements. Their priorities and IDs are retained for the full MVP.
+
 #### `FR-25` — Detect Visible Fire (`Must` — Validate First)
-- **FR-25.1:** Detect visible fire on live RGB camera feeds without thermal sensors (`MVP-C02`).
+- **FR-25.1:** Detect visible fire on RGB camera frames without thermal sensors (`MVP-C02`): direct recorded input in GP1, live RTSP in GP2.
 - **FR-25.2:** Apply configurable confidence and multi-frame temporal debounce before raising a `fire` event (`Open #3`).
 - **FR-25.3:** Emit confirmed `fire` events immediately as high-priority alerts without batch delay.
 - **FR-25.4:** Suppress duplicate `fire` events per camera/zone within a configurable cooldown (`OPR-02`).
@@ -114,13 +138,13 @@ Canonical IDs are preserved across specs and architecture contracts (`interfaces
 ### 4.2 Shared Platform Capabilities
 
 #### `FR-01` — Ingest Existing Camera Feeds (`Must`)
-- **FR-01.1:** Connect to existing IP/CCTV cameras via live RTSP streams (`IRtspStream`, `Open #10`).
-- **FR-01.2:** Validate camera URI format and reachability before activating ingestion.
-- **FR-01.3:** Track and surface camera connectivity status (`connecting`, `online`, `offline`, `failed`) to IT.
+- **FR-01.1:** Connect to existing IP/CCTV cameras via live RTSP streams (`IRtspStream`, `Open #10`) in GP2. **GP1 exception:** directly ingest one authorized local `.mp4` as a frame source; no RTSP/MediaMTX or user-visible video playback.
+- **FR-01.2:** Validate camera URI format and reachability before activating live ingestion (GP2); for GP1 validate the local input is readable and decodable.
+- **FR-01.3:** Track and surface camera connectivity status (`connecting`, `online`, `offline`, `failed`) to IT in GP2; GP1 reports input/decoder failures without implying a live connection.
 
 #### `FR-02` — Detect & Track People and Objects (`Must`)
-- **FR-02.1:** Run real-time object detection on ingested frames for people, visible fire, and housekeeping hazards.
-- **FR-02.2:** Maintain persistent multi-object track IDs across consecutive frames.
+- **FR-02.1:** Run real-time object detection on ingested frames for visible fire in GP1; extend to people and housekeeping hazards in GP2.
+- **FR-02.2:** Maintain persistent multi-object track IDs across consecutive frames for GP2 tracking-dependent services; GP1 uses the validated Fire temporal rule.
 - **FR-02.3:** Pass class label, bounding box, and confidence score to the rules engine.
 
 #### `FR-07` — Generate Structured Safety Events (`Must`)
@@ -146,10 +170,10 @@ Canonical IDs are preserved across specs and architecture contracts (`interfaces
 - **FR-11.3:** Keep the alert view strictly **view-only** with zero action buttons and zero video players (`MVP-C12`, `MVP-C13`).
 
 #### `FR-19` — Configure Cameras, Zones, Rules & Schedules (`Must`)
-- **FR-19.1:** Create, edit, and remove cameras (`name`, `rtsp_uri`) without code changes.
+- **FR-19.1:** Create, edit, and remove cameras (`name`, `rtsp_uri`) without code changes (GP2); GP1 configures one local video source under the locked runtime contract.
 - **FR-19.2:** Define named zones with ROI polygons mapped to cameras without code changes.
 - **FR-19.3:** Configure rule parameters (confidence, dwell/persistence, cooldown, optional schedule windows) per zone.
-- **FR-19.4:** Configure shift-to-zone crew mappings (`shift_id`, `crew_id`, `zone_id`, `start_time`, `end_time`, `days_of_week`).
+- **FR-19.4 (GP2):** Configure shift-to-zone crew mappings (`shift_id`, `crew_id`, `zone_id`, `start_time`, `end_time`, `days_of_week`).
 - **FR-19.5:** Push saved changes (`IConfigSync`) to the detection pipeline without redeployment or approval workflows (`Open #6`).
 
 ---
@@ -158,7 +182,7 @@ Canonical IDs are preserved across specs and architecture contracts (`interfaces
 
 | ID | Area | Requirement | Target / Default | Verification |
 |---|---|---|---|---|
-| **NFR-01** | Latency | End-to-end delivery from frame capture to Operator Web UI render | `p95 ≤ 5 s` (`Open #2`) | Timestamp delta test (`capture → UI`) |
+| **NFR-01** | Latency | End-to-end delivery from visible hazard onset to Operator Web UI render; report system pipeline separately | Onset-to-UI `p95 ≤ 5 s`; GP1 pipeline target `p95 < 1 s` (T4 definitions pending) | Labeled onset plus timestamp delta test (`t0`–`t4`); no claimed results before #110 |
 | **NFR-02** | Accuracy | Meet agreed precision & recall per validated detection service | Set after baseline (`Open #3`, Fire first) | Evaluation on labelled site/validation clips |
 | **NFR-03** | False Alerts | Keep false alerts below an agreed per-camera/hour ceiling | Set after baseline (`Open #3`) | Multi-hour continuous site footage run |
 | **NFR-09** | Extensibility | Adding a zone or rule requires config only | `0` core code edits | Live config demo via `IPlatformConfig` (`S-05`) |
@@ -255,7 +279,7 @@ erDiagram
 
 | # | Topic | Active MVP Default |
 |---|---|---|
-| **10** | Recorded video ingestion | Live RTSP only (file replay only for offline validation/benchmarks) |
+| **10** | Recorded video ingestion | GP1: one local `.mp4` read directly for validation/demo (explicit `FR-01` exception). GP2: live RTSP/MediaMTX; file inputs remain offline validation tools, not viewer playback. |
 | **11** | Alert filtering & search | Chronological list only; filtering/search post-MVP |
 | **12** | Floor-plan overlay | Tabular/chart zone risk view; floor-plan optional |
 | **13** | Event API versioning | Documented MVP payload fields; versioning post-MVP |
@@ -263,4 +287,4 @@ erDiagram
 | **15** | Data retention window | Retain for pilot validation & evaluation period |
 | **16** | Cost / TCO target | Zero new camera/sensor CapEx (`S-04`) |
 | **17** | Pilot schedule | Aligned with academic delivery calendar |
-| **18** | Demo mode | Deferred post-MVP |
+| **18** | Demo mode | GP1 uses the direct-file input exception (Open #10); a user-facing replay/demo video player remains out of scope (`MVP-C13`). |

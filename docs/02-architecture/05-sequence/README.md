@@ -4,6 +4,22 @@ Source: [`critical-path.puml`](./critical-path.puml) · Rendered: [`rendered/cri
 
 **Source of truth:** [`docs/01-requirements/requirements.md`](../../01-requirements/requirements.md). Shows the violation-to-alert path from the [container diagram](../03-containers/README.md): camera feed → detection → edge rules → local buffer → Backend API → operator interface, including the offline branch.
 
+## GP1 Stage Latency Markers — Draft
+
+The existing diagram represents the distributed full-MVP path. For GP1 the proposed path is one local file → Fire inference → rule/evidence preparation → local event ingest/persistence → local operator UI. Confirm the instrumentation semantics with T4 ([#101](https://github.com/AIU-SoftWave/graduation-draft/issues/101)) and the E2E verification owner ([#110](https://github.com/AIU-SoftWave/graduation-draft/issues/110)) before changing the final diagram.
+
+| Marker | Proposed measurement boundary (same event_id correlation key) | Interval |
+|---|---|---|
+| `t0` | Capture/decode of the frame associated with the confirmed Fire trigger | Start of system pipeline; preserve independently labelled visible onset |
+| `t1` | Inference result for that frame available to the Fire rule | `t1 - t0`: capture/decoding-to-inference |
+| `t2` | Rule confirms Fire and the one JPEG is prepared for atomic ingest | `t2 - t1`: rule evaluation + evidence preparation |
+| `t3` | Backend accepts and durably persists the event and snapshot; event becomes available to UI | `t3 - t2`: API, DB and snapshot persistence (including retry if measured) |
+| `t4` | Operator UI has rendered the alert with its evidence | `t4 - t3`: publication/delivery and UI render |
+
+Report `t4 - t0` as the proposed system-pipeline measure and `t4 - onset` as full visible-onset-to-UI latency, with separately labelled onset mapped to playback time. Do not omit the temporal debounce wait from onset latency. Targets from #110: pipeline p95 < 1 s and full onset-to-UI p95 ≤ 5 s; they are acceptance targets, not measurements. Define clock-domain alignment (especially UI/client timestamps), event ID correlation and retry classification before collecting results. Keep trace timing in separate telemetry, not in the seven-field outbound `IStandardEvent`; T4 specifies exact headers and storage.
+
+Once the contract is locked, update `critical-path.puml` and both rendered formats together; no actual timing results are asserted by the current source or this draft.
+
 ## Participants
 
 | Participant | Lane | Role in this flow | Traces to |

@@ -1,6 +1,6 @@
 # Contributing Guidelines — AIU-SoftWave
 
-Standard workflow for all **6 engineers (2 AI + 4 SWE)** working on `AIU-SoftWave/graduation-draft`. For squad structure and sprint cadence, see [`docs/05-team-and-workflow/team-playbook.md`](./docs/05-team-and-workflow/team-playbook.md).
+Standard workflow for all **6 engineers (3 AI + 3 SWE)** working on `AIU-SoftWave/graduation-draft`. For squad structure and sprint cadence, see [`docs/05-team-and-workflow/team-playbook.md`](./docs/05-team-and-workflow/team-playbook.md).
 
 ---
 
@@ -10,7 +10,7 @@ Standard workflow for all **6 engineers (2 AI + 4 SWE)** working on `AIU-SoftWav
 2. **Issue first, branch second.** Create or claim a GitHub Issue before coding or writing an ADR/spike. Link blocking relationships natively with GitHub `blocked_by` dependencies.
 3. **No personal branches.** Never create branches like `Saleh` or `fekry`. Branch names map to a single issue and are deleted on merge.
 4. **Zero secrets or heavy binaries in Git.** Never commit `.env` files (only `.env.example`), API keys, `.pem`/`.key` files, personal emails, raw videos (`.mp4`/`.avi`), datasets, or weights (`.pt`/`.onnx`).
-5. **Engineering docs only in `docs/`.** Top-level folders in `docs/` must stay numbered (`01-` through `06-`). Business research, slides, PDFs, and raw media belong in Google Drive.
+5. **Engineering docs only in `docs/`.** Top-level folders in `docs/` must stay numbered (`01-` through `07-`). `docs/07-deliverables/` is reserved for editable GP1 report and defense-slide Markdown drafts. Business research, finalized slide decks, PDFs, and raw media belong in Google Drive.
 
 ---
 

@@ -18,6 +18,12 @@ PlantUML diagram sets for the **AI-Powered Industrial Safety & Surveillance Syst
 
 **Source of truth for the current set:** [`docs/01-requirements/requirements.md`](../01-requirements/requirements.md). The diagrams draw **MVP-only features** — deferred capabilities (assistant, alert actions, live/replay feeds, audit reports, RBAC, demo replay) are documented in each README as text, not drawn.
 
+## GP1 Physical Mapping — T4 Review Pending
+
+The three existing topology views represent the full MVP design alternatives, not the GP1 as-built system. GP1 runs Fire-only on one local device from one authorized direct-file input. The [container mapping](./03-containers/README.md#gp1-single-device-physical-mapping--draft) and [deployment mapping](./06-deployment/README.md#gp1-single-device-physical-mapping--draft) describe the planned co-location; [timing markers](./05-sequence/README.md#gp1-stage-latency-markers--draft) define the proposed measurement points for review with T4 ([#101](https://github.com/AIU-SoftWave/graduation-draft/issues/101)) and E2E ([#110](https://github.com/AIU-SoftWave/graduation-draft/issues/110)).
+
+The existing canonical L0, L1 and L2 contract names are preserved; RTSP, risk views and shift/crew scheduling are deferred in GP1, rather than renamed or removed from the full-MVP catalog. Update final UML sources and paired PNG/SVG renders after the actual T4 contract lock.
+
 ## Conventions & Rendering
 
 - **UML 2.x architecture theme (Levels 0–2):** `skinparam componentStyle uml2`, explicit boundary ports (`portin` / `portout`), ball-and-socket assembly connectors (`-(0-`), `#FFFFFF` background, `#EFF6FF` component fill, `#1D4ED8` component border, `#334155` arrows (light theme). Behavioral & topology diagrams (`01-use-case/`, `05-sequence/`, `06-deployment/`) retain white background with `#607D8B` borders and `#FFF8E1` notes.
