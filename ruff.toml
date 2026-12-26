@@ -25,7 +25,9 @@ select = [
     "SIM", # flake8-simplify
 ]
 ignore = [
-    "E501", # line length handled by ruff format
+    # Recommended by Ruff when pairing with `ruff format`: code wraps to 100 chars
+    # while allowing long URLs, SQL strings, and docstring prose without lint failures.
+    "E501",
 ]
 
 [lint.per-file-ignores]

@@ -26,8 +26,6 @@ reviews:
       - "**/yarn.lock"
       - "**/uv.lock"
       - "**/poetry.lock"
-    head_branches:
-      - "dependabot/**"
 
   custom_rules:
     - name: "MVP Guardrails & Scope Boundaries"
@@ -40,14 +38,15 @@ reviews:
       file_paths:
         - "AGENTS.md"
 
-    - name: "AI Pipeline Safety & Reliability"
+    - name: "AI Pipeline & Rule-Engine Reliability"
       description: |
-        For AI vision, ingestion, evaluation, and rules code:
+        For AI vision, ingestion, evaluation, and rule-engine code:
         - Flag thread/queue race conditions, unbounded frame buffers or memory leaks across video loops, and blocking I/O on hot paths.
-        - Follow the locked stack in docs/03-decisions/adr-006-tech-stack-and-latency.md (when accepted), including GPU FP16 + CPU fallback and local retry durability.
+        - Follow the locked stack, hardware targets, and durability rules recorded in docs/03-decisions/adr-006-tech-stack-and-latency.md once accepted.
         - Flag any accidental commit of model weights (.pt, .onnx, .safetensors), datasets, or raw video files.
       include:
         - "src/ai/**"
+        - "src/backend/**"
         - "tests/ai/**"
 
     - name: "Backend API, Security & Contract Parity"
