@@ -8,18 +8,18 @@ This folder tracks every binding technical and scope decision for the **AI-Power
 
 | ADR | Covers Open Item(s) | Topic | Status | Owner |
 |---|---|---|---|---|
-| [`adr-001-deployment-topology.md`](./adr-001-deployment-topology.md) | **#8, #9** | Deployment topology (Edge–Cloud vs. Fog vs. Cloud) & pilot camera capacity | `Proposed` | TBD |
-| [`adr-002-evidence-and-privacy.md`](./adr-002-evidence-and-privacy.md) | **#4, #7** | Alert snapshot specification (1 per alert) & privacy/on-premise controls | `Proposed` | TBD |
-| [`adr-003-config-and-shift-model.md`](./adr-003-config-and-shift-model.md) | **#5, #6** | IT direct configuration ownership & shift-to-zone crew mapping | `Proposed` | TBD |
+| [`adr-001-deployment-topology.md`](./adr-001-deployment-topology.md) | **#8, #9** (+ GP1 `#10` exception) | Deployment topology (GP1 single-device direct-`.mp4` baseline; Edge–Cloud split for GP2) & pilot camera capacity | `Accepted` | `@AbooSalh` |
+| [`adr-002-evidence-and-privacy.md`](./adr-002-evidence-and-privacy.md) | **#4, #7** | Alert snapshot specification (1 annotated JPEG `<=1280x720` Q80 in MinIO), static reference frame (`MVP-C13`) & on-premise privacy | `Accepted` | `@AbooSalh` |
+| [`adr-003-config-and-shift-model.md`](./adr-003-config-and-shift-model.md) | **#5, #6** | Direct LAN IT config, hybrid `IConfigSync`, GP1 Fire rules (`IFireRule`), and GP2 shift-to-zone crew mapping | `Accepted` | `@AbooSalh` |
 | [`adr-004-fire-detection-baseline.md`](./adr-004-fire-detection-baseline.md) | **#3** (Fire) | Visual fire detection model, temporal debounce & false-alert threshold *(validated FIRST per `MVP-C09`)* | `Proposed` | TBD |
 | [`adr-005-access-control-method.md`](./adr-005-access-control-method.md) | **#1** | Detection method for unauthorized presence (restricted zone vs. vest/schedule) | `Proposed` | TBD |
-| [`adr-006-tech-stack-and-latency.md`](./adr-006-tech-stack-and-latency.md) | **#2** + Stack/Repo | End-to-end latency budget (`p95 ≤ 5 s`), backend/edge/DB/UI stack & code repository strategy | `Proposed` | TBD |
+| [`adr-006-tech-stack-and-latency.md`](./adr-006-tech-stack-and-latency.md) | **#2** + Stack/Repo | End-to-end latency budget (`p95 ≤ 5 s`, isolated telemetry), ASP.NET Core / Postgres / MinIO / React / SSE stack & `src/` monorepo contract | `Accepted` | `@AbooSalh` |
 
 ## Non-Blocking Open Items (#10–#18) — Defaults Active Unless Overridden
 
 | Open # | Topic | Active Proposed Default (`requirements.md` §8) |
 |---|---|---|
-| **#10** | Recorded video support | Live RTSP camera feeds only for MVP |
+| **#10** | Recorded video support | Live RTSP camera feeds for full MVP; **explicit GP1 exception (`ADR-001`):** direct local `.mp4` feed in GP1, live RTSP/MediaMTX deferred to GP2 |
 | **#11** | Alert filtering & search | Basic chronological alert list only; filtering/search later |
 | **#12** | Facility layout on dashboard | Risk by zone without a floor-plan layout |
 | **#13** | Event interface docs & versioning | Document concrete MVP fields (`interfaces.md` §6.1); defer versioning |

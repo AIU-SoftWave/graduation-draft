@@ -1,7 +1,7 @@
 # UML Interface Catalog & Contract Specification (MVP)
 
 **Project:** AI-Powered Industrial Safety & Surveillance System  
-**Source of Truth:** [`requirements.md`](../01-requirements/requirements.md)  
+**Source of Truth:** [`requirements.md`](../01-requirements/requirements.md) · **Machine-Readable Contract:** [`openapi-mvp.yaml`](./openapi-mvp.yaml)  
 **Companion Diagrams:** [Architecture Index](./README.md) · [Level 0 System Context](./02-system-context/README.md) · [Level 1 Containers](./03-containers/README.md) · [Level 2 Components](./04-components/README.md)
 
 > [!IMPORTANT]
@@ -195,41 +195,41 @@ These eleven interfaces wire internal containers inside the Level 1 Container di
 - **Traces to:** `FR-09`, `Open #8`.
 
 ### B.7 `IEventSync`
-- **Provider:** `Backend API` (Central) · **Consumer:** `Edge Backend` (Edge) / `Fog Backend` (Fog).
-- **Topologies:** Edge/Cloud split, Fog.
-- **Transport:** HTTPS/JSON + snapshot binary payload (buffered, idempotent, offline-tolerant).
-- **Contract:** Synchronizes structured safety events and their single associated evidence snapshot from the on-site tier to the central `Backend API`. This is the **only WAN-bound hop on the alert critical path**; deliveries must be idempotent on `event_id` to handle retries safely after reconnects and meet the proposed `p95 ≤ 5 s` latency target during normal connectivity (`NFR-01`, `Open #2`).
+- **Provider:** `Backend API` (Central, ASP.NET Core) · **Consumer:** `AI Detection Service` (GP1 single-device) / `Edge Backend` (GP2 Edge) / `Fog Backend` (Fog).
+- **Topologies:** GP1 single-device, Edge/Cloud split, Fog.
+- **Transport:** Atomic `POST /api/events` as `multipart/form-data` (`event` = 7-field JSON + `snapshot` = 1 annotated JPEG `<=1280x720` Q80; idempotent on `event_id`).
+- **Contract:** Synchronizes structured safety events and their single associated evidence snapshot to `Backend API`. Carries optional latency headers `X-Trace-T0`, `X-Trace-T1`, and `X-Trace-T2` (Unix epoch ms), which Backend stores with `T3` in a separate `event_telemetry` table (`GET /api/telemetry/latency`) so trace fields **never leak** into outbound `IStandardEvent` ([`openapi-mvp.yaml`](./openapi-mvp.yaml), [`ADR-006`](../03-decisions/adr-006-tech-stack-and-latency.md)).
 - **Traces to:** `FR-07`, `FR-09`, `NFR-01`, `Open #2`, `Open #8`.
 
 ### B.8 `IConfigSync`
-- **Provider:** `Edge Backend` (Edge) / `Fog Backend` (Fog) · **Consumer:** `Backend API` (Central).
-- **Topologies:** Edge/Cloud split, Fog.
-- **Transport:** HTTPS/JSON push on configuration save.
-- **Contract:** Pushes updated camera definitions, zone polygons, rule-set parameters, and shift schedules from central `Backend API` to the on-site backend whenever IT saves a change in `Operator Web UI`, enabling rule updates without code changes or redeployment (`BR-07`, `NFR-09`).
+- **Provider:** `AI Detection Service` / `Edge Backend` (push target) & `Backend API` (startup pull) · **Consumer:** `Backend API` / `AI Detection Service`.
+- **Topologies:** GP1 single-device, Edge/Cloud split, Fog.
+- **Transport:** Hybrid HTTP/JSON — Backend pushes `POST /internal/config` on every IT config save, and `AI Detection Service` pulls `GET /api/config/runtime` on startup/reconnect ([`openapi-mvp.yaml`](./openapi-mvp.yaml), [`ADR-003`](../03-decisions/adr-003-config-and-shift-model.md)).
+- **Contract:** Synchronizes camera/video-source definitions, normalized zone polygons, rule-set parameters (`IFireRule` in GP1), and shift schedules (GP2) without code changes or redeployment (`BR-07`, `NFR-09`).
 - **Traces to:** `BR-07`, `FR-19`, `NFR-09`, `Open #6`.
 
 ### B.9 `IOperatorAPI`
-- **Provider:** `Backend API` (Central) · **Consumer:** `Operator Web UI`.
-- **Topologies:** All topologies (Edge/Cloud, Cloud, Fog).
-- **Transport:** HTTPS/JSON + real-time alert notification channel (SSE/WebSocket or short poll).
+- **Provider:** `Backend API` (Central, ASP.NET Core) · **Consumer:** `Operator Web UI` (React + Vite + TypeScript + Tailwind).
+- **Topologies:** All topologies (GP1 single-device, Edge/Cloud, Cloud, Fog).
+- **Transport:** HTTP/JSON + Server-Sent Events (`SSE`, `text/event-stream` at `GET /api/events/stream`).
 - **Contract:** Unified central backend API powering the single operator interface (`BR-03`):
-  - **Alerts (read-only):** Fetch recent alerts, receive real-time alert pushes, and retrieve each alert's single snapshot reference (`FR-11`, `CR-02`, `MVP-C12`).
-  - **Risk summaries (read-only):** Query aggregated risk metrics and improvement trends by zone, shift, and crew (`FR-12`, `FR-14`, `Open #5`).
-  - **Configuration (read/write):** Manage cameras, zones, rule sets, and shift-to-zone mappings (`FR-19`, `CR-08`, `Open #6`).
+  - **Alerts (read-only):** Chronological list (`GET /api/events`), real-time SSE alert stream (`GET /api/events/stream`), and Backend-proxied single JPEG snapshots (`GET /api/snapshots/{event_id}.jpg`) (`FR-11`, `CR-02`, `MVP-C12`).
+  - **Risk summaries (read-only):** Aggregated risk metrics (`GET /api/risk/summary`) by zone in GP1, extended to shift and crew in GP2 (`FR-12`, `FR-14`, `Open #5`, [`ADR-003`](../03-decisions/adr-003-config-and-shift-model.md)).
+  - **Configuration (read/write):** Manage cameras/sources (`/api/cameras`), zones (`/api/zones`), and rules (`/api/rules`), plus fetch 1 static cached JPEG reference frame (`GET /api/cameras/{id}/reference-frame`, populated by AI via `PUT /internal/cameras/{id}/reference-frame`) for ROI polygon drawing with zero video player (`FR-19`, `CR-08`, `MVP-C13`, `Open #6`).
 - **Traces to:** `FR-11`, `FR-12`, `FR-14`, `FR-19`, `BR-03`, `CR-08`, `MVP-C12`, `MVP-C13`, `MVP-C14`.
 
 ### B.10 `IEventPersistence`
-- **Provider:** `Events Database` · **Consumer:** `Backend API` (Central).
+- **Provider:** `Events Database` (**PostgreSQL**, Docker — locked in [`ADR-006`](../03-decisions/adr-006-tech-stack-and-latency.md)) · **Consumer:** `Backend API` (Central, ASP.NET Core + EF Core / Npgsql).
 - **Topologies:** All topologies.
-- **Transport:** Central-local database wire protocol (SQL/relational or document store — stack TBD).
-- **Contract:** Persists and queries structured safety events (idempotent insert by `event_id`, time-range/zone/shift/crew aggregation queries) and platform configuration entities (cameras, zones, rule sets, shift-to-zone schedules). Retention period is TBD (`Open #15`; default: validation and review period).
+- **Transport:** Central-local PostgreSQL wire protocol.
+- **Contract:** Persists and queries structured safety events (idempotent insert by `event_id`, time-range/zone/shift/crew aggregation queries), isolated latency telemetry (`event_telemetry`), and platform configuration entities (cameras, zones, rule sets, GP2 shift schedules). Retention period follows `Open #15` (default: validation and review period).
 - **Traces to:** `FR-09`, `FR-14`, `FR-19`, `Open #5`, `Open #15`.
 
 ### B.11 `ISnapshotPersistence`
-- **Provider:** `Snapshot Store` · **Consumer:** `Backend API` (Central).
+- **Provider:** `Snapshot Store` (**MinIO**, S3-compatible Docker container — locked in [`ADR-002`](../03-decisions/adr-002-evidence-and-privacy.md) & [`ADR-006`](../03-decisions/adr-006-tech-stack-and-latency.md)) · **Consumer:** `Backend API` (Central).
 - **Topologies:** All topologies.
-- **Transport:** Central-local object-store API (blob storage — tech TBD).
-- **Contract:** Writes and retrieves binary image blobs representing alert evidence (**strictly one snapshot per alert**, keyed by `snapshot_ref`). Separated from `Events Database` so query-heavy event rows remain decoupled from image blobs. On-premise storage is the privacy default (`Open #7`); retention follows `Open #15`.
+- **Transport:** Central-local S3 API on private Docker network (never exposed directly to browsers; proxied via `/api/snapshots/{event_id}.jpg` and `/api/cameras/{id}/reference-frame`).
+- **Contract:** Writes and retrieves binary JPEG blobs representing alert evidence (**strictly one annotated JPEG `<=1280x720` Q80 per alert**, bucket `snapshots`) and static camera reference frames (bucket `reference-frames`). On-premise storage is locked (`Open #7`); retention follows `Open #15`.
 - **Traces to:** `CR-02`, `FR-07`, `FR-09`, `Open #4`, `Open #7`, `Open #15`.
 
 ---
@@ -285,16 +285,16 @@ Concrete field definitions are grounded directly in `requirements.md` (`FR-07`, 
 | `snapshot_ref` | `string` (URI/key) | Yes | Reference to the **single** evidence snapshot stored for this alert (`CR-02`, `Open #4`). | `CR-02`, `FR-07`, `FR-09`, `Open #4` |
 
 > [!NOTE]
-> **Explicitly omitted from the MVP event schema:** alert action/acknowledgement fields (`MVP-C12`), worker identity or facial-recognition attributes (`MVP-C02`, `Open #7`), video clip references (`MVP-C13`, `Open #10`), and schema version envelopes (`Open #13`).
+> **Explicitly omitted from the MVP event schema:** alert action/acknowledgement fields (`MVP-C12`), worker identity or facial-recognition attributes (`MVP-C02`, `Open #7`), video clip references (`MVP-C13`, `Open #10`), latency tracing timestamps (`X-Trace-T0..T2` stay in `event_telemetry`), and schema version envelopes (`Open #13`). Canonical GP1 example: [`sample-fire-event.json`](../../experiments/fire-detection/samples/sample-fire-event.json).
 
 ### 6.2 MVP Camera, Zone, Rule-Set & Shift Configuration Payload (`IPlatformConfig`, `IOperatorAPI`, `IConfigSync`, `IRuleConfig`)
 
 | Entity | Key Fields | Purpose | BRD Traceability |
 | --- | --- | --- | --- |
-| **Camera** | `camera_id`, `name`, `rtsp_uri`, `zone_ids[]`, `status` | Registers existing IP camera streams and surfaces connectivity/troubleshooting status. | `FR-01`, `FR-19`, `MVP-C01` |
-| **Zone** | `zone_id`, `name`, `camera_id`, `roi_polygon`, `is_restricted` | Maps camera image regions to logical facility zones without requiring a floor-plan map (`Open #12`). | `FR-12`, `FR-19`, `BR-07`, `Open #12` |
-| **Rule Set** | `rule_id`, `service_type` (`access`\|`housekeeping`\|`fire`), `zone_id`, `parameters` (thresholds, persistence/dwell, schedule window per `Open #1`/`Open #3`) | Expresses each MVP service as configuration rather than code (`BR-07`, `MVP-C08`, `NFR-09`). | `FR-04`, `FR-19`, `FR-25`, `FR-26`, `BR-07`, `NFR-09`, `Open #1`, `Open #3` |
-| **Shift / Crew Mapping** | `shift_id`, `crew_id`, `zone_id`, `start_time`, `end_time`, `days_of_week` | Maps event `(zone_id, timestamp)` to shift and crew for the Risk Quantification Dashboard (`Open #5` proposed default). | `FR-14`, `CR-04`, `BR-05`, `Open #5` |
+| **Camera** | `camera_id`, `name`, `source_type` (`mp4_file` in GP1 \| `rtsp` in GP2), `source_uri`, `fps_target`, `status` | Registers direct `.mp4` sources in GP1 ([`ADR-001`](../03-decisions/adr-001-deployment-topology.md)) and existing IP RTSP streams in GP2 (`FR-01`). | `FR-01`, `FR-19`, `MVP-C01` |
+| **Zone** | `zone_id`, `name`, `camera_id`, `roi_polygon` (normalized `[0.0–1.0]` `[x, y]` pairs; defaults to full frame), `is_restricted` | Maps camera image regions to logical facility zones without requiring a floor-plan map (`Open #12`) or video player (`MVP-C13`). | `FR-12`, `FR-19`, `BR-07`, `Open #12` |
+| **Rule Set** | `rule_id`, `service_type` (`fire` in GP1; `access`\|`housekeeping` in GP2), `zone_id`, `parameters` (`IFireRule`: `confidence`, `smoke_policy` (`ignore`\|`corroborate_only`\|`separate_threshold`), `smoke_confidence`, `debounce: {n, m}`, `cooldown_sec`) | Expresses each MVP service as configuration rather than code (`BR-07`, `MVP-C08`, `NFR-09`). Canonical GP1 sample: [`sample-fire-config.json`](../../experiments/fire-detection/samples/sample-fire-config.json). | `FR-04`, `FR-19`, `FR-25`, `FR-26`, `BR-07`, `NFR-09`, `Open #1`, `Open #3` |
+| **Shift / Crew Mapping** *(GP2 per [`ADR-003`](../03-decisions/adr-003-config-and-shift-model.md))* | `shift_id`, `crew_id`, `zone_id`, `start_time`, `end_time`, `days_of_week` | Maps event `(zone_id, timestamp)` to shift and crew for the Risk Quantification Dashboard (`Open #5`); GP1 degrades gracefully to zone-only aggregation (`OPR-05`). | `FR-14`, `CR-04`, `BR-05`, `Open #5` |
 
 > [!NOTE]
 > **Explicitly omitted from MVP configuration:** approval workflow states (`Open #6`), user/role RBAC policies (`MVP-C14`), and end-user service enable/disable toggles (`Open #14`).
