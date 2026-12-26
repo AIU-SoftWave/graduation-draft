@@ -33,14 +33,16 @@ reviews:
         - Enforce MVP guardrails from AGENTS.md: NO face recognition/biometrics (MVP-C02), NO thermal/RFID/BLE sensors (MVP-C01/C02), NO PLC actuation or machinery shutdown (MVP-C03).
         - Every emitted alert must attach strictly 1 JPEG snapshot (OPR-01) and zero video clips (MVP-C13).
         - Outbound IStandardEvent payloads must contain strictly the 7 canonical MVP fields (event_id, event_type, timestamp, camera_id, zone_id, source, snapshot_ref) — latency trace timestamps belong in headers/telemetry only, never inside the outbound event payload.
-        - Check video ingestion loops and worker threads for race conditions, unbounded queues/memory leaks, blocking I/O, or dropped SQLite retry durability.
-        - Verify ONNX Runtime compatibility (GPU FP16 + CPU fallback) and flag any accidental commitment of weights (.pt/.onnx/.safetensors) or raw videos.
+        - Check video ingestion loops and worker threads for race conditions, unbounded queues/memory leaks, and blocking I/O.
+        - If the recorded stack in docs/03-decisions/adr-006-tech-stack-and-latency.md uses SQLite for the Edge Local Store, verify retry durability is preserved.
+        - If the recorded stack in docs/03-decisions/adr-006-tech-stack-and-latency.md uses ONNX Runtime, verify GPU FP16 and CPU fallback compatibility.
+        - Flag any accidental commitment of weights (.pt/.onnx/.safetensors) or raw videos.
 
     - path: "src/backend/**"
       instructions: |
         - Enforce AGENTS.md MVP boundaries: NO RBAC/user-account management (MVP-C14), NO alert confirm/dismiss/escalate endpoints or action records (MVP-C12), NO live/replay video streaming (MVP-C13), NO audit report exports or LLM/agentic layers (MVP-C05).
         - Ensure event persistence is idempotent by event_id (FR-09.1) and snapshot storage validates content type/size and prevents path traversal (OPR-01).
-        - Keep API routes and schemas strictly aligned with docs/02-architecture/openapi-mvp.yaml and docs/02-architecture/interfaces.md.
+        - Keep API routes and schemas strictly aligned with docs/02-architecture/interfaces.md (and docs/02-architecture/openapi-mvp.yaml once present).
 
     - path: "src/frontend/**"
       instructions: |
