@@ -39,7 +39,7 @@ All downstream AI components consume only [`FrameSource`](../../../src/ai/ingest
 - **Footage Source:** Lightweight synthetic `1280x720 @ 30 FPS` (45 frames = `1.5 s`/loop, 927.9 KB) and `1920x1080 @ 30 FPS` (10 frames, 401.4 KB) `.mp4` clips generated at runtime in a temporary directory inside [`03-single-feed-video-ingestion-profile.ipynb`](../../../notebooks/03-single-feed-video-ingestion-profile.ipynb) (never committed to Git).
 - **Hardware & Runtime:** Linux `7.0.0-48-generic` (`x86_64`), 12 logical CPU cores, Python `3.12.16`, OpenCV `4.14.0` (`opencv-python-headless`), NumPy `2.5.5`.
 - **Workload:** 6 full playback passes (**5 consecutive EOF loop wraps**, 270 source frames) per strategy, comparing a fast consumer (`~2 ms`/frame) and a simulated slow AI inference consumer (`~65 ms`/frame ≈ `15 FPS` on a `30 FPS` feed).
-- **Raw Data:** [`experiments/fire-detection/artifacts/ingestion-latency-profile.csv`](../../../experiments/fire-detection/artifacts/ingestion-latency-profile.csv) (593 measured consumer reads).
+- **Raw Data:** [`experiments/fire-detection/artifacts/ingestion-latency-profile.csv`](../../../experiments/fire-detection/artifacts/ingestion-latency-profile.csv) (592 measured consumer reads).
 
 ## 5. Quantitative Results
 
@@ -48,24 +48,24 @@ All downstream AI components consume only [`FrameSource`](../../../src/ai/ingest
 | Check | Measured Result | Status |
 |---|---|---|
 | Offline reproducibility (2 runs, 45 frames) | Exact match on all `frame_idx` and `timestamp_utc` values | Pass |
-| Offline decode latency (720p) | `p50 = 0.78 ms`, `p95 = 1.44 ms`, `max = 1.87 ms` (`1288.9 FPS`) | Pass |
-| `capture_reference_jpeg()` on closed 1080p source | `1280x720` JPEG, `61.8 KB`, `39.45 ms`, source stayed `offline` | Pass |
+| Offline decode latency (720p) | `p50 = 0.60 ms`, `p95 = 1.23 ms`, `max = 2.02 ms` (`1491.2 FPS`) | Pass |
+| `capture_reference_jpeg()` on closed 1080p source | `1280x720` JPEG, `61.8 KB`, `45.60 ms`, source stayed `offline` | Pass |
 
 ### 5.2 Real-Time Looping (5 Consecutive EOF Wraps, 720p @ 30 FPS)
 
 | Strategy | Samples | EOF Wraps | Frame Age p50 | Frame Age p95 | Frame Age Max | Max Wrap Gap | Dropped | RSS Δ (Post-Warmup) | Heap Δ (`tracemalloc`) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `single_slot_realtime` (fast consumer) | 270 | 5 | `0.19 ms` | `0.26 ms` | `0.41 ms` | `38.52 ms` | 0 | `+3.27 MB` | `+0.15 MB` |
-| `single_slot_slow_consumer` (~15 FPS AI) | 138 | 5 | `17.59 ms` | `31.34 ms` | `33.49 ms` | `65.58 ms` | 132 | `+0.08 MB` | `+0.07 MB` |
-| `fifo_queue_slow_consumer` (48-slot FIFO, ~15 FPS AI) | 185 | 5 | `2974.22 ms` | `3144.19 ms` | `3147.07 ms` | `65.61 ms` | 84 | `+102.72 MB` | `-26.27 MB` |
+| `single_slot_realtime` (fast consumer) | 270 | 5 | `0.15 ms` | `0.21 ms` | `0.33 ms` | `38.91 ms` | 0 | `+3.32 MB` | `+0.15 MB` |
+| `single_slot_slow_consumer` (~15 FPS AI) | 138 | 5 | `20.57 ms` | `31.79 ms` | `50.74 ms` | `66.48 ms` | 132 | `-0.19 MB` | `-2.57 MB` |
+| `fifo_queue_slow_consumer` (48-slot FIFO, ~15 FPS AI) | 184 | 5 | `2986.26 ms` | `3161.03 ms` | `3164.49 ms` | `65.96 ms` | 85 | `+84.40 MB` | `-26.27 MB` |
 
 ![Video Pacing vs. Buffer Latency and Memory Stability](./assets/video-pacing-vs-buffer-latency.png)
 
 ### Key Findings
 
-- **100× lower p95 frame staleness under slow AI inference:** Under a `~15 FPS` inference load on a `30 FPS` feed, `VideoFileSource`'s single-slot dropper keeps `p95` frame age at **`31.34 ms`** (strictly bounded within one frame interval) vs. **`3144.19 ms`** for a 48-frame FIFO queue—leaving `> 99%` of the `NFR-01` `p95 <= 5 s` latency budget available for YOLO, temporal debounce, snapshot persistence, and UI delivery.
-- **Zero EOF loop-wrap stalls:** On the `30 FPS` (`33.33 ms` target interval) fast-consumer run, all 5 consecutive EOF wrap boundaries completed with a maximum inter-read gap of **`38.52 ms`** (`+5.2 ms` over target interval).
-- **Flat O(1) memory across wraps:** Steady-state memory remained flat across all 5 wraps (`+0.08 MB` RSS and `+0.07 MB` traced heap on slow consumer; `+3.27 MB` initial FFmpeg/OpenCV decoder warmup settling immediately after `t ≈ 0.35 s` on fast consumer, then flat), whereas the 48-frame FIFO baseline climbed by **`+102.72 MB`** RSS holding queued 720p frames.
+- **~100× lower p95 frame staleness under slow AI inference:** Under a `~15 FPS` inference load on a `30 FPS` feed, `VideoFileSource`'s single-slot dropper keeps `p95` frame age at **`31.79 ms`** (strictly bounded within one frame interval) vs. **`3161.03 ms`** for a 48-frame FIFO queue—leaving `> 99%` of the `NFR-01` `p95 <= 5 s` latency budget available for YOLO, temporal debounce, snapshot persistence, and UI delivery.
+- **Zero EOF loop-wrap stalls:** On the `30 FPS` (`33.33 ms` target interval) fast-consumer run, all 5 consecutive EOF wrap boundaries completed with a maximum inter-read gap of **`38.91 ms`** (`+5.6 ms` over target interval).
+- **Flat O(1) memory across wraps:** Steady-state memory remained flat across all 5 wraps (`-0.19 MB` RSS and `-2.57 MB` traced heap on slow consumer; `+3.32 MB` initial FFmpeg/OpenCV decoder warmup settling immediately after `t ≈ 0.35 s` on fast consumer, then flat), whereas the 48-frame FIFO baseline climbed by **`+84.40 MB`** RSS holding queued 720p frames.
 
 ## 6. Failure Modes & Limitations
 
