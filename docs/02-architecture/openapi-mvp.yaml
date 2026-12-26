@@ -1,0 +1,877 @@
+openapi: 3.1.0
+info:
+  title: AI-Powered Industrial Safety & Surveillance System — MVP API
+  version: 0.1.0-gp1
+  description: |
+    Canonical OpenAPI 3.1 contract for the single-device GP1 Fire Detection vertical slice
+    and shared MVP platform (ASP.NET Core Backend API + Python AI Detection Service).
+
+    **Hard MVP Guardrails Enforced by This Contract:**
+    - `MVP-C12`: View-only alerts — no confirm, dismiss, escalate, or action-record endpoints.
+    - `MVP-C13`: No live or replay video endpoints — strictly 1 JPEG snapshot per alert (`OPR-01`)
+      plus 1 static reference frame JPEG per camera for ROI polygon drawing.
+    - `MVP-C14`: No RBAC or user-account management endpoints — direct LAN IT configuration.
+    - `MVP-C03`: Outbound `IStandardEvent` emits safety alerts only — zero autonomous actuation.
+    - `IStandardEvent` carries **strictly 7 canonical fields** (`interfaces.md` §6.1).
+      Latency tracing headers (`X-Trace-T0..T2`) are persisted in a separate `event_telemetry`
+      table and never leak into outbound event payloads.
+
+servers:
+  - url: http://localhost:5000
+    description: Local ASP.NET Core Backend API (Docker / LAN)
+  - url: http://localhost:8001
+    description: Local Python AI Detection Service (Internal Config Push Target)
+
+tags:
+  - name: Health
+    description: Liveness and readiness probes
+  - name: Event Ingest (IEventSync)
+    description: Atomic event + 1-JPEG snapshot ingestion from AI Detection Service
+  - name: View-Only Alerts (IAlertView / IStandardEvent)
+    description: Supervisor view-only alert stream, chronological list, and snapshot proxy
+  - name: Reference Frame (MVP-C13)
+    description: Single static JPEG frame per camera for IT ROI polygon drawing
+  - name: IT Configuration (IPlatformConfig)
+    description: Direct LAN CRUD for cameras/video sources, zones, and rule sets
+  - name: Config Sync (IConfigSync)
+    description: Startup pull (AI -> Backend) and push-on-save (Backend -> AI)
+  - name: Risk View (IRiskView)
+    description: Zone-level risk summaries (shift/crew attribution added in GP2 per ADR-003)
+  - name: Telemetry (GP1 Validation)
+    description: Isolated latency telemetry for proving p95 <= 5 s (never exposed in IStandardEvent)
+
+paths:
+  /api/health:
+    get:
+      tags: [Health]
+      operationId: getHealth
+      summary: Backend liveness and dependency readiness check
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /api/events:
+    post:
+      tags: [Event Ingest (IEventSync)]
+      operationId: ingestEvent
+      summary: Atomically ingest 1 structured safety event + 1 annotated JPEG snapshot
+      description: |
+        Idempotent on `event.event_id`. Stores the 7-field event in PostgreSQL, the single
+        JPEG snapshot (`<=1280x720`, quality 80) in MinIO, records `X-Trace-T0..T2` plus
+        backend `T3` in the separate `event_telemetry` table, and broadcasts the 7-field
+        `IStandardEvent` over SSE (`GET /api/events/stream`).
+      parameters:
+        - name: X-Trace-T0
+          in: header
+          required: false
+          description: Frame capture / decode timestamp in AI service (Unix epoch milliseconds).
+          schema:
+            type: integer
+            format: int64
+            example: 1766758928000
+        - name: X-Trace-T1
+          in: header
+          required: false
+          description: Post-debounce rule confirmation & JPEG encode timestamp in AI service (Unix epoch milliseconds).
+          schema:
+            type: integer
+            format: int64
+            example: 1766758928412
+        - name: X-Trace-T2
+          in: header
+          required: false
+          description: HTTP POST send timestamp in AI service (Unix epoch milliseconds).
+          schema:
+            type: integer
+            format: int64
+            example: 1766758928425
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [event, snapshot]
+              properties:
+                event:
+                  $ref: "#/components/schemas/StandardEventIngest"
+                snapshot:
+                  type: string
+                  format: binary
+                  description: Strictly 1 annotated JPEG snapshot (`<=1280x720`, quality 80).
+            encoding:
+              event:
+                contentType: application/json
+              snapshot:
+                contentType: image/jpeg
+      responses:
+        "201":
+          description: Event and snapshot persisted and broadcast over SSE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StandardEvent"
+        "200":
+          description: Duplicate `event_id` already ingested (idempotent retry)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StandardEvent"
+        "400":
+          description: Invalid payload, missing snapshot, or unsupported image format
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+
+    get:
+      tags: [View-Only Alerts (IAlertView / IStandardEvent)]
+      operationId: listEvents
+      summary: List recent safety alerts in reverse chronological order (view-only)
+      description: |
+        Returns the basic chronological alert list (`Open #11` — filtering/search deferred).
+        Serves both `Operator Web UI` (`IAlertView`) and external polling consumers (`IStandardEvent`).
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of recent alerts to return.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+      responses:
+        "200":
+          description: Chronological list of strict 7-field `IStandardEvent` items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StandardEvent"
+
+  /api/events/stream:
+    get:
+      tags: [View-Only Alerts (IAlertView / IStandardEvent)]
+      operationId: streamEvents
+      summary: Server-Sent Events (SSE) stream of real-time safety alerts
+      description: |
+        Pushes each newly ingested alert as an SSE `event: alert` frame whose `data:` line
+        is the exact 7-field `StandardEvent` JSON object. Sends periodic `: keepalive` comments.
+      responses:
+        "200":
+          description: Continuous `text/event-stream` of `StandardEvent` payloads
+          content:
+            text/event-stream:
+              schema:
+                type: string
+                example: |
+                  event: alert
+                  id: 9f3a2c4e-7b1d-4e8a-9c52-1a2b3c4d5e6f
+                  data: {"event_id":"9f3a2c4e-7b1d-4e8a-9c52-1a2b3c4d5e6f","event_type":"fire","timestamp":"2026-12-26T14:22:08.412Z","camera_id":"cam-warehouse-01","zone_id":"zone-storage-a","source":"edge-node-01/fire-rule-v1","snapshot_ref":"/api/snapshots/9f3a2c4e-7b1d-4e8a-9c52-1a2b3c4d5e6f.jpg"}
+
+  /api/snapshots/{event_id}.jpg:
+    get:
+      tags: [View-Only Alerts (IAlertView / IStandardEvent)]
+      operationId: getAlertSnapshot
+      summary: Retrieve the single JPEG evidence snapshot for an alert
+      description: Proxies the JPEG blob from private MinIO (`ISnapshotPersistence`) so URLs never expire.
+      parameters:
+        - name: event_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Single JPEG evidence snapshot
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: Snapshot not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+
+  /internal/cameras/{camera_id}/reference-frame:
+    put:
+      tags: [Reference Frame (MVP-C13)]
+      operationId: uploadReferenceFrame
+      summary: Upload 1 static reference frame JPEG extracted by AI service on source load
+      parameters:
+        - name: camera_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          image/jpeg:
+            schema:
+              type: string
+              format: binary
+      responses:
+        "204":
+          description: Reference frame cached in MinIO
+        "404":
+          description: Camera not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+
+  /api/cameras/{camera_id}/reference-frame:
+    get:
+      tags: [Reference Frame (MVP-C13)]
+      operationId: getReferenceFrame
+      summary: Fetch 1 cached static JPEG frame for ROI polygon drawing (zero video player)
+      parameters:
+        - name: camera_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Cached static JPEG reference frame (`<=1280x720`, quality 80)
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: Camera or reference frame not yet captured
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+
+  /api/cameras:
+    get:
+      tags: [IT Configuration (IPlatformConfig)]
+      operationId: listCameras
+      summary: List configured video sources / cameras
+      responses:
+        "200":
+          description: List of cameras
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Camera"
+    post:
+      tags: [IT Configuration (IPlatformConfig)]
+      operationId: createCamera
+      summary: Register a video source (`.mp4` in GP1; `rtsp` in GP2) and push config to AI service
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CameraUpsert"
+      responses:
+        "201":
+          description: Camera registered and `IConfigSync` triggered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Camera"
+
+  /api/cameras/{camera_id}:
+    put:
+      tags: [IT Configuration (IPlatformConfig)]
+      operationId: updateCamera
+      summary: Update a camera/source and push config to AI service
+      parameters:
+        - name: camera_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CameraUpsert"
+      responses:
+        "200":
+          description: Camera updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Camera"
+        "404":
+          description: Camera not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+    delete:
+      tags: [IT Configuration (IPlatformConfig)]
+      operationId: deleteCamera
+      summary: Delete a camera/source and push config to AI service
+      parameters:
+        - name: camera_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Camera deleted
+
+  /api/zones:
+    get:
+      tags: [IT Configuration (IPlatformConfig)]
+      operationId: listZones
+      summary: List configured monitored zones and normalized ROI polygons
+      responses:
+        "200":
+          description: List of zones
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Zone"
+    post:
+      tags: [IT Configuration (IPlatformConfig)]
+      operationId: createZone
+      summary: Create a monitored zone with normalized ROI polygon (defaults to full frame)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ZoneUpsert"
+      responses:
+        "201":
+          description: Zone created and `IConfigSync` triggered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Zone"
+
+  /api/zones/{zone_id}:
+    put:
+      tags: [IT Configuration (IPlatformConfig)]
+      operationId: updateZone
+      summary: Update zone metadata or ROI polygon and push config to AI service
+      parameters:
+        - name: zone_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ZoneUpsert"
+      responses:
+        "200":
+          description: Zone updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Zone"
+        "404":
+          description: Zone not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+    delete:
+      tags: [IT Configuration (IPlatformConfig)]
+      operationId: deleteZone
+      summary: Delete a zone and push config to AI service
+      parameters:
+        - name: zone_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Zone deleted
+
+  /api/rules:
+    get:
+      tags: [IT Configuration (IPlatformConfig)]
+      operationId: listRules
+      summary: List configured detection rules
+      responses:
+        "200":
+          description: List of rules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FireRule"
+    post:
+      tags: [IT Configuration (IPlatformConfig)]
+      operationId: createRule
+      summary: Create a detection rule (`IFireRule` in GP1) and push config to AI service
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FireRuleUpsert"
+      responses:
+        "201":
+          description: Rule created and `IConfigSync` triggered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FireRule"
+
+  /api/rules/{rule_id}:
+    put:
+      tags: [IT Configuration (IPlatformConfig)]
+      operationId: updateRule
+      summary: Update rule parameters without code changes (`NFR-09`) and push config to AI service
+      parameters:
+        - name: rule_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FireRuleUpsert"
+      responses:
+        "200":
+          description: Rule updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FireRule"
+        "404":
+          description: Rule not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+    delete:
+      tags: [IT Configuration (IPlatformConfig)]
+      operationId: deleteRule
+      summary: Delete a rule and push config to AI service
+      parameters:
+        - name: rule_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Rule deleted
+
+  /api/config/runtime:
+    get:
+      tags: [Config Sync (IConfigSync)]
+      operationId: getRuntimeConfig
+      summary: Pull active runtime configuration (called by AI Detection Service on startup)
+      responses:
+        "200":
+          description: Full active runtime config bundle
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RuntimeConfig"
+
+  /internal/config:
+    post:
+      tags: [Config Sync (IConfigSync)]
+      operationId: pushInternalConfig
+      summary: Receive pushed runtime configuration from Backend API on save (hosted by AI Detection Service)
+      servers:
+        - url: http://localhost:8001
+          description: Local Python AI Detection Service
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RuntimeConfig"
+      responses:
+        "200":
+          description: Config accepted and hot-reloaded by AI service
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, config_version]
+                properties:
+                  status:
+                    type: string
+                    enum: [reloaded]
+                  config_version:
+                    type: integer
+
+  /api/risk/summary:
+    get:
+      tags: [Risk View (IRiskView)]
+      operationId: getRiskSummary
+      summary: Aggregated risk summary by zone (shift/crew attribution deferred to GP2 per ADR-003)
+      responses:
+        "200":
+          description: Zone-level risk summaries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ZoneRiskSummary"
+
+  /api/telemetry/latency:
+    get:
+      tags: [Telemetry (GP1 Validation)]
+      operationId: getLatencyTelemetry
+      summary: End-to-end latency percentiles (p50 / p95) computed from isolated `event_telemetry` table
+      description: Used for GP1 validation against the `p95 <= 5 s` target (`Open #2`, `ADR-006`).
+      responses:
+        "200":
+          description: Latency summary statistics in milliseconds
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LatencySummary"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status, postgres, minio]
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded]
+        postgres:
+          type: string
+          enum: [ok, unreachable]
+        minio:
+          type: string
+          enum: [ok, unreachable]
+
+    StandardEvent:
+      type: object
+      description: |
+        Strict 7-field MVP safety event (`interfaces.md` §6.1).
+        No extra fields (no telemetry, no action state, no biometrics, no video clips).
+      additionalProperties: false
+      required:
+        - event_id
+        - event_type
+        - timestamp
+        - camera_id
+        - zone_id
+        - source
+        - snapshot_ref
+      properties:
+        event_id:
+          type: string
+          format: uuid
+          example: 9f3a2c4e-7b1d-4e8a-9c52-1a2b3c4d5e6f
+        event_type:
+          type: string
+          enum: [fire, access, housekeeping]
+          description: In GP1, fire detection emits strictly `"fire"`.
+          example: fire
+        timestamp:
+          type: string
+          format: date-time
+          description: ISO-8601 UTC detection timestamp on the camera feed.
+          example: "2026-12-26T14:22:08.412Z"
+        camera_id:
+          type: string
+          example: cam-warehouse-01
+        zone_id:
+          type: string
+          example: zone-storage-a
+        source:
+          type: string
+          example: edge-node-01/fire-rule-v1
+        snapshot_ref:
+          type: string
+          description: Backend proxy path to the single JPEG evidence snapshot.
+          example: /api/snapshots/9f3a2c4e-7b1d-4e8a-9c52-1a2b3c4d5e6f.jpg
+
+    StandardEventIngest:
+      type: object
+      description: |
+        JSON part of `POST /api/events` (`multipart/form-data`).
+        `snapshot_ref` is optional on ingest and canonicalized by Backend to `/api/snapshots/{event_id}.jpg`.
+      additionalProperties: false
+      required:
+        - event_id
+        - event_type
+        - timestamp
+        - camera_id
+        - zone_id
+        - source
+      properties:
+        event_id:
+          type: string
+          format: uuid
+        event_type:
+          type: string
+          enum: [fire, access, housekeeping]
+        timestamp:
+          type: string
+          format: date-time
+        camera_id:
+          type: string
+        zone_id:
+          type: string
+        source:
+          type: string
+        snapshot_ref:
+          type: string
+
+    CameraUpsert:
+      type: object
+      required: [name, source_type, source_uri]
+      properties:
+        camera_id:
+          type: string
+          description: Optional client-supplied slug; generated if omitted.
+          example: cam-warehouse-01
+        name:
+          type: string
+          example: Warehouse Storage Cam 01
+        source_type:
+          type: string
+          enum: [mp4_file, rtsp]
+          description: GP1 locks `mp4_file`; `rtsp` is activated in GP2 (ADR-001).
+        source_uri:
+          type: string
+          example: data/videos/warehouse-fire-sample.mp4
+        fps_target:
+          type: number
+          minimum: 1
+          maximum: 30
+          default: 5
+
+    Camera:
+      allOf:
+        - $ref: "#/components/schemas/CameraUpsert"
+        - type: object
+          required: [camera_id, status]
+          properties:
+            camera_id:
+              type: string
+            status:
+              type: string
+              enum: [connecting, online, offline, failed]
+
+    NormalizedPoint:
+      type: array
+      minItems: 2
+      maxItems: 2
+      prefixItems:
+        - type: number
+          minimum: 0.0
+          maximum: 1.0
+        - type: number
+          minimum: 0.0
+          maximum: 1.0
+      description: Normalized `[x, y]` coordinate in `[0.0, 1.0]` relative to frame width/height.
+
+    ZoneUpsert:
+      type: object
+      required: [name, camera_id]
+      properties:
+        zone_id:
+          type: string
+          example: zone-storage-a
+        name:
+          type: string
+          example: Flammable Storage Rack A
+        camera_id:
+          type: string
+          example: cam-warehouse-01
+        is_restricted:
+          type: boolean
+          default: false
+        roi_polygon:
+          type: array
+          minItems: 3
+          description: Normalized polygon vertices; defaults to full frame `[[0,0],[1,0],[1,1],[0,1]]` if omitted.
+          items:
+            $ref: "#/components/schemas/NormalizedPoint"
+
+    Zone:
+      allOf:
+        - $ref: "#/components/schemas/ZoneUpsert"
+        - type: object
+          required: [zone_id, roi_polygon]
+          properties:
+            zone_id:
+              type: string
+
+    FireRuleParameters:
+      type: object
+      additionalProperties: false
+      required: [confidence, smoke_policy, debounce, cooldown_sec]
+      properties:
+        confidence:
+          type: number
+          minimum: 0.05
+          maximum: 0.99
+          default: 0.45
+          description: Minimum YOLO fire class confidence threshold.
+        smoke_policy:
+          type: string
+          enum: [ignore, corroborate_only, separate_threshold]
+          default: corroborate_only
+          description: |
+            How smoke detections interact with `event_type: "fire"`:
+            - `ignore`: evaluate fire class only.
+            - `corroborate_only`: smoke boosts/confirms nearby fire detections but never triggers alone.
+            - `separate_threshold`: smoke triggers `event_type: "fire"` using `smoke_confidence`.
+        smoke_confidence:
+          type: number
+          minimum: 0.05
+          maximum: 0.99
+          default: 0.35
+          description: Used when `smoke_policy` is `corroborate_only` or `separate_threshold`.
+        debounce:
+          type: object
+          required: [n, m]
+          properties:
+            n:
+              type: integer
+              minimum: 1
+              default: 3
+              description: Positive frames required within sliding window `m`.
+            m:
+              type: integer
+              minimum: 1
+              default: 5
+              description: Sliding window length in evaluated frames (`n <= m`).
+        cooldown_sec:
+          type: integer
+          minimum: 0
+          default: 30
+          description: Minimum suppression window in seconds between duplicate alerts per zone (`OPR-02`).
+
+    FireRuleUpsert:
+      type: object
+      required: [service_type, zone_id, parameters]
+      properties:
+        rule_id:
+          type: string
+          example: rule-fire-storage-a
+        service_type:
+          type: string
+          enum: [fire]
+          description: GP1 locks `fire`; `access` and `housekeeping` schemas extend this in GP2.
+        zone_id:
+          type: string
+          example: zone-storage-a
+        parameters:
+          $ref: "#/components/schemas/FireRuleParameters"
+
+    FireRule:
+      allOf:
+        - $ref: "#/components/schemas/FireRuleUpsert"
+        - type: object
+          required: [rule_id]
+          properties:
+            rule_id:
+              type: string
+
+    RuntimeConfig:
+      type: object
+      required: [config_version, updated_at, cameras, zones, rules]
+      properties:
+        config_version:
+          type: integer
+          minimum: 1
+          example: 1
+        updated_at:
+          type: string
+          format: date-time
+        cameras:
+          type: array
+          items:
+            $ref: "#/components/schemas/Camera"
+        zones:
+          type: array
+          items:
+            $ref: "#/components/schemas/Zone"
+        rules:
+          type: array
+          items:
+            $ref: "#/components/schemas/FireRule"
+
+    ZoneRiskSummary:
+      type: object
+      required: [zone_id, zone_name, total_alerts, fire_alerts]
+      properties:
+        zone_id:
+          type: string
+        zone_name:
+          type: string
+        total_alerts:
+          type: integer
+        fire_alerts:
+          type: integer
+        last_alert_at:
+          type: [string, "null"]
+          format: date-time
+
+    LatencySummary:
+      type: object
+      required: [sample_count, p50_e2e_ms, p95_e2e_ms, stages_p95_ms]
+      properties:
+        sample_count:
+          type: integer
+        p50_e2e_ms:
+          type: number
+        p95_e2e_ms:
+          type: number
+        stages_p95_ms:
+          type: object
+          required: [t0_to_t1_ms, t1_to_t2_ms, t2_to_t3_ms]
+          properties:
+            t0_to_t1_ms:
+              type: number
+              description: Frame decode -> post-debounce confirmation + JPEG encode
+            t1_to_t2_ms:
+              type: number
+              description: AI local queueing -> HTTP POST dispatch
+            t2_to_t3_ms:
+              type: number
+              description: Backend multipart ingest -> Postgres + MinIO + SSE push
+
+    ProblemDetails:
+      type: object
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string

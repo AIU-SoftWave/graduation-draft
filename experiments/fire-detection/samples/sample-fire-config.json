@@ -1,0 +1,45 @@
+{
+  "config_version": 1,
+  "updated_at": "2026-12-26T14:00:00Z",
+  "cameras": [
+    {
+      "camera_id": "cam-warehouse-01",
+      "name": "Warehouse Storage Cam 01",
+      "source_type": "mp4_file",
+      "source_uri": "data/videos/warehouse-fire-sample.mp4",
+      "fps_target": 5,
+      "status": "online"
+    }
+  ],
+  "zones": [
+    {
+      "zone_id": "zone-storage-a",
+      "name": "Flammable Storage Rack A",
+      "camera_id": "cam-warehouse-01",
+      "is_restricted": false,
+      "roi_polygon": [
+        [0.15, 0.20],
+        [0.85, 0.20],
+        [0.85, 0.90],
+        [0.15, 0.90]
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "rule_id": "rule-fire-storage-a",
+      "service_type": "fire",
+      "zone_id": "zone-storage-a",
+      "parameters": {
+        "confidence": 0.45,
+        "smoke_policy": "corroborate_only",
+        "smoke_confidence": 0.35,
+        "debounce": {
+          "n": 3,
+          "m": 5
+        },
+        "cooldown_sec": 30
+      }
+    }
+  ]
+}
