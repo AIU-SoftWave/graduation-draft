@@ -40,14 +40,18 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Set up uv
+        if: steps.check_token.outputs.configured == 'true'
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
       - name: Run Python tests with coverage
         if: steps.check_token.outputs.configured == 'true'
         run: |
-          if [ -f "pyproject.toml" ] && [ -d "tests" ]; then
-            python -m pip install --no-cache-dir -e ".[dev]"
-            pytest --cov=src --cov-report=xml:coverage.xml --cov-report=term-missing
+          if [ -f "pyproject.toml" ] && [ -f "uv.lock" ] && [ -d "tests" ]; then
+            uv sync --frozen --extra dev --no-install-project --no-build
+            uv run --no-sync pytest --cov=src --cov-report=xml:coverage.xml --cov-report=term-missing
           else
-            echo "No Python project/tests found yet; skipping coverage generation."
+            echo "No locked Python project/tests found yet; skipping coverage generation."
           fi
 
       - name: Run SonarQube Cloud Scan
