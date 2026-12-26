@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
 import gc
-from pathlib import Path
 import threading
 import time
 import tracemalloc
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from unittest.mock import MagicMock
 
 import cv2
@@ -66,7 +66,7 @@ def _create_synthetic_mp4(
 
 def test_frame_packet_contract_and_validation() -> None:
     frame = np.zeros((120, 160, 3), dtype=np.uint8)
-    ts = datetime(2026, 12, 26, 12, 0, 0, tzinfo=timezone.utc)
+    ts = datetime(2026, 12, 26, 12, 0, 0, tzinfo=UTC)
     pkt = FramePacket(frame, ts, 0, "cam-01")
     assert pkt.frame.shape == (120, 160, 3)
     assert pkt.timestamp_utc == ts
@@ -85,7 +85,7 @@ def test_frame_packet_contract_and_validation() -> None:
 
 def test_health_states_and_serialization() -> None:
     assert {s.value for s in SourceState} == {"connecting", "online", "offline", "failed"}
-    ts = datetime(2026, 12, 26, 12, 0, 0, tzinfo=timezone.utc)
+    ts = datetime(2026, 12, 26, 12, 0, 0, tzinfo=UTC)
     snap = SourceHealth(
         source_id="cam-01",
         state=SourceState.ONLINE,
@@ -127,7 +127,7 @@ def test_target_fps_rejects_non_finite_and_non_positive(tmp_path: Path, bad_fps:
 
 def test_offline_mode_deterministic_indices_and_timestamps(tmp_path: Path) -> None:
     video_path = _create_synthetic_mp4(tmp_path / "offline.mp4", fps=25.0, num_frames=12)
-    base_ts = datetime(2026, 6, 15, 8, 30, 0, tzinfo=timezone.utc)
+    base_ts = datetime(2026, 6, 15, 8, 30, 0, tzinfo=UTC)
 
     def _run_once() -> list[tuple[int, datetime, str, tuple[int, ...]]]:
         src = VideoFileSource(
@@ -316,7 +316,7 @@ def test_realtime_loop_single_slot_dropper_bounds_latency_under_slow_consumer(
     assert len(indices) >= 10
     assert health.frames_dropped > 0
     # Frame indices must skip ahead because unread frames were dropped rather than queued.
-    assert any((b - a) > 1 for a, b in zip(indices, indices[1:]))
+    assert any((b - a) > 1 for a, b in zip(indices, indices[1:], strict=False))
     # Latest-frame age remains bounded instead of growing linearly over time.
     assert max(frame_ages_ms) < 150.0
 
@@ -329,19 +329,25 @@ def test_concurrent_offline_read_and_close_is_thread_safe(tmp_path: Path) -> Non
         src.open()
         errors: list[BaseException] = []
 
-        def _reader() -> None:
+        def _reader(
+            source: VideoFileSource = src,
+            errs: list[BaseException] = errors,
+        ) -> None:
             try:
-                while src.read() is not None:
+                while source.read() is not None:
                     pass
             except BaseException as exc:  # pragma: no cover - must never happen
-                errors.append(exc)
+                errs.append(exc)
 
-        def _closer() -> None:
+        def _closer(
+            source: VideoFileSource = src,
+            errs: list[BaseException] = errors,
+        ) -> None:
             try:
                 time.sleep(0.002)
-                src.close()
+                source.close()
             except BaseException as exc:  # pragma: no cover - must never happen
-                errors.append(exc)
+                errs.append(exc)
 
         t_read = threading.Thread(target=_reader)
         t_close = threading.Thread(target=_closer)

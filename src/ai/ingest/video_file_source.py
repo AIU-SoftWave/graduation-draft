@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
-from enum import Enum
 import math
-from pathlib import Path
 import threading
 import time
+from datetime import UTC, datetime, timedelta
+from enum import StrEnum
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -16,11 +16,11 @@ from numpy.typing import NDArray
 from ai.ingest.frame_source import FramePacket, FrameSource
 from ai.ingest.health import HealthTracker, SourceHealth, SourceState
 
-DEFAULT_OFFLINE_BASE_UTC = datetime(2026, 1, 1, 0, 0, 0, tzinfo=timezone.utc)
+DEFAULT_OFFLINE_BASE_UTC = datetime(2026, 1, 1, 0, 0, 0, tzinfo=UTC)
 DEFAULT_FALLBACK_FPS = 30.0
 
 
-class IngestMode(str, Enum):
+class IngestMode(StrEnum):
     """Supported playback modes for VideoFileSource."""
 
     OFFLINE = "offline"
@@ -105,7 +105,7 @@ class VideoFileSource(FrameSource):
         else:
             if base_timestamp_utc.tzinfo is None:
                 raise ValueError("base_timestamp_utc must be timezone-aware (UTC)")
-            self._base_timestamp_utc = base_timestamp_utc.astimezone(timezone.utc)
+            self._base_timestamp_utc = base_timestamp_utc.astimezone(UTC)
 
         if max_loops is not None and max_loops < 1:
             raise ValueError(f"max_loops must be >= 1 when set, got {max_loops}")
@@ -197,9 +197,7 @@ class VideoFileSource(FrameSource):
                 cap = self._open_capture()
                 raw_fps = float(cap.get(cv2.CAP_PROP_FPS) or 0.0)
                 native_fps = (
-                    raw_fps
-                    if raw_fps > 0.0 and math.isfinite(raw_fps)
-                    else DEFAULT_FALLBACK_FPS
+                    raw_fps if raw_fps > 0.0 and math.isfinite(raw_fps) else DEFAULT_FALLBACK_FPS
                 )
                 ok, first_frame = cap.read()
                 if not ok or first_frame is None or first_frame.size == 0:
@@ -320,9 +318,7 @@ class VideoFileSource(FrameSource):
 
             idx = self._offline_idx
             self._offline_idx += 1
-            timestamp_utc = self._base_timestamp_utc + timedelta(
-                seconds=idx / self._native_fps
-            )
+            timestamp_utc = self._base_timestamp_utc + timedelta(seconds=idx / self._native_fps)
 
             with self._cond:
                 self._last_frame = frame
@@ -430,7 +426,7 @@ class VideoFileSource(FrameSource):
                         frame.flags.writeable = False
 
                 capture_perf = time.perf_counter()
-                timestamp_utc = datetime.now(timezone.utc)
+                timestamp_utc = datetime.now(UTC)
                 elapsed = max(capture_perf - start_perf, 1e-6)
                 effective_fps = (stream_idx + 1) / elapsed
 

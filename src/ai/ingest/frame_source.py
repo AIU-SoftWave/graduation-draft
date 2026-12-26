@@ -31,11 +31,11 @@ snapshot persistence, or event synchronization:
 
 from __future__ import annotations
 
+import time
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import datetime
-import time
 from types import TracebackType
 
 import numpy as np

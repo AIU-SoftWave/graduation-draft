@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
+import threading
 from dataclasses import dataclass
 from datetime import datetime
-from enum import Enum
-import threading
+from enum import StrEnum
 from typing import Any
 
 
-class SourceState(str, Enum):
+class SourceState(StrEnum):
     """Canonical camera/source connectivity states per requirements.md (FR-01.3)."""
 
     CONNECTING = "connecting"
