@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://cubic.dev/schema/cubic-repository-config.schema.json
+version: 1
+
+reviews:
+  enabled: true
+  sensitivity: medium
+  check_drafts: false
+  incremental_commits: true
+  resolve_threads_when_addressed: true
+
+  custom_instructions: |
+    Repository for AIU-SoftWave's AI-Powered Industrial Safety & Surveillance System (6 engineers: 3 AI + 3 Software).
+    Focus on real bugs, concurrency/memory issues, security flaws, contract mismatches, and MVP scope violations.
+    Skip formatting nitpicks (handled by Ruff and frontend linters).
+
+  ignore:
+    files:
+      - "docs/02-architecture/**/rendered/**"
+      - "**/*.png"
+      - "**/*.svg"
+      - "**/*.jpg"
+      - "**/*.jpeg"
+      - "**/*.ipynb"
+      - "**/package-lock.json"
+      - "**/pnpm-lock.yaml"
+      - "**/yarn.lock"
+      - "**/uv.lock"
+      - "**/poetry.lock"
+    head_branches:
+      - "dependabot/**"
+
+  custom_rules:
+    - name: "MVP Guardrails & Scope Boundaries"
+      description: |
+        Enforce AGENTS.md MVP guardrails (MVP-C01 to MVP-C14, OPR-01 to OPR-06):
+        - Reject face recognition/biometrics (MVP-C02), thermal/RFID/BLE sensors (MVP-C01/C02), PLC actuation/machinery shutdown (MVP-C03), RBAC/login/user accounts (MVP-C14), alert confirm/dismiss/escalate actions (MVP-C12), live/replay video players (MVP-C13), and audit exports or LLM assistants (MVP-C05).
+        - Every alert must carry strictly 1 JPEG snapshot (OPR-01) and zero video clips.
+        - Outbound IStandardEvent payloads must contain strictly the 7 canonical MVP fields (event_id, event_type, timestamp, camera_id, zone_id, source, snapshot_ref) — latency trace markers belong in headers/telemetry only.
+        - IT ROI polygon configuration must use a single static reference JPEG frame, never live video streaming.
+      file_paths:
+        - "AGENTS.md"
+
+    - name: "AI Pipeline Safety & Reliability"
+      description: |
+        For AI vision, ingestion, evaluation, and rules code:
+        - Flag thread/queue race conditions, unbounded frame buffers or memory leaks across video loops, and blocking I/O on hot paths.
+        - Follow the locked stack in docs/03-decisions/adr-006-tech-stack-and-latency.md (when accepted), including GPU FP16 + CPU fallback and local retry durability.
+        - Flag any accidental commit of model weights (.pt, .onnx, .safetensors), datasets, or raw video files.
+      include:
+        - "src/ai/**"
+        - "tests/ai/**"
+
+    - name: "Backend API, Security & Contract Parity"
+      description: |
+        For backend API, storage, and container files:
+        - Verify event persistence is idempotent by event_id (FR-09.1).
+        - Verify JPEG snapshot handling validates content type/size and prevents path traversal.
+        - Keep routes and schemas aligned with docs/02-architecture/interfaces.md (and docs/02-architecture/openapi-mvp.yaml when present).
+        - Flag hardcoded secrets, committed .env files, or missing container healthchecks.
+      include:
+        - "src/backend/**"
+        - "compose.yaml"
+        - "**/Dockerfile*"
