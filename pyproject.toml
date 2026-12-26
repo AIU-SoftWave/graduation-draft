@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "safesite-ai"
+version = "0.1.0"
+description = "AI-Powered Industrial Safety & Surveillance System — AI ingestion and detection modules (GP1 MVP)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26,<3.0",
+    "opencv-python-headless>=4.10,<5.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "psutil>=6.0",
+    "pytest>=8.0",
+]
+notebook = [
+    "ipykernel>=6.29",
+    "matplotlib>=3.9",
+    "nbconvert>=7.16",
+    "nbformat>=5.10",
+    "psutil>=6.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ai"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-ra"
