@@ -11,4 +11,4 @@
 4. **Code Repository Strategy (`adr-006`):** Decide whether Implementation Round 1 code lives in a **monorepo inside `graduation-draft`** or in a **separate `AIU-SoftWave` code repository**.
 
 ## Studies in This Folder
-*(Add study files here using [`../TEMPLATE.md`](../TEMPLATE.md).)*
+- [`tech-stack-spike.md`](./tech-stack-spike.md) — GP1 tech stack, Hybrid Docker Compose packaging, SSE delivery, and `p95 ≤ 5 s` latency budget spike (feeds `ADR-001`, `ADR-002`, `ADR-006`).
