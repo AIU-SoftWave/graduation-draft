@@ -3,10 +3,9 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
-name = "safesite-ai"
+name = "ai-detector"
 version = "0.1.0"
-description = "AI-Powered Industrial Safety & Surveillance System — AI ingestion and detection modules (GP1 MVP)"
-readme = "README.md"
+description = "AI-Powered Industrial Safety & Surveillance System — AI detection and video ingestion service (GP1 MVP)"
 requires-python = ">=3.11"
 dependencies = [
     "numpy>=1.26,<3.0",
@@ -28,7 +27,7 @@ notebook = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/ai"]
+packages = ["src/ai_detector"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
@@ -37,4 +36,3 @@ addopts = "-ra"
 
 [tool.coverage.run]
 relative_files = true
-source = ["src"]

@@ -13,8 +13,7 @@ from unittest.mock import MagicMock
 import cv2
 import numpy as np
 import pytest
-
-from ai.ingest import (
+from ai_detector.ingest import (
     FramePacket,
     FrameSource,
     IngestMode,
@@ -23,8 +22,8 @@ from ai.ingest import (
     VideoFileSource,
     encode_reference_jpeg,
 )
-from ai.ingest import frame_source as frame_source_module
-from ai.ingest import video_file_source as video_file_source_module
+from ai_detector.ingest import frame_source as frame_source_module
+from ai_detector.ingest import video_file_source as video_file_source_module
 
 
 def _create_synthetic_mp4(
@@ -530,6 +529,15 @@ def test_capture_reference_jpeg_enforces_720p_cap_and_mvp_c13(tmp_path: Path) ->
 
 
 def test_encode_reference_jpeg_validation() -> None:
+    import inspect
+
+    assert inspect.signature(encode_reference_jpeg).parameters["quality"].default == 80
+    assert (
+        inspect.signature(VideoFileSource.capture_reference_jpeg).parameters["quality"].default
+        == 80
+    )
+    assert inspect.signature(FrameSource.capture_reference_jpeg).parameters["quality"].default == 80
+
     empty = np.array([], dtype=np.uint8)
     with pytest.raises(ValueError, match="non-empty"):
         encode_reference_jpeg(empty)
