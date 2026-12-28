@@ -237,25 +237,25 @@ erDiagram
 
 ## 7. Open Decisions (`#1`–`#18`)
 
-### Blocking (`#1`–`#9` — Close Immediately After Factory Tour via ADRs)
+### Blocking (`#1`–`#9` — Tracked via ADRs)
 
-| # | Decision / TBD | Active Default Until Closed | Tracking ADR |
+| # | Decision / TBD | Status & Binding Rule / Active Default | Tracking ADR |
 |---|---|---|---|
-| **1** | Access control detection method | Presence in restricted polygon + dwell + optional schedule (no biometrics) | [`ADR-005`](../03-decisions/adr-005-access-control-method.md) |
-| **2** | End-to-end alert latency target | `p95 ≤ 5 s` | [`ADR-006`](../03-decisions/adr-006-tech-stack-and-latency.md) |
-| **3** | Accuracy & false-alert thresholds | Lock after Fire-first baseline testing | [`ADR-004`](../03-decisions/adr-004-fire-detection-baseline.md) |
-| **4** | Alert evidence format | Strictly 1 JPEG snapshot per alert | [`ADR-002`](../03-decisions/adr-002-evidence-and-privacy.md) |
-| **5** | Shift & crew data source | Configured shift-to-zone schedule table (`OPR-05`) | [`ADR-003`](../03-decisions/adr-003-config-and-shift-model.md) |
-| **6** | Config ownership & approval | IT configures directly; no approval workflow | [`ADR-003`](../03-decisions/adr-003-config-and-shift-model.md) |
-| **7** | On-premise privacy & security | Video on-prem, zero biometrics, LAN-restricted config | [`ADR-002`](../03-decisions/adr-002-evidence-and-privacy.md) |
-| **8** | Deployment topology | Edge–Cloud split or single on-prem box using site compute | [`ADR-001`](../03-decisions/adr-001-deployment-topology.md) |
-| **9** | Concurrent pilot camera count | Match real pilot cameras inspected on tour | [`ADR-001`](../03-decisions/adr-001-deployment-topology.md) |
+| **1** | Access control detection method | *Proposed:* Presence in restricted polygon + dwell + optional schedule (no biometrics) | [`ADR-005`](../03-decisions/adr-005-access-control-method.md) |
+| **2** | End-to-end alert latency target | **Closed:** `p95 ≤ 5 s` (`T0→T4`), isolated `event_telemetry` (`T0→T3`) | [`ADR-006`](../03-decisions/adr-006-tech-stack-and-latency.md) |
+| **3** | Accuracy & false-alert thresholds | *Proposed:* Lock after Fire-first baseline testing | [`ADR-004`](../03-decisions/adr-004-fire-detection-baseline.md) |
+| **4** | Alert evidence format | **Closed:** Strictly 1 annotated JPEG (`<=1280x720` Q80) per alert + 1 static reference JPEG (`MVP-C13`) | [`ADR-002`](../03-decisions/adr-002-evidence-and-privacy.md) |
+| **5** | Shift & crew data source | **Closed:** GP1 delivers zone-level risk only; shift-to-zone crew schedule mapping (`FR-14.1–.2`, `FR-19.4`, `OPR-05`) deferred to GP2 | [`ADR-003`](../03-decisions/adr-003-config-and-shift-model.md) |
+| **6** | Config ownership & approval | **Closed:** Direct LAN IT configuration, no approval workflow, hybrid `IConfigSync` | [`ADR-003`](../03-decisions/adr-003-config-and-shift-model.md) |
+| **7** | On-premise privacy & security | **Closed:** Raw video on-prem only, private local volume behind `ISnapshotPersistence`, zero biometrics, LAN-only config | [`ADR-002`](../03-decisions/adr-002-evidence-and-privacy.md) |
+| **8** | Deployment topology | **Closed:** Edge–Cloud split; instantiated in GP1 as single-device 4-container Docker Compose (+ GPU override) | [`ADR-001`](../03-decisions/adr-001-deployment-topology.md) |
+| **9** | Concurrent pilot camera count | **GP1 Baseline (`1` `.mp4` feed);** GP2 multi-camera RTSP capacity benchmarked on pilot hardware | [`ADR-001`](../03-decisions/adr-001-deployment-topology.md) |
 
 ### Non-Blocking Defaults (`#10`–`#18` — Active Unless Overridden)
 
 | # | Topic | Active MVP Default |
 |---|---|---|
-| **10** | Recorded video ingestion | Live RTSP only (file replay only for offline validation/benchmarks) |
+| **10** | Recorded video ingestion | Live RTSP for full MVP; **explicit GP1 exception (`ADR-001`):** `ai-detector` ingests 1 direct local `.mp4` file (`source_type: "mp4_file"`) in GP1, with live RTSP (`FR-01`) activated in GP2 |
 | **11** | Alert filtering & search | Chronological list only; filtering/search post-MVP |
 | **12** | Floor-plan overlay | Tabular/chart zone risk view; floor-plan optional |
 | **13** | Event API versioning | Documented MVP payload fields; versioning post-MVP |

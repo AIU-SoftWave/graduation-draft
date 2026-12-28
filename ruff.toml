@@ -1,0 +1,43 @@
+# Ruff configuration — fast Python linter, security checker (Bandit S rules), and formatter.
+# Kept in ruff.toml (separate from pyproject.toml) to stay decoupled from package metadata.
+
+target-version = "py311"
+line-length = 100
+
+exclude = [
+    ".git",
+    ".venv",
+    "node_modules",
+    "dist",
+    "build",
+    "Final",
+    "notebooks",
+]
+
+[lint]
+select = [
+    "E",   # pycodestyle errors
+    "F",   # pyflakes (undefined names, unused imports/vars)
+    "I",   # isort (import sorting)
+    "UP",  # pyupgrade (modern Python syntax)
+    "B",   # flake8-bugbear (likely bugs & design flaws)
+    "S",   # flake8-bandit (security checks)
+    "SIM", # flake8-simplify
+]
+ignore = [
+    # Recommended by Ruff when pairing with `ruff format`: code wraps to 100 chars
+    # while allowing long URLs, SQL strings, and docstring prose without lint failures.
+    "E501",
+]
+
+[lint.per-file-ignores]
+"tests/**" = [
+    "S101", # allow pytest assert statements
+    "S105", # allow dummy secret strings in test fixtures
+    "S106", # allow dummy password args in test fixtures
+]
+
+[format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"

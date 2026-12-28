@@ -1,0 +1,9 @@
+{
+  "event_id": "9f3a2c4e-7b1d-4e8a-9c52-1a2b3c4d5e6f",
+  "event_type": "fire",
+  "timestamp": "2026-12-26T14:22:08.412Z",
+  "camera_id": "cam-warehouse-01",
+  "zone_id": "zone-storage-a",
+  "source": "edge-node-01/fire-rule-v1",
+  "snapshot_ref": "/api/snapshots/9f3a2c4e-7b1d-4e8a-9c52-1a2b3c4d5e6f.jpg"
+}
