@@ -226,10 +226,10 @@ These eleven interfaces wire internal containers inside the Level 1 Container di
 - **Traces to:** `FR-09`, `FR-14`, `FR-19`, `Open #5`, `Open #15`.
 
 ### B.11 `ISnapshotPersistence`
-- **Provider:** `Snapshot Store` (**MinIO**, S3-compatible Docker container — locked in [`ADR-002`](../03-decisions/adr-002-evidence-and-privacy.md) & [`ADR-006`](../03-decisions/adr-006-tech-stack-and-latency.md)) · **Consumer:** `Backend API` (Central).
+- **Provider:** `Snapshot Store` (**Local Filesystem Docker volume** via `LocalSnapshotStore` in GP1; swappable to maintained S3 such as RustFS/SeaweedFS in GP2 — locked in [`ADR-002`](../03-decisions/adr-002-evidence-and-privacy.md) & [`ADR-006`](../03-decisions/adr-006-tech-stack-and-latency.md)) · **Consumer:** `Backend API` (Central).
 - **Topologies:** All topologies.
-- **Transport:** Central-local S3 API on private Docker network (never exposed directly to browsers; proxied via `/api/snapshots/{event_id}.jpg` and `/api/cameras/{id}/reference-frame`).
-- **Contract:** Writes and retrieves binary JPEG blobs representing alert evidence (**strictly one annotated JPEG `<=1280x720` Q80 per alert**, bucket `snapshots`) and static camera reference frames (bucket `reference-frames`). On-premise storage is locked (`Open #7`); retention follows `Open #15`.
+- **Transport:** Central-local filesystem I/O on a private Docker named volume (never exposed directly to browsers; streamed via `/api/snapshots/{event_id}.jpg` and `/api/cameras/{id}/reference-frame`).
+- **Contract:** Writes and retrieves binary JPEG blobs representing alert evidence (**strictly one annotated JPEG `<=1280x720` Q80 per alert**, `/data/snapshots/{camera_id}/{event_id}.jpg`) and static camera reference frames (`/data/reference-frames/{camera_id}.jpg`). On-premise storage is locked (`Open #7`); retention follows `Open #15`.
 - **Traces to:** `CR-02`, `FR-07`, `FR-09`, `Open #4`, `Open #7`, `Open #15`.
 
 ---

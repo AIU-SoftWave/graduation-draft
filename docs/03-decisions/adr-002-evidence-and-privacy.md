@@ -15,18 +15,18 @@ Supervisors need visual proof to judge alerts quickly (`CR-02`) without live or 
 ## 2. Options Considered
 | Area | Option A *(Selected)* | Option B |
 |---|---|---|
-| **Evidence (`Open #4`)** | Strictly **1 annotated JPEG snapshot per alert** (`<=1280x720`, quality 80) stored in private on-premise MinIO and proxied by Backend | 5–10 s video clip per alert (higher storage, violates `MVP-C13`) |
+| **Evidence (`Open #4`)** | Strictly **1 annotated JPEG snapshot per alert** (`<=1280x720`, quality 80) stored on a private on-premise Docker volume (`LocalSnapshotStore` behind `ISnapshotPersistence`) and proxied by Backend | 5–10 s video clip per alert (higher storage, violates `MVP-C13`) |
 | **ROI Setup (`MVP-C13`)** | **1 static reference frame JPEG per camera** (`GET /api/cameras/{id}/reference-frame`) for ROI polygon drawing | Embedded live/replay video player in UI (violates `MVP-C13`) |
-| **Privacy (`Open #7`)** | **On-premise/local storage only** (MinIO on private Docker network); zero identity/face features; Backend proxy URLs | Cloud object storage with public presigned URLs (requires data-residency approval and expires old alert links) |
+| **Privacy (`Open #7`)** | **On-premise/local storage only** (persistent Docker volume mounted privately in `backend`); zero identity/face features; Backend proxy URLs | Cloud object storage with public presigned URLs (requires data-residency approval and expires old alert links) |
 
 ## 3. Decision
 1. **Alert Evidence Specification (`Open #4`, `OPR-01`):**
    - Strictly **1 JPEG snapshot per alert**, uploaded atomically with the 7-field JSON payload on `POST /api/events` (`multipart/form-data`).
    - **Encoding & Annotation:** Max resolution **`<= 1280x720`**, **JPEG quality `80`**, with the detection bounding box, class/confidence label, and UTC timestamp rendered onto the frame by `ai-detector` prior to upload.
-   - **Storage & Reference (`ISnapshotPersistence`):** Stored in private on-premise **MinIO** (bucket `snapshots`, object key `{camera_id}/{event_id}.jpg`). Backend canonicalizes `snapshot_ref` to `/api/snapshots/{event_id}.jpg` and proxies `image/jpeg` bytes so MinIO remains unexposed and alert links never expire.
+   - **Storage & Reference (`ISnapshotPersistence`):** Stored on a private on-premise **local filesystem Docker volume** (`/data/snapshots/{camera_id}/{event_id}.jpg`) via `LocalSnapshotStore`. MinIO Community Edition was rejected because [`minio/minio`](https://github.com/minio/minio) was archived (EOL) in April 2026 with no official community Docker images or CVE patches; because storage is isolated behind `ISnapshotPersistence`, GP2 can swap to a maintained S3 store ([RustFS](https://github.com/rustfs/rustfs) or [SeaweedFS](https://github.com/seaweedfs/seaweedfs)) with zero API/UI changes. Backend canonicalizes `snapshot_ref` to `/api/snapshots/{event_id}.jpg` and streams `image/jpeg` bytes so disk paths stay private and alert links never expire.
 2. **Static Reference Frame for ROI Drawing (`MVP-C13`):**
    - To draw zone polygons without a video player, `ai-detector` extracts frame 1 (`<= 1280x720` JPEG, quality 80) when loading a video source and uploads it once via `PUT /internal/cameras/{camera_id}/reference-frame`.
-   - Backend caches it in MinIO (bucket `reference-frames`) and serves it to `Operator Web UI` at `GET /api/cameras/{camera_id}/reference-frame`.
+   - Backend caches it on the same private volume (`/data/reference-frames/{camera_id}.jpg`) and serves it to `Operator Web UI` at `GET /api/cameras/{camera_id}/reference-frame`.
 3. **Privacy & Security Boundaries (`Open #7`, `OPR-06`):**
    - **On-premise/local storage only** for MVP — raw video never leaves the local machine/site LAN.
    - **Zero biometrics or worker identity fields** in any event, snapshot metadata, or database table (`MVP-C02`).

@@ -61,9 +61,9 @@ paths:
       summary: Atomically ingest 1 structured safety event + 1 annotated JPEG snapshot
       description: |
         Idempotent on `event.event_id`. Stores the 7-field event in PostgreSQL, the single
-        JPEG snapshot (`<=1280x720`, quality 80) in MinIO, records `X-Trace-T0..T2` plus
-        backend `T3` in the separate `event_telemetry` table, and broadcasts the 7-field
-        `IStandardEvent` over SSE (`GET /api/events/stream`).
+        JPEG snapshot (`<=1280x720`, quality 80) in the local Snapshot Store (`ISnapshotPersistence`),
+        records `X-Trace-T0..T2` plus backend `T3` in the separate `event_telemetry` table,
+        and broadcasts the 7-field `IStandardEvent` over SSE (`GET /api/events/stream`).
       parameters:
         - name: X-Trace-T0
           in: header
@@ -180,7 +180,7 @@ paths:
       tags: [View-Only Alerts (IAlertView / IStandardEvent)]
       operationId: getAlertSnapshot
       summary: Retrieve the single JPEG evidence snapshot for an alert
-      description: Proxies the JPEG blob from private MinIO (`ISnapshotPersistence`) so URLs never expire.
+      description: Streams the JPEG blob from the private Snapshot Store (`ISnapshotPersistence`) so paths stay private and URLs never expire.
       parameters:
         - name: event_id
           in: path
@@ -223,7 +223,7 @@ paths:
               format: binary
       responses:
         "204":
-          description: Reference frame cached in MinIO
+          description: Reference frame cached in the private Snapshot Store
         "404":
           description: Camera not found
           content:
@@ -560,7 +560,7 @@ components:
   schemas:
     HealthStatus:
       type: object
-      required: [status, postgres, minio]
+      required: [status, postgres, snapshot_store]
       properties:
         status:
           type: string
@@ -568,9 +568,9 @@ components:
         postgres:
           type: string
           enum: [ok, unreachable]
-        minio:
+        snapshot_store:
           type: string
-          enum: [ok, unreachable]
+          enum: [ok, unwritable]
 
     StandardEvent:
       type: object
@@ -862,7 +862,7 @@ components:
               description: AI local queueing -> HTTP POST dispatch
             t2_to_t3_ms:
               type: number
-              description: Backend multipart ingest -> Postgres + MinIO + SSE push
+              description: Backend multipart ingest -> Postgres + Snapshot Store + SSE push
 
     ProblemDetails:
       type: object

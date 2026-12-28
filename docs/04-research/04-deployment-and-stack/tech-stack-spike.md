@@ -25,7 +25,7 @@ Which concrete runtime stack (Backend API, Events DB, 1-JPEG Snapshot Store, Ope
 ### 4.1 Backend API
 | Option | RAM Footprint | API Latency | Pros | Cons | Verdict |
 |---|---|---|---|---|---|
-| **ASP.NET Core (C#)** | ~80–150 MB | `< 10 ms` | Strong typing & built-in DI map 1-to-1 to UML L2 interfaces; EF Core + Npgsql + MinIO/S3 SDK + native SSE; enterprise-grade structure for defense | Separate language from Python AI service (mitigated by clean `T5` scaffold & OpenAPI 3.1 contract) | **Selected** |
+| **ASP.NET Core (C#)** | ~80–150 MB | `< 10 ms` | Strong typing & built-in DI map 1-to-1 to UML L2 interfaces; EF Core + Npgsql + native SSE + clean `ISnapshotPersistence` abstraction; enterprise-grade structure for defense | Separate language from Python AI service (mitigated by clean `T5` scaffold & OpenAPI 3.1 contract) | **Selected** |
 | **FastAPI (Python)** | ~50–100 MB | `< 15 ms` | Shares Python/Pydantic with AI squad; minimal boilerplate | Looser structural enforcement on larger multi-dev repos | Runner-up |
 | **NestJS (TypeScript)** | ~120–200 MB | `< 15 ms` | Shares TS with React UI; modular DI | Extra boilerplate for OpenAPI & multipart uploads | Rejected |
 | **Spring Boot (Java)** | ~300–500 MB+ | `< 15 ms` | Mature enterprise ecosystem | Heaviest RAM and startup time on a single-device GP1 machine | Rejected |
@@ -39,8 +39,9 @@ Which concrete runtime stack (Backend API, Events DB, 1-JPEG Snapshot Store, Ope
 ### 4.3 1-JPEG Snapshot Store (`ISnapshotPersistence`)
 | Option | Pros | Cons | Verdict |
 |---|---|---|---|
-| **MinIO (Docker, S3-compatible)** | Real on-premise object storage matching UML `Snapshot Store` and team playbook; web console for inspecting alert JPEGs; zero code change if moved to cloud S3; proxied by Backend at `/api/snapshots/{event_id}.jpg` so bucket stays private and URLs never expire | +1 Docker container (~150–250 MB RAM) + one-shot `minio-init` bucket script | **Selected** |
-| **Local Filesystem volume** | Zero extra containers; minimal RAM | Tied to single-node disk until swapped to S3/MinIO later | Rejected |
+| **Local Filesystem Volume (`LocalSnapshotStore`)** | **Zero extra containers**, **~0 MB idle RAM** (uses Linux kernel page cache directly), zero bucket-init scripts, fastest I/O for small `<100 KB` JPEGs; hidden behind `ISnapshotPersistence` and proxied by Backend at `/api/snapshots/{event_id}.jpg` so swapping to an S3 store in GP2 requires zero API/UI changes | Tied to single-node Docker volume until swapped to a maintained S3 store if multi-node scaling is needed in GP2 | **Selected (GP1)** |
+| **MinIO (Community Edition)** | Familiar S3 API | **End-of-life / archived:** MinIO stripped CE Web Console admin features (May 2025), stopped publishing official CE binaries/Docker images (Oct 2025), entered maintenance mode (Dec 2025), and officially **archived [`minio/minio`](https://github.com/minio/minio)** (read-only, Apr 2026) with no upstream CVE patches; also adds ~250 MB–1 GB+ RAM and metadata overhead for small JPEGs | **Rejected** |
+| **Maintained Open-Source S3 ([RustFS](https://github.com/rustfs/rustfs) / [SeaweedFS](https://github.com/seaweedfs/seaweedfs) / [Garage](https://garagehq.deuxfleurs.fr/))** | Actively maintained Apache 2.0 / AGPLv3 S3-compatible stores (SeaweedFS excels at small files; RustFS offers a Web UI) | Unnecessary extra container & S3 signing overhead for a single-device GP1 MVP storing 1 JPEG per fire alert | **Deferred to GP2 (if multi-node S3 needed)** |
 
 ### 4.4 Operator Web UI (`IAlertView`, `IRiskView`, `IPlatformConfig`)
 | Option | Pros | Cons | Verdict |
@@ -57,8 +58,8 @@ Which concrete runtime stack (Backend API, Events DB, 1-JPEG Snapshot Store, Ope
 | **Short Polling** | Simplest server code | Adds polling delay (`1–2 s`) and unnecessary DB/HTTP load | Rejected |
 
 ### 4.6 Single-Device Packaging & Reverse Proxy
-- **Hybrid Docker Compose (`infra/docker-compose.yml`):** `postgres`, `minio` (+ `minio-init`), `backend` (ASP.NET Core), and `web` (React static build on lightweight Nginx) run in Docker Compose. `ai-detector` runs natively in a host Python `.venv` by default (avoiding laptop CUDA/MPS container issues) with an optional `--profile gpu` container for Linux GPU boxes.
-- **No separate reverse-proxy container in GP1:** During local dev, Vite proxies `/api/*` → `http://localhost:5000`. In Docker Compose, the `web` container's lightweight Nginx serves React and proxies `/api/*` → `http://backend:5000` (with `proxy_buffering off;` for instant SSE delivery), keeping PostgreSQL, MinIO, and internal AI endpoints private.
+- **Hybrid Docker Compose (`infra/docker-compose.yml`):** `postgres`, `backend` (ASP.NET Core with a persistent Docker named volume for `/data/snapshots` & `/data/reference-frames`), and `web` (React static build on lightweight Nginx) run in Docker Compose. `ai-detector` runs natively in a host Python `.venv` by default (avoiding laptop CUDA/MPS container issues) with an optional `--profile gpu` container for Linux GPU boxes.
+- **No separate reverse-proxy container in GP1:** During local dev, Vite proxies `/api/*` → `http://localhost:5000`. In Docker Compose, the `web` container's lightweight Nginx serves React and proxies `/api/*` → `http://backend:5000` (with `proxy_buffering off;` for instant SSE delivery), keeping PostgreSQL and internal AI endpoints private.
 
 ## 5. End-to-End Latency Budget (`Open #2`: `p95 <= 5 s`)
 
@@ -68,14 +69,14 @@ Measured via `X-Trace-T0..T2` HTTP headers on `POST /api/events` plus Backend `T
 |---|---|---|---|
 | `T0 → T1` | Frame decode → YOLO + ROI filter + `3-of-5` debounce + annotated JPEG encode (`≤1280×720` Q80) | `~400–1,200 ms` | Dominated by FPS target (`5 FPS`) and `N-of-M` debounce window |
 | `T1 → T2` | AI local queue → `POST /api/events` HTTP dispatch | `< 20 ms` | Loopback / site LAN |
-| `T2 → T3` | ASP.NET Core multipart ingest → PostgreSQL + MinIO + SSE broadcast | `< 50 ms` | Async I/O on local Docker network |
+| `T2 → T3` | ASP.NET Core multipart ingest → PostgreSQL + Snapshot Store + SSE broadcast | `< 50 ms` | Async I/O on local Docker network & named volume |
 | `T3 → T4` | React `EventSource` receive → UI alert card render + JPEG fetch | `< 50 ms` | Local LAN / localhost |
 | **Total (`T0 → T4`)** | **End-to-End Alert Latency** | **`~0.5–1.3 s` (target `p95 ≤ 5.0 s`)** | **> 3.5 s headroom for hardware variance** |
 
 ## 6. Risks & Mitigations
 - **C# / Python language split:** Mitigated by locking [`openapi-mvp.yaml`](../../02-architecture/openapi-mvp.yaml) + JSON samples first and scaffolding clean ASP.NET Core conventions in `T5`.
-- **Single-device RAM pressure:** Mitigated by explicit Docker memory limits for `postgres` and `minio` and running `ai-detector` natively on host Python.
-- **MinIO bucket initialization race:** Mitigated by a one-shot `minio-init` container in `infra/docker-compose.yml` creating the `snapshots` and `reference-frames` buckets before `backend` starts.
+- **Single-device RAM pressure:** Mitigated by keeping only 3 lightweight containers (`postgres`, `backend`, `web`) with explicit Docker memory limits, eliminating object-store daemon overhead via a local Docker volume, and running `ai-detector` natively on host Python.
+- **Volume permissions & path safety:** Mitigated by validating `event_id` (UUID) and `camera_id` slugs inside `LocalSnapshotStore` before writing to `/data/snapshots` and `/data/reference-frames` and exposing volume writability in `GET /api/health`.
 
 ## 7. Recommendation & Next Action
 1. Lock the chosen stack, monorepo folder contract (`src/backend`, `src/ai-detector`, `src/web`, `infra/`, `experiments/`), and latency budget in [`adr-006-tech-stack-and-latency.md`](../../03-decisions/adr-006-tech-stack-and-latency.md).
