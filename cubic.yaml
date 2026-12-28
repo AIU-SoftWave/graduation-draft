@@ -45,9 +45,8 @@ reviews:
         - Follow the locked stack, hardware targets, and durability rules recorded in docs/03-decisions/adr-006-tech-stack-and-latency.md once accepted.
         - Flag any accidental commit of model weights (.pt, .onnx, .safetensors), datasets, or raw video files.
       include:
-        - "src/ai/**"
+        - "src/ai-detector/**"
         - "src/backend/**"
-        - "tests/ai/**"
 
     - name: "Backend API, Security & Contract Parity"
       description: |

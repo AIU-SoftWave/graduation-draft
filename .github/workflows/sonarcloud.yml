@@ -34,6 +34,31 @@ jobs:
             echo "configured=true" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Set up Python for coverage
+        if: steps.check_token.outputs.configured == 'true'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - name: Set up uv
+        if: steps.check_token.outputs.configured == 'true'
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Run Python tests with coverage
+        if: steps.check_token.outputs.configured == 'true'
+        run: |
+          if [ -f "src/ai-detector/pyproject.toml" ] && [ -f "src/ai-detector/uv.lock" ] && [ -d "src/ai-detector/tests" ]; then
+            uv sync --directory src/ai-detector --locked --extra dev --no-install-project --no-build
+            PYTHONPATH=src/ai-detector/src uv run --project src/ai-detector --no-sync pytest \
+              src/ai-detector/tests \
+              --cov=src/ai-detector/src \
+              --cov-config=src/ai-detector/pyproject.toml \
+              --cov-report=xml:coverage.xml \
+              --cov-report=term-missing
+          else
+            echo "No locked Python project/tests found yet; skipping coverage generation."
+          fi
+
       - name: Run SonarQube Cloud Scan
         if: steps.check_token.outputs.configured == 'true'
         uses: SonarSource/sonarqube-scan-action@fd88b7d7ccbaefd23d8f36f73b59db7a3d246602 # v6
