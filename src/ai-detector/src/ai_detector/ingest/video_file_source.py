@@ -13,8 +13,8 @@ import cv2
 import numpy as np
 from numpy.typing import NDArray
 
-from ai.ingest.frame_source import FramePacket, FrameSource
-from ai.ingest.health import HealthTracker, SourceHealth, SourceState
+from ai_detector.ingest.frame_source import FramePacket, FrameSource
+from ai_detector.ingest.health import HealthTracker, SourceHealth, SourceState
 
 DEFAULT_OFFLINE_BASE_UTC = datetime(2026, 1, 1, 0, 0, 0, tzinfo=UTC)
 DEFAULT_FALLBACK_FPS = 30.0
@@ -32,7 +32,7 @@ def encode_reference_jpeg(
     *,
     max_width: int = 1280,
     max_height: int = 720,
-    quality: int = 85,
+    quality: int = 80,
 ) -> bytes:
     """Resize a BGR frame proportionally to <= max_width x max_height and encode as JPEG.
 
@@ -468,9 +468,9 @@ class VideoFileSource(FrameSource):
         self,
         max_width: int = 1280,
         max_height: int = 720,
-        quality: int = 85,
+        quality: int = 80,
     ) -> bytes:
-        """Return one static <=1280x720 JPEG frame for IT ROI polygon editing (MVP-C13).
+        """Return one static <=1280x720 JPEG (default quality 80) for IT ROI editing (MVP-C13).
 
         Uses the most recent read-only frame if the source is currently open, or grabs
         frame 0 via a short-lived one-shot read if closed—never exposing a live video stream.

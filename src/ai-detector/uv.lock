@@ -8,6 +8,45 @@ resolution-markers = [
 ]
 
 [[package]]
+name = "ai-detector"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "opencv-python-headless" },
+]
+
+[package.optional-dependencies]
+dev = [
+    { name = "psutil" },
+    { name = "pytest" },
+    { name = "pytest-cov" },
+]
+notebook = [
+    { name = "ipykernel" },
+    { name = "matplotlib" },
+    { name = "nbconvert" },
+    { name = "nbformat" },
+    { name = "psutil" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "ipykernel", marker = "extra == 'notebook'", specifier = ">=6.29" },
+    { name = "matplotlib", marker = "extra == 'notebook'", specifier = ">=3.9" },
+    { name = "nbconvert", marker = "extra == 'notebook'", specifier = ">=7.16" },
+    { name = "nbformat", marker = "extra == 'notebook'", specifier = ">=5.10" },
+    { name = "numpy", specifier = ">=1.26,<3.0" },
+    { name = "opencv-python-headless", specifier = ">=4.10,<5.0" },
+    { name = "psutil", marker = "extra == 'dev'", specifier = ">=6.0" },
+    { name = "psutil", marker = "extra == 'notebook'", specifier = ">=6.0" },
+    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" },
+    { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=5.0" },
+]
+provides-extras = ["dev", "notebook"]
+
+[[package]]
 name = "appnope"
 version = "1.0.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1959,45 +1998,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/33/8b/5d716bac36ae9affef61cb1aa102c0afdf73809bf63ff51ca0dd297097c4/rpds_py-2026.12.2-pp312-pypy312_pp81-manylinux_2_28_x86_64.whl", hash = "sha256:a4cf7ad0bfc3a08da02671ac42611b54146c7c7b3112f3b1e874e7f811a1de7d", size = 377954, upload-time = "2026-12-24T20:38:39.433Z" },
     { url = "https://files.pythonhosted.org/packages/0e/50/15e7f99daf7a5e53c59b36e60e129ef5964ae5653c147a1a0aa21864430c/rpds_py-2026.12.2-pp312-pypy312_pp81-win_amd64.whl", hash = "sha256:24cc9c3d3b82dbdb76f6ffa7755bfa8713763da69a099be2d467cbcaaca52190", size = 240662, upload-time = "2026-12-24T20:38:40.699Z" },
 ]
-
-[[package]]
-name = "safesite-ai"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "opencv-python-headless" },
-]
-
-[package.optional-dependencies]
-dev = [
-    { name = "psutil" },
-    { name = "pytest" },
-    { name = "pytest-cov" },
-]
-notebook = [
-    { name = "ipykernel" },
-    { name = "matplotlib" },
-    { name = "nbconvert" },
-    { name = "nbformat" },
-    { name = "psutil" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "ipykernel", marker = "extra == 'notebook'", specifier = ">=6.29" },
-    { name = "matplotlib", marker = "extra == 'notebook'", specifier = ">=3.9" },
-    { name = "nbconvert", marker = "extra == 'notebook'", specifier = ">=7.16" },
-    { name = "nbformat", marker = "extra == 'notebook'", specifier = ">=5.10" },
-    { name = "numpy", specifier = ">=1.26,<3.0" },
-    { name = "opencv-python-headless", specifier = ">=4.10,<5.0" },
-    { name = "psutil", marker = "extra == 'dev'", specifier = ">=6.0" },
-    { name = "psutil", marker = "extra == 'notebook'", specifier = ">=6.0" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" },
-    { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=5.0" },
-]
-provides-extras = ["dev", "notebook"]
 
 [[package]]
 name = "soupsieve"

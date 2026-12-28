@@ -2,7 +2,7 @@
 
 GP2 RtspFrameSource Design Note
 -------------------------------
-GP1 uses direct ``.mp4`` playback via :class:`ai.ingest.video_file_source.VideoFileSource`
+GP1 uses direct ``.mp4`` playback via :class:`ai_detector.ingest.video_file_source.VideoFileSource`
 (both deterministic offline mode for T1/T8 benchmarks and real-time FPS-paced looping mode
 for live-like single-device demonstrations). Live RTSP / MediaMTX ingestion is deferred to
 GP2, where ``RtspFrameSource(FrameSource)`` will drop in behind this exact interface with
@@ -25,8 +25,9 @@ snapshot persistence, or event synchronization:
      after exceeding the configured reconnect threshold, surfacing ``last_error`` via
      ``health()`` to IT.
 4. **MVP-C13 compliance:** ``capture_reference_jpeg()`` returns strictly one static
-   ``<=1280x720`` JPEG from the latest decoded frame (or a one-shot RTSP grab) for the IT
-   ROI polygon editor—never exposing live or replay video streams to the UI.
+   ``<=1280x720`` JPEG (default quality 80, per ``openapi-mvp.yaml``) from the latest
+   decoded frame (or a one-shot RTSP grab) for the IT ROI polygon editor—never exposing
+   live or replay video streams to the UI.
 """
 
 from __future__ import annotations
@@ -41,7 +42,7 @@ from types import TracebackType
 import numpy as np
 from numpy.typing import NDArray
 
-from ai.ingest.health import SourceHealth
+from ai_detector.ingest.health import SourceHealth
 
 
 @dataclass(slots=True)
@@ -99,9 +100,9 @@ class FrameSource(ABC):
         self,
         max_width: int = 1280,
         max_height: int = 720,
-        quality: int = 85,
+        quality: int = 80,
     ) -> bytes:
-        """Capture one static JPEG reference frame (<=1280x720) for ROI editing (MVP-C13)."""
+        """Capture one static JPEG reference frame (<=1280x720, quality 80) for ROI editing (MVP-C13)."""
 
     @abstractmethod
     def health(self) -> SourceHealth:
