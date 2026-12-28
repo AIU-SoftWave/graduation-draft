@@ -19,8 +19,6 @@ info:
 servers:
   - url: http://localhost:5000
     description: Local ASP.NET Core Backend API (Docker / LAN)
-  - url: http://localhost:8001
-    description: Local Python AI Detection Service (Internal Config Push Target)
 
 tags:
   - name: Health
@@ -440,6 +438,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FireRule"
+        "400":
+          description: Validation error (e.g., `debounce.n > debounce.m` or invalid threshold)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
 
   /api/rules/{rule_id}:
     put:
@@ -465,6 +469,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FireRule"
+        "400":
+          description: Validation error (e.g., `debounce.n > debounce.m` or invalid threshold)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
         "404":
           description: Rule not found
           content:
@@ -546,8 +556,11 @@ paths:
     get:
       tags: [Telemetry (GP1 Validation)]
       operationId: getLatencyTelemetry
-      summary: End-to-end latency percentiles (p50 / p95) computed from isolated `event_telemetry` table
-      description: Used for GP1 validation against the `p95 <= 5 s` target (`Open #2`, `ADR-006`).
+      summary: Server-side ingest-to-SSE latency percentiles (`T0 -> T3`, p50 / p95) from isolated `event_telemetry` table
+      description: |
+        Measures `T0 -> T3` (frame decode through backend persistence & SSE broadcast).
+        Combined with client-side E2E `T3 -> T4` UI render timing (`< 50 ms`) to validate
+        the full `T0 -> T4` `p95 <= 5 s` target (`Open #2`, `ADR-006`).
       responses:
         "200":
           description: Latency summary statistics in milliseconds
@@ -756,6 +769,9 @@ components:
           description: Used when `smoke_policy` is `corroborate_only` or `separate_threshold`.
         debounce:
           type: object
+          description: |
+            Temporal N-of-M debounce window. Server MUST reject requests where `n > m`
+            with `400 Bad Request` (`ProblemDetails`) so rules cannot silently suppress fire alerts.
           required: [n, m]
           properties:
             n:
@@ -842,14 +858,17 @@ components:
 
     LatencySummary:
       type: object
-      required: [sample_count, p50_e2e_ms, p95_e2e_ms, stages_p95_ms]
+      description: Server-side `T0 -> T3` latency summary in milliseconds (UI `T3 -> T4` is measured client-side in E2E tests).
+      required: [sample_count, p50_t0_to_t3_ms, p95_t0_to_t3_ms, stages_p95_ms]
       properties:
         sample_count:
           type: integer
-        p50_e2e_ms:
+        p50_t0_to_t3_ms:
           type: number
-        p95_e2e_ms:
+          description: Median `T0 -> T3` latency (frame decode to backend SSE broadcast).
+        p95_t0_to_t3_ms:
           type: number
+          description: 95th-percentile `T0 -> T3` latency (frame decode to backend SSE broadcast).
         stages_p95_ms:
           type: object
           required: [t0_to_t1_ms, t1_to_t2_ms, t2_to_t3_ms]

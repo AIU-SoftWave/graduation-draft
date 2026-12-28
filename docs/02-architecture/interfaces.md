@@ -51,7 +51,7 @@ All architecture diagrams in this repository use native **UML 2.x** notation (`s
 | `IRiskView` | L0, L1 | Platform (`Operator Web UI`) | `Supervisor` | HTTPS / Web UI | `FR-12`, `FR-14`, `CR-03`, `CR-04`, `BR-05`, `Open #5`, `Open #12` |
 | `IPlatformConfig` | L0, L1 | Platform (`Operator Web UI`) | `IT / Maintenance` | HTTPS / Web UI | `FR-01`, `FR-19`, `CR-06`, `CR-08`, `BR-07`, `Open #6` |
 | `ILocalSiteOps` | L1 (Edge & Fog) | Platform (`Local Edge UI` / `Local Site UI`) | `IT / Maintenance` (and site staff) | HTTP / Site LAN (offline fallback; Edge & Fog) | `CR-06`, `FR-19`, `Open #6`, `Open #8` |
-| `IRtspStream` | L0, L1, L2 | `Existing CCTV / IP Cameras <<external>>` | Platform (`AI Detection Service` / `Ingestion Gateway` / `Edge Capture Agent`) | RTSP (Site LAN in Edge/Fog; WAN in Cloud) | `FR-01`, `BR-02`, `MVP-C01`, `Open #10` |
+| `IRtspStream` | L0, L1, L2 | `Existing CCTV / IP Cameras <<external>>` *(GP1: local `.mp4` file per `ADR-001`)* | Platform (`AI Detection Service` / `Ingestion Gateway` / `Edge Capture Agent`) | Direct `.mp4` (`source_type: mp4_file`, GP1) / Live RTSP (`rtsp`, GP2) | `FR-01`, `BR-02`, `MVP-C01`, `Open #10` |
 | `IStandardEvent` | L0, L1, L2 | Platform (`Backend API`) | `External Alarm / Dashboard / Reporting Tools <<external>>` | HTTP/JSON Push (Webhook) or Poll API | `CR-12`, `FR-07`, `FR-08`, `NFR-10`, `BR-09`, `MVP-C03`, `Open #13` |
 | `IFrameIngest` | L1 | `AI Detection Service` | `Ingestion Gateway` (Cloud) / `Edge Capture Agent` (Fog) | Internal RPC / Site LAN frame stream | `FR-01`, `FR-02` |
 | `IDetectionIngest` | L1, L2 | `Edge Backend` (Edge) / `Fog Backend` (Fog) / `Backend API` (Cloud) | `AI Detection Service` | Local IPC / Internal HTTP/gRPC | `FR-02`, `FR-04`, `FR-25`, `FR-26` |
@@ -60,10 +60,10 @@ All architecture diagrams in this repository use native **UML 2.x** notation (`s
 | `ILocalEdgeAPI` | L1, L2 | `Edge Backend` (Edge) / `Fog Backend` (Fog) | `Local Edge UI` / `Local Site UI` | HTTP/JSON over Site LAN | `CR-06`, `FR-19`, `Open #6` |
 | `ILocalBuffer` | L1, L2 | `Edge Local Store` / `Fog Local Store` | `Edge Backend` / `Fog Backend` | Local storage / embedded DB / disk queue | `FR-09`, `Open #8` |
 | `IEventSync` | L1, L2 | `Backend API` (Central) | `Edge Backend` / `Fog Backend` | HTTPS/JSON + binary snapshot upload (buffered, retryable) | `FR-07`, `FR-09`, `NFR-01`, `Open #2`, `Open #8` |
-| `IConfigSync` | L1, L2 | `Edge Backend` / `Fog Backend` | `Backend API` (Central) | HTTPS/JSON push on save | `BR-07`, `FR-19`, `NFR-09` |
-| `IOperatorAPI` | L1, L2 | `Backend API` (Central) | `Operator Web UI` | HTTPS/JSON + WebSocket/SSE | `FR-11`, `FR-12`, `FR-14`, `FR-19`, `BR-03` |
+| `IConfigSync` | L1, L2 | `AI Detection Service` / `Edge Backend` (push) & `Backend API` (pull) | `Backend API` / `AI Detection Service` | Hybrid HTTP/JSON (`POST /internal/config` push on save + `GET /api/config/runtime` startup pull) | `BR-07`, `FR-19`, `NFR-09` |
+| `IOperatorAPI` | L1, L2 | `Backend API` (Central) | `Operator Web UI` | HTTPS/JSON + SSE (`text/event-stream`) | `FR-11`, `FR-12`, `FR-14`, `FR-19`, `BR-03` |
 | `IEventPersistence` | L1, L2 | `Events Database` | `Backend API` (Central) | DB wire protocol (central-local) | `FR-09`, `FR-14`, `Open #5`, `Open #15` |
-| `ISnapshotPersistence` | L1, L2 | `Snapshot Store` | `Backend API` (Central) | Object-store API (central-local) | `CR-02`, `FR-07`, `FR-09`, `Open #4` |
+| `ISnapshotPersistence` | L1, L2 | `Snapshot Store` | `Backend API` (Central) | Local Docker volume (`LocalSnapshotStore`, GP1) / S3-compatible store (GP2) | `CR-02`, `FR-07`, `FR-09`, `Open #4` |
 | `IObjectDetector` | L2 (Edge) | `Object Detector` | `RTSP Ingestion` | In-process / local pipeline call (YOLO) | `FR-02` |
 | `IObjectTracker` | L2 (Edge) | `Multi-Object Tracker` | `Object Detector` | In-process / local pipeline call (ByteTrack) | `FR-02` |
 | `IAccessRule` | L2 (Edge) | `Access Rule Set` | `Local API & Rule Dispatcher` | In-process rule evaluation interface | `FR-04`, `Open #1` |
@@ -128,11 +128,11 @@ Five interfaces cross the deployment-agnostic `<<system>>` boundary in Level 0 (
 
 ### A.5 `IRtspStream`
 - **Role:** Provided by `Existing CCTV / IP Cameras <<external>>` → Required by Platform (`portout` / inbound media feed into `AI Detection Service` in Edge, `Ingestion Gateway` in Cloud, or `Edge Capture Agent` in Fog).
-- **Transport:** Live RTSP video streams (`H.264`/`H.265` over site LAN in Edge & Fog views; over WAN in Cloud view).
-- **Contract:** Continuous live video ingestion from existing facility IP cameras so the platform can perform real-time object detection and tracking without purchasing new hardware.
+- **Transport:** Direct local `.mp4` file (`source_type: "mp4_file"`) in **GP1** per [`ADR-001`](../03-decisions/adr-001-deployment-topology.md); live RTSP video streams (`source_type: "rtsp"`, `H.264`/`H.265` over site LAN in Edge & Fog views; over WAN in Cloud view) in **GP2**.
+- **Contract:** Continuous video ingestion from registered sources so the platform can perform real-time object detection and tracking without purchasing new hardware.
 - **MVP Guardrails:**
   - Existing cameras only — no new cameras or external sensors (`MVP-C01`, `BR-02`), and no thermal/RFID/UWB/BLE/GPS/face recognition (`MVP-C02`).
-  - Live feeds only; recorded video ingestion is deferred (`Open #10` proposed default).
+  - **GP1 exception (`Open #10`, `ADR-001`):** `ai-detector` ingests 1 direct local `.mp4` file for deterministic GP1 Fire validation; live RTSP (`FR-01`) activates in GP2 using the same camera config schema.
   - In Edge and Fog topologies, raw video **never leaves the site LAN**; only structured events and single alert snapshots cross to central (`Open #7`).
 - **Traces to:** `FR-01`, `BR-02`, `CR-06`, `MVP-C01`, `MVP-C02`, `Open #7`, `Open #10`.
 
