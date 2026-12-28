@@ -23,9 +23,10 @@ For **GP1 (Jan 21 defense)**, the team must deliver a deterministic, single-devi
 
 ## 3. Decision
 1. **Target MVP Topology (`Open #8`):** Adopt **Edge–Cloud Split**, instantiated in **GP1 as a single-device local deployment** where all services communicate over standard HTTP contracts ([`openapi-mvp.yaml`](../02-architecture/openapi-mvp.yaml)). Splitting `ai-detector` onto a dedicated Edge GPU node in GP2 requires only changing `BACKEND_URL` with zero code changes.
-2. **GP1 Single-Device Packaging (Hybrid Docker Compose):**
-   - `infra/docker-compose.yml` runs **`postgres`**, **`backend`** (ASP.NET Core, mounted with a persistent Docker volume for alert snapshots and reference frames), and **`web`** (React static build served by lightweight Nginx proxying `/api/*` with `proxy_buffering off;` for SSE).
-   - `src/ai-detector` (Python YOLO + ByteTrack + OpenCV) runs **natively in a host Python `.venv`** by default for frictionless laptop GPU/CPU access, with an optional `--profile gpu` Docker service for containerized Linux GPU demos.
+2. **GP1 Single-Device Packaging (4-Container Docker Compose + GPU Override):**
+   - `infra/docker-compose.yml` runs **`postgres`**, **`backend`** (persistent volume for snapshots/reference frames), **`web`** (Nginx serving React + `/api/*` SSE proxy), and **`ai-detector`** (CPU-safe default with `shm_size: "2gb"` and `:ro` host mounts for `data/weights/` and `data/videos/`).
+   - `infra/docker-compose.gpu.yml` enables NVIDIA GPU acceleration on Linux/WSL2 (`driver: nvidia`, `count: all`); host `.venv` remains optional for quick AI experiments.
+   - See [`tech-stack-spike.md` §4.6](../04-research/04-deployment-and-stack/tech-stack-spike.md#46-single-device-packaging--ai-in-docker-trade-offs-linux--wsl2) for the Linux/WSL2 drawbacks, mitigations, and external references.
 3. **Explicit GP1 Exception to `FR-01` & `Open #10` (Direct-`.mp4` Video-First Baseline):**
    - In **GP1**, `ai-detector` ingests **1 direct local `.mp4` video file** (`source_type: "mp4_file"`) to guarantee repeatable Fire Detection benchmarks and deterministic E2E latency measurement (`p95 <= 5 s`).
    - **Live RTSP camera feeds (`FR-01`) and MediaMTX RTSP simulation are explicitly deferred to GP2.** The camera configuration schema already supports `source_type: "mp4_file" | "rtsp"` so GP2 activates RTSP without breaking the API contract.

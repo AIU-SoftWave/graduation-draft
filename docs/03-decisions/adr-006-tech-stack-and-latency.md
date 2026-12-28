@@ -44,7 +44,8 @@ Before `T5` (scaffold) and Sprint 2 (`T9`–`T12`) can execute in parallel, the 
   graduation-draft/
   ├── docs/                 # Living requirements, UML, OpenAPI, ADRs, research, runbooks
   ├── experiments/          # AI benchmarks, dataset audits, sample JSON contracts
-  ├── infra/                # docker-compose.yml, Postgres init scripts, .env.example
+  ├── data/                 # Gitignored local runtime mounts (weights/, videos/) — never committed
+  ├── infra/                # docker-compose.yml, docker-compose.gpu.yml, Postgres init, .env.example
   ├── src/                  # All application source code
   │   ├── backend/          # ASP.NET Core (C#) API + EF Core + LocalSnapshotStore
   │   ├── ai-detector/      # Python YOLO + ByteTrack + OpenCV + Fire rules

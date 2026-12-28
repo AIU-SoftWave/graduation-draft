@@ -57,9 +57,18 @@ Which concrete runtime stack (Backend API, Events DB, 1-JPEG Snapshot Store, Ope
 | **WebSockets / SignalR** | Bidirectional real-time messaging | Overkill when Supervisors cannot send alert actions (`MVP-C12`) | Rejected |
 | **Short Polling** | Simplest server code | Adds polling delay (`1–2 s`) and unnecessary DB/HTTP load | Rejected |
 
-### 4.6 Single-Device Packaging & Reverse Proxy
-- **Hybrid Docker Compose (`infra/docker-compose.yml`):** `postgres`, `backend` (ASP.NET Core with a persistent Docker named volume for `/data/snapshots` & `/data/reference-frames`), and `web` (React static build on lightweight Nginx) run in Docker Compose. `ai-detector` runs natively in a host Python `.venv` by default (avoiding laptop CUDA/MPS container issues) with an optional `--profile gpu` container for Linux GPU boxes.
-- **No separate reverse-proxy container in GP1:** During local dev, Vite proxies `/api/*` → `http://localhost:5000`. In Docker Compose, the `web` container's lightweight Nginx serves React and proxies `/api/*` → `http://backend:5000` (with `proxy_buffering off;` for instant SSE delivery), keeping PostgreSQL and internal AI endpoints private.
+### 4.6 Single-Device Packaging & AI-in-Docker Trade-Offs (Linux & WSL2)
+- **Full 4-Container Compose (`infra/docker-compose.yml`):** Runs `postgres`, `backend` (persistent volume for `/data/snapshots` & `/data/reference-frames`), `web` (React static build on Nginx proxying `/api/*` with `proxy_buffering off;` for SSE; no separate proxy container), and `ai-detector` (**CPU-safe default** so `docker compose up` works on every laptop).
+- **NVIDIA GPU Override (`infra/docker-compose.gpu.yml`):** Adds `driver: nvidia` (`count: all`, `DEVICE=cuda`) for Linux/WSL2 GPU hosts. Host Python `.venv` remains optional for quick AI experiments.
+
+| Linux / WSL2 Drawback | Mitigation Baked Into `infra/` | Evidence / Reference |
+|---|---|---|
+| **64 MB `/dev/shm` crashes** (`Bus error` in PyTorch/OpenCV workers) | Set `shm_size: "2gb"` + `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` in Compose | [Ultralytics Docker Guide](https://docs.ultralytics.com/guides/docker-quickstart/), [PyTorch DataLoader Docs](https://pytorch.org/docs/stable/data.html), [PyTorch shm Issues](https://github.com/pytorch/pytorch/issues?q=is%3Aissue+%22Unexpected+bus+error+encountered+in+worker%22+shm) |
+| **5–12 GB image & slow rebuilds** | Use `-runtime` base + `opencv-python-headless` (ONNX Runtime preferred in GP1: ~1.5–2.5 GB vs. 6–10 GB PyTorch); bind-mount `./src/ai-detector:/app` in dev | [Ultralytics Docker Guide](https://docs.ultralytics.com/guides/docker-quickstart/) |
+| **Baking heavy weights/videos** | Mount gitignored host dirs read-only (`../data/weights:/app/weights:ro`, `../data/videos:/app/videos:ro`); loaded once at boot (0 FPS penalty, 0 s model swaps); set `YOLO_CONFIG_DIR`/`TORCH_HOME` volume | [Ultralytics Docker Guide](https://docs.ultralytics.com/guides/docker-quickstart/) |
+| **Non-NVIDIA laptops & Linux GPU setup** | CPU-safe base Compose + opt-in `docker-compose.gpu.yml`; one-time `nvidia-container-toolkit` on native Linux GPU hosts | [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/index.html) |
+| **WSL2 GPU-PV & `ext4.vhdx` disk bloat** | Use `--gpus all` only (no device index filter), never install Linux GPU drivers inside WSL2, enable sparse VHDX / `Optimize-VHD` | [NVIDIA CUDA on WSL](https://docs.nvidia.com/cuda/wsl-user-guide/index.html), [WSL Issue #4699](https://github.com/microsoft/WSL/issues/4699) |
+| **WSL2 `/mnt/c` 9P I/O cliff & headless GUI** | Clone repo and store `data/` inside WSL2 `ext4` (`~/...`); debug via 1-JPEG alert snapshots or mounted `./data/debug/` instead of `cv2.imshow()` | [WSL Filesystems](https://learn.microsoft.com/en-us/windows/wsl/filesystems), [Docker WSL 2 Docs](https://docs.docker.com/desktop/features/wsl/) |
 
 ## 5. End-to-End Latency Budget (`Open #2`: `p95 <= 5 s`)
 
@@ -75,10 +84,10 @@ Measured via `X-Trace-T0..T2` HTTP headers on `POST /api/events` plus Backend `T
 
 ## 6. Risks & Mitigations
 - **C# / Python language split:** Mitigated by locking [`openapi-mvp.yaml`](../../02-architecture/openapi-mvp.yaml) + JSON samples first and scaffolding clean ASP.NET Core conventions in `T5`.
-- **Single-device RAM pressure:** Mitigated by keeping only 3 lightweight containers (`postgres`, `backend`, `web`) with explicit Docker memory limits, eliminating object-store daemon overhead via a local Docker volume, and running `ai-detector` natively on host Python.
+- **Single-device RAM & disk pressure:** Mitigated by eliminating object-store daemon overhead via a local Docker volume, keeping `ai-detector` on a slim `-runtime`/ONNX image with `:ro` host mounts and explicit Compose memory/`shm_size` limits, and keeping WSL2 repos in native `ext4`.
 - **Volume permissions & path safety:** Mitigated by validating `event_id` (UUID) and `camera_id` slugs inside `LocalSnapshotStore` before writing to `/data/snapshots` and `/data/reference-frames` and exposing volume writability in `GET /api/health`.
 
 ## 7. Recommendation & Next Action
 1. Lock the chosen stack, monorepo folder contract (`src/backend`, `src/ai-detector`, `src/web`, `infra/`, `experiments/`), and latency budget in [`adr-006-tech-stack-and-latency.md`](../../03-decisions/adr-006-tech-stack-and-latency.md).
-2. Lock the GP1 single-device direct-`.mp4` baseline and Hybrid Docker Compose packaging in [`adr-001-deployment-topology.md`](../../03-decisions/adr-001-deployment-topology.md).
+2. Lock the GP1 single-device direct-`.mp4` baseline and 4-container Docker Compose packaging (`+ docker-compose.gpu.yml`) in [`adr-001-deployment-topology.md`](../../03-decisions/adr-001-deployment-topology.md).
 3. Proceed immediately to `T5` monorepo scaffold and Sprint 2 parallel implementation (`T9`–`T12`).
