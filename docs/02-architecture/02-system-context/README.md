@@ -45,7 +45,7 @@ All five system-boundary contracts are cataloged across architecture levels in [
 - **Alerts are view-only** — the Supervisor reviews and acts outside the system; no action record is kept (MVP-C12).
 - **No role-based access in the MVP** (MVP-C14) — single shared access; configuration ownership Open #6; legal/privacy review pending (Open #7).
 - **Raw video stays at the source;** only events and snapshots leave the pipeline. Storage default is on-premise (Open #7).
-- **Deployment model TBD** (Open #8): use the compute available at the pilot site. Detection is **internal** — self-hosted fine-tuned models on an on-site edge PC; a commodity PC is a valid edge node.
+- **Deployment model (`Open #8` closed via [`ADR-001`](../../03-decisions/adr-001-deployment-topology.md)):** **Edge–Cloud split** for full MVP (self-hosted models on an on-site edge PC), instantiated in **GP1** as a single-device 4-container Docker Compose stack (+ GPU override).
 - **No LLM in the MVP.** The agentic assistant is future scope; when built it would use an external LLM API (decided separately).
 
 ## Rendering Notes
@@ -53,7 +53,7 @@ All five system-boundary contracts are cataloged across architecture levels in [
 - Built with **native UML 2.x PlantUML** (`skinparam componentStyle uml2` with `portin` / `portout`, lollipop/socket notation, and ball-and-socket assembly connectors `-(0-` / `-0)-`) — **no C4-PlantUML macros** or external includes.
 - Requires **PlantUML `1.2023+`** (verified on **`1.2026.10`** with GraphViz `dot`); legacy `/usr/bin/plantuml` (`1.2020.02`) does not support `portin` / `portout`.
 - Visual palette: blue = actors and `<<system>>` under design, slate/gray = `<<external>>` systems, white/navy squares = boundary ports.
-- Deployment topology (edge/cloud placement) is intentionally **not** shown here; see [`../06-deployment/deployment-edge-cloud.puml`](../06-deployment/deployment-edge-cloud.puml) for the reference topology, pending Open item #8.
+- Deployment topology (edge/cloud placement) is intentionally **not** shown here; see [`../06-deployment/deployment-edge-cloud.puml`](../06-deployment/deployment-edge-cloud.puml) and [`ADR-001`](../../03-decisions/adr-001-deployment-topology.md) for the locked Edge–Cloud topology and GP1 single-device instantiation.
 
 ## Render
 
