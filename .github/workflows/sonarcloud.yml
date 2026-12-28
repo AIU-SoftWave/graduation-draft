@@ -48,7 +48,7 @@ jobs:
         if: steps.check_token.outputs.configured == 'true'
         run: |
           if [ -f "pyproject.toml" ] && [ -f "uv.lock" ] && [ -d "tests" ]; then
-            uv sync --frozen --extra dev --no-install-project --no-build
+            uv sync --locked --extra dev --no-install-project --no-build
             uv run --no-sync pytest --cov=src --cov-report=xml:coverage.xml --cov-report=term-missing
           else
             echo "No locked Python project/tests found yet; skipping coverage generation."
