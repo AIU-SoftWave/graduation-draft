@@ -23,7 +23,7 @@
 All architecture diagrams in this repository use native **UML 2.x** notation (`skinparam componentStyle uml2` in PlantUML `1.2023+`, tested on `1.2026.10`) across three structural zoom levels:
 
 - **Level 0 — System Context (`02-system-context/`):** Platform as a single `<<system>>` box showing human actors, `<<external>>` systems, and system boundary interfaces.
-- **Level 1 — Container Views (`03-containers/`):** Internal `<<service>>`, `<<web app>>`, and `<<database>>` containers across three deployment topologies (Edge/Cloud split, Cloud-based, Fog), pending deployment selection (`Open #8`).
+- **Level 1 — Container Views (`03-containers/`):** Internal `<<service>>`, `<<web app>>`, and `<<database>>` containers across candidate deployment topologies; [`ADR-001`](../03-decisions/adr-001-deployment-topology.md) locks **Edge–Cloud split** (`Open #8` closed), instantiated in GP1 as a single-device 4-container Docker Compose stack.
 - **Level 2 — Component Views (`04-components/`):** Internal `<<component>>` decomposition of the Edge Node (`edge-node-components.puml`) and Central Backend API (`backend-api-components.puml`).
 
 ### UML 2.x Notation Primitives
@@ -123,7 +123,7 @@ Five interfaces cross the deployment-agnostic `<<system>>` boundary in Level 0 (
 - **Contract:** Provides an on-site operational fallback when the central server or WAN link is unreachable: displays locally generated view-only safety alerts and permits on-site camera troubleshooting and site configuration.
 - **MVP Guardrails:**
   - Same view-only alert constraint (`MVP-C12`) and direct IT configuration model (`Open #6`).
-  - Single-site scope only (`MVP-C04`). Final presence depends on the confirmed deployment topology (`Open #8`).
+  - Single-site scope only (`MVP-C04`). Active under the selected Edge–Cloud split topology (`ADR-001`, `Open #8` closed; deferred to GP2 Edge deployment).
 - **Traces to:** `CR-06`, `FR-19`, `MVP-C04`, `MVP-C12`, `Open #6`, `Open #8`.
 
 ### A.5 `IRtspStream`
