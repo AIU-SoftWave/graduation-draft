@@ -41,8 +41,8 @@ component "<<system>>\nSafety Platform (GP1)" as platform {
   component "web\nNginx + React SPA\nAlerts, zone risk, config" as ui <<webapp>>
   component "backend\nASP.NET Core / EF Core\nIngest, SSE, config, risk" as api <<service>>
   component "ai-detector\nPython / OpenCV / YOLO pipeline\nFire rule and JPEG" as ai <<service>>
-  database "postgres\nEvents, config, telemetry" as db <<database>>
-  database "SQLite retry buffer\nAI-local durable store" as buf
+  database "postgres\nEvents, config, telemetry\nPublication state (internal)" as db <<database>>
+  database "SQLite retry buffer\nPersistent AI volume\nPending event + JPEG" as buf
   database "Private backend volume\nLocalSnapshotStore\nAlert JPEG + reference JPEG" as snap
   p_alert -- ui
   p_risk -- ui
@@ -69,7 +69,7 @@ media -0)- p_media : IRtspStream
 p_evt -0)- ext : \nIStandardEvent
 note bottom of platform
   Exactly four Compose containers: web, backend, ai-detector, postgres.
-  SQLite and the private JPEG volume are logical stores, not containers.
+  SQLite retry and private JPEG volumes are logical stores, not containers.
   No AI-to-Postgres connection; backend owns durable event acceptance.
   ILocalSiteOps and live RTSP transport are GP2 only.
 end note

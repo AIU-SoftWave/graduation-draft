@@ -20,7 +20,7 @@ PlantUML diagram sets for the **AI-Powered Industrial Safety & Surveillance Syst
 
 ## GP1 Architecture — T4 Contract Lock
 
-T4 was accepted in [#119](https://github.com/AIU-SoftWave/graduation-draft/pull/119) ([#101](https://github.com/AIU-SoftWave/graduation-draft/issues/101)). The GP1 views follow the accepted ADR-001/002/003/006 and OpenAPI contract: Fire-only, one direct local RGB file and zone-only risk, with four Compose containers on one workstation. These are design artifacts, not an as-built or performance claim.
+T4 was accepted in [#119](https://github.com/AIU-SoftWave/graduation-draft/pull/119) ([#101](https://github.com/AIU-SoftWave/graduation-draft/issues/101)). The GP1 views follow the accepted T4 decisions and OpenAPI contract in #119. This issue branch intentionally retains the earlier local ADR-001/002/003/006 drafts; their Proposed/TBD headers are not an assertion that T4 is unaccepted upstream. The GP1 scope is Fire-only, one direct local RGB file and zone-only risk, with four Compose containers on one workstation. These are design artifacts, not an as-built or performance claim.
 
 - [L0 GP1 context](./02-system-context/system-context-gp1.puml), [PNG](./02-system-context/rendered/system-context-gp1.png), [SVG](./02-system-context/rendered/system-context-gp1.svg).
 - [L1 GP1 containers](./03-containers/container-gp1.puml), [PNG](./03-containers/rendered/container-gp1.png), [SVG](./03-containers/rendered/container-gp1.svg).

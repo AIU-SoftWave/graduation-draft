@@ -154,23 +154,23 @@ GP1 covers Fire (`FR-25`) and zone-only risk (`FR-12`, `FR-14` zone aggregation)
 - **FR-07.4:** Exclude worker identity, biometric fields, alert-action fields, and video clip references (`MVP-C02`, `MVP-C12`, `MVP-C13`).
 
 #### `FR-08` — Publish Standard Event Interface (`Must`)
-- **FR-08.1:** Expose newly persisted events via the documented `IStandardEvent` HTTP/JSON interface (webhook push and/or polling).
+- **FR-08.1:** Expose newly persisted events via `IStandardEvent` read-only `GET /api/events` with seven-field JSON in GP1; webhook integration is a GP2 option. Operator real-time SSE belongs to `IOperatorAPI`.
 - **FR-08.2:** Validate outgoing payloads against the documented MVP schema (`Open #13`).
 - **FR-08.3:** Emit safety events only — never physical actuation commands (`MVP-C03`).
 
 #### `FR-09` — Store Events & Evidence Snapshots (`Must`)
 - **FR-09.1:** Persist events idempotently by `event_id` so retries never create duplicates.
 - **FR-09.2:** Store each JPEG in the backend's private local filesystem volume, decoupled from the events DB, exposed via `/api/snapshots/{event_id}.jpg` as `snapshot_ref` (ADR-002).
-- **FR-09.3:** GP1 buffers pending events and their JPEGs in AI-local durable SQLite on transient backend failure; retry the same `event_id` after recovery. GP2 extends buffering to edge connectivity failures.
+- **FR-09.3:** GP1 buffers pending events and their JPEGs in AI-local durable SQLite on a persistent Docker volume that survives container recreation on transient backend failure; retry the same `event_id` after recovery. GP2 extends buffering to edge connectivity failures.
 - **FR-09.4:** Retain events and snapshots on-premise (`Open #7`) for the agreed validation period (`Open #15`).
 
 #### `FR-11` — Display Real-Time Alert Stream (`Must`)
-- **FR-11.1:** Render detected safety events in a chronological real-time alert list (`Open #11`).
+- **FR-11.1:** Render detected safety events in a chronological real-time alert list (`Open #11`); reconcile persisted recent alerts on initial SSE connection, reconnect and periodically, deduplicating by `event_id`.
 - **FR-11.2:** Show `event_type`, `timestamp`, camera/zone name, `source`, and the single JPEG snapshot per alert.
 - **FR-11.3:** Keep the alert view strictly **view-only** with zero action buttons and zero video players (`MVP-C12`, `MVP-C13`).
 
 #### `FR-19` — Configure Cameras, Zones, Rules & Schedules (`Must`)
-- **FR-19.1:** Create, edit and remove cameras without code changes. GP1 uses one `source_type: "mp4_file"` with a local `source_uri`; GP2 enables RTSP sources.
+- **FR-19.1:** Create, edit and remove cameras without code changes. GP1 uses one `source_type: "mp4_file"` with a local `source_uri`; GP2 enables `source_type: "rtsp"`. `fps_target` is optional (1–30, default 5); source status is `connecting`, `online`, `offline`, or `failed` per the accepted T4 Camera schema.
 - **FR-19.2:** Define named zones with normalized [0,1] ROI polygons mapped to cameras using the static reference frame; no live/replay viewer.
 - **FR-19.3:** Configure Fire confidence, smoke confidence/policy, debounce and cooldown per zone in GP1; other rule parameters and schedules extend in GP2.
 - **FR-19.4 (GP2):** Configure shift-to-zone crew mappings (`shift_id`, `crew_id`, `zone_id`, `start_time`, `end_time`, `days_of_week`).
@@ -207,7 +207,9 @@ erDiagram
     CAMERA {
         string camera_id PK
         string name
-        string rtsp_uri
+        string source_type
+        string source_uri
+        float fps_target
         string status
     }
     ZONE {

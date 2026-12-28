@@ -16,12 +16,12 @@ The [semester scope](../../01-requirements/requirements.md#11-semester-delivery-
 
 | Container | Runtime / responsibility | Storage / boundary |
 |---|---|---|
-| `ai-detector` | Python, OpenCV, YOLO/ByteTrack design; Fire inference/rules; direct input | Read-only `data/videos/` and `data/weights/`, AI-local durable SQLite retry buffer, `shm_size: 2gb` |
+| `ai-detector` | Python, OpenCV, YOLO/ByteTrack design; Fire inference/rules; direct input | Read-only `data/videos/` and `data/weights/`, SQLite retry database and pending JPEGs on a dedicated read/write persistent Docker volume mounted into `ai-detector` (survives recreation), `shm_size: 2gb` |
 | `backend` | ASP.NET Core, EF Core/Npgsql; event/config endpoints, SSE, zone risk | Private local JPEG volume: `/data/snapshots/{camera_id}/{event_id}.jpg`, `/data/reference-frames/{camera_id}.jpg` |
 | `postgres` | PostgreSQL | Persistent database volume; events, config, separate telemetry |
 | `web` | Nginx serves React/Vite/TypeScript/Tailwind SPA, proxies `/api/*` and non-buffered SSE | Browser on same workstation, trusted local access |
 
-CPU-safe baseline; optional GPU override `infra/docker-compose.gpu.yml` for NVIDIA Linux/WSL2. This is a design mapping; container availability and throughput require implementation/E2E verification. No MinIO, MediaMTX, RTSP server, extra camera or WAN/cloud dependency in GP1. SQLite, evidence volume and browser are not additional containers. Event and JPEG writes go through backend; retry after backend outages uses the same `event_id`. Optional external consumer polls read-only events, never acts on machinery. Raw video and model weights stay in approved local/Drive storage, not Git.
+CPU-safe baseline; optional GPU override `infra/docker-compose.gpu.yml` for NVIDIA Linux/WSL2. This is a design mapping; container availability and throughput require implementation/E2E verification. No MinIO, MediaMTX, RTSP server, extra camera or WAN/cloud dependency in GP1. SQLite retry volume, PostgreSQL data volume, backend evidence volume and browser are not additional containers. Keep the AI retry database and pending JPEGs together on the persistent mount; ordinary container restart/recreation must not discard them. Do not remove the volume while validation data is pending. Delete acknowledged queue entries only after the backend returns 201 or idempotent 200. The final volume name and mount path belong to the implementation. Event and JPEG writes go through backend; retry after backend outages uses the same `event_id`. Optional external consumer polls read-only events, never acts on machinery. Raw video and model weights stay in approved local/Drive storage, not Git.
 
 ## Tier split (fog style)
 

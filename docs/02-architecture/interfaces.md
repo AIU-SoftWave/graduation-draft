@@ -18,6 +18,10 @@
 
 ---
 
+## GP1 Contract Baseline
+
+The locked T4 OpenAPI and ADR decisions were accepted upstream in [#119](https://github.com/AIU-SoftWave/graduation-draft/pull/119). This branch retains the earlier full-MVP interface catalog and local ADR drafts until integration; for GP1 the [semester scope](../01-requirements/requirements.md#11-semester-delivery-scope), [L1 mapping](./03-containers/README.md#gp1-single-device-mapping), [critical path and publication recovery](./05-sequence/README.md), and camera schema below use that upstream contract. The existing distributed topology descriptions are GP2 references; GP1 uses direct-file input, zone-only risk, four containers, and read-only external event polling.
+
 ## 1. Overview & UML 2.x Reading Guide
 
 All architecture diagrams in this repository use native **UML 2.x** notation (`skinparam componentStyle uml2` in PlantUML `1.2023+`, tested on `1.2026.10`) across three structural zoom levels:
@@ -138,7 +142,7 @@ Five interfaces cross the deployment-agnostic `<<system>>` boundary in Level 0 (
 
 ### A.6 `IStandardEvent`
 - **Role:** Provided by Platform (`Backend API`) → Required by `External Alarm / Dashboard / Reporting Tools <<external>>` (`portout` exposing provided lollipop).
-- **Transport:** HTTP/JSON push (webhook/callback) and/or polling endpoint.
+- **Transport:** GP1 read-only HTTP/JSON polling at `GET /api/events` (seven fields per item); webhook/callback remains a GP2 option. Operator SSE is `IOperatorAPI` at `GET /api/events/stream`, not the GP1 external consumer transport.
 - **Contract:** Standard outbound safety event stream exposing structured MVP events containing `event_id`, `event_type` (`access` | `housekeeping` | `fire`), `timestamp`, `camera_id`, `zone_id`, `source`, and `snapshot_ref` (see §6.1).
 - **MVP Guardrails:**
   - **Outbound safety events only** — strictly forbids autonomous access denial, PLC/machinery shutdown, or closed-loop actuation (`BR-09`, `MVP-C03`).
@@ -190,7 +194,7 @@ These eleven interfaces wire internal containers inside the Level 1 Container di
 ### B.6 `ILocalBuffer`
 - **Provider:** `Edge Local Store` (Edge) / `Fog Local Store` (Fog) · **Consumer:** `Edge Backend` / `Fog Backend`.
 - **Topologies:** Edge/Cloud split, Fog.
-- **Transport:** Local persistent storage / embedded database / durable disk queue.
+- **Transport:** GP1 SQLite database and pending JPEGs on a persistent read/write AI Docker volume; GP2 local persistent storage / embedded database / durable disk queue.
 - **Contract:** Provides durable local append, ordered dequeue, and acknowledgment of structured safety events and their single alert snapshots so zero alerts are lost during central server or WAN outages; supports replay onto `IEventSync` upon reconnection.
 - **Traces to:** `FR-09`, `Open #8`.
 
@@ -289,9 +293,11 @@ Concrete field definitions are grounded directly in `requirements.md` (`FR-07`, 
 
 ### 6.2 MVP Camera, Zone, Rule-Set & Shift Configuration Payload (`IPlatformConfig`, `IOperatorAPI`, `IConfigSync`, `IRuleConfig`)
 
+GP1 camera fields follow the T4 OpenAPI `CameraUpsert` / `Camera` schemas accepted in [#119](https://github.com/AIU-SoftWave/graduation-draft/pull/119): `name`, `source_type`, `source_uri` are required for upsert; `camera_id` may be supplied or generated; optional `fps_target` is 1–30 (default 5). Returned camera includes `camera_id` and `status` (`connecting`, `online`, `offline`, `failed`). Zones reference `camera_id`, not an extra `zone_ids[]` camera field. The conceptual ERD mirrors these fields.
+
 | Entity | Key Fields | Purpose | BRD Traceability |
 | --- | --- | --- | --- |
-| **Camera** | `camera_id`, `name`, `rtsp_uri`, `zone_ids[]`, `status` | Registers existing IP camera streams and surfaces connectivity/troubleshooting status. | `FR-01`, `FR-19`, `MVP-C01` |
+| **Camera** | `camera_id`, `name`, `source_type` (`mp4_file` in GP1 \| `rtsp` in GP2), `source_uri`, `fps_target`, `status` | Registers direct `.mp4` sources in GP1 ([`ADR-001`](../03-decisions/adr-001-deployment-topology.md)) and existing IP RTSP streams in GP2 (`FR-01`). | `FR-01`, `FR-19`, `MVP-C01` |
 | **Zone** | `zone_id`, `name`, `camera_id`, `roi_polygon`, `is_restricted` | Maps camera image regions to logical facility zones without requiring a floor-plan map (`Open #12`). | `FR-12`, `FR-19`, `BR-07`, `Open #12` |
 | **Rule Set** | `rule_id`, `service_type` (`access`\|`housekeeping`\|`fire`), `zone_id`, `parameters` (thresholds, persistence/dwell, schedule window per `Open #1`/`Open #3`) | Expresses each MVP service as configuration rather than code (`BR-07`, `MVP-C08`, `NFR-09`). | `FR-04`, `FR-19`, `FR-25`, `FR-26`, `BR-07`, `NFR-09`, `Open #1`, `Open #3` |
 | **Shift / Crew Mapping** | `shift_id`, `crew_id`, `zone_id`, `start_time`, `end_time`, `days_of_week` | Maps event `(zone_id, timestamp)` to shift and crew for the Risk Quantification Dashboard (`Open #5` proposed default). | `FR-14`, `CR-04`, `BR-05`, `Open #5` |

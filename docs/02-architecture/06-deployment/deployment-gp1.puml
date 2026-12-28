@@ -39,11 +39,12 @@ node "One local workstation / laptop" as host <<device>> {
       artifact "LocalSnapshotStore" as store
     }
     node "postgres\nPostgreSQL" as pg <<executionEnvironment>> {
-      database "Events / config / telemetry" as db
+      database "Events / config / telemetry\nInternal publication state" as db
     }
     node "web\nNginx, React + Vite + TS + Tailwind\n/api/* reverse proxy, SSE non-buffered" as web <<executionEnvironment>>
   }
   artifact "Private backend volume\n/data/snapshots/{camera_id}/{event_id}.jpg\n/data/reference-frames/{camera_id}.jpg" as jpeg
+  artifact "Persistent AI retry volume\nSQLite database + pending JPEGs" as aivol
   artifact "Persistent PostgreSQL volume" as pgvol
   component "Same-device browser\nSupervisor / IT" as browser
   component "Optional local read-only\nevent consumer" as ext
@@ -57,8 +58,10 @@ ext --> web : GET /api/events
 api --> pg : EF Core / Npgsql
 store --> jpeg : private local storage
 db --> pgvol : durable data
+buf --> aivol : read/write persistent mount
 legend bottom
   CPU-safe baseline; optional NVIDIA GPU override: infra/docker-compose.gpu.yml (Linux / WSL2).
+  AI retry volume survives container recreation; no extra container.
   Four containers only; no MinIO, RTSP server, MediaMTX or cloud dependency in GP1.
   Model and video are authorized local inputs, never committed to Git.
   GP2: live RTSP, site validation, distributed Edge-Cloud split and expanded services.
