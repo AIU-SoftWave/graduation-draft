@@ -1,30 +1,31 @@
 # Level 1: Container Diagrams (UML 2.x) — MVP
 
-Three views of the same MVP system, one per deployment style. Deployment model is Open item #8 (cloud vs on-premises TBD); these views compare placement, they do not commit to one.
+The GP1 diagram instantiates the accepted Edge–Cloud split on one workstation. The three original full-MVP designs below are retained as context; Edge–Cloud is accepted by ADR-001 and cloud/fog are comparison alternatives.
 
 | View | Source | Rendered | Tier split |
 |---|---|---|---|
+| GP1 (locked T4) | [`container-gp1.puml`](./container-gp1.puml) | [PNG](./rendered/container-gp1.png) · [SVG](./rendered/container-gp1.svg) | Four local Compose containers; logically separate stores |
 | Edge/cloud split | [`container-edge.puml`](./container-edge.puml) | [`rendered/container-edge.png`](./rendered/container-edge.png) (also SVG) | Edge node (detection, edge backend, local store, local UI) + central server (API, events DB, snapshot store, operator UI) |
 | Cloud-based | [`container-cloud.puml`](./container-cloud.puml) | [`rendered/container-cloud.png`](./rendered/container-cloud.png) (also SVG) | All containers in the cloud; cameras stream over the WAN |
 | Fog (edge / fog / cloud) | [`container-fog.puml`](./container-fog.puml) | [`rendered/container-fog.png`](./rendered/container-fog.png) (also SVG) | Edge capture agent + on-site fog node (detection, fog backend, store, site UI) + cloud (API, DBs, operator UI) |
 
-**Source of truth:** [`docs/01-requirements/requirements.md`](../../01-requirements/requirements.md). MVP-only — no future elements are drawn. The tier packages are deployment groupings, not committed placement (Open #8). Zooms into the system shown in the [Level 0 System Context diagram](../02-system-context/README.md); Level 2 component internals are documented in [`../04-components/README.md`](../04-components/README.md). Full interface definitions live in [`../interfaces.md`](../interfaces.md).
+**Source of truth:** [`docs/01-requirements/requirements.md`](../../01-requirements/requirements.md). MVP-only — no future elements are drawn. The full-MVP tier packages are logical deployment groupings; GP1 placement is locked in ADR-001. Zooms into the system shown in the [Level 0 System Context diagram](../02-system-context/README.md); Level 2 component internals are documented in [`../04-components/README.md`](../04-components/README.md). Full interface definitions live in [`../interfaces.md`](../interfaces.md).
 
-## GP1 Single-Device Physical Mapping — Draft
+## GP1 Single-Device Mapping
 
-For GP1, all logical responsibilities below execute on **one local device**. This is a physical co-location of the Fire critical path, not a new production topology or a new set of canonical interfaces. The existing rendered variants below remain full-MVP reference designs until T4 ([#101](https://github.com/AIU-SoftWave/graduation-draft/issues/101)) finalizes the contracts.
+The [accepted T4 contracts](https://github.com/AIU-SoftWave/graduation-draft/pull/119) define four Docker Compose containers and private local persistence:
 
-| Logical role | GP1 physical placement / responsibility | Contract trace |
+| Logical role / placement | GP1 responsibility | Contract trace |
 |---|---|---|
-| Video input | One authorized local recorded RGB file read directly by the AI service; no RTSP server, no user-visible playback | FR-01.1 / Open #10 exception; IRtspStream reserved for GP2 |
-| Detection + Fire rules | Local AI service, frame inference and configured temporal rule; no tracking-dependent Access or Housekeeping in GP1 | FR-02, FR-25; IDetectionIngest / IRuleConfig logical boundary |
-| Durable buffer | Local retry store for the event and evidence until accepted by API | ILocalBuffer, IEventSync; FR-09 |
-| Backend API | Local event/config endpoints, schema validation, idempotent event acceptance, local publication | IEventSync, IConfigSync, IOperatorAPI, IStandardEvent |
-| Events DB + Snapshot Store | Separate logical stores on the same local device; event rows and one JPEG blob per alert | IEventPersistence, ISnapshotPersistence, FR-07, FR-09 |
-| Operator Web UI | Same-device browser: view-only Fire list and trusted IT source/ROI/rule config | IAlertView, IPlatformConfig, IOperatorAPI; FR-11, FR-19 |
-| External consumer | Optional local verification consumer; seven event fields only, no commands | IStandardEvent, NFR-10, MVP-C03 |
+| Controlled source outside platform | One authorized `.mp4`, `source_type: "mp4_file"`; read-only input | `IRtspStream`, FR-01 (GP1 exception) |
+| `ai-detector` | Python, OpenCV, YOLO/ByteTrack design; configured Fire confirmation, one JPEG, durable SQLite retry buffer; model selection tested in #99 | `ILocalBuffer`, `IEventSync`, `IConfigSync`, FR-02/25 |
+| `backend` | ASP.NET Core, EF Core/Npgsql; multipart event ingest, idempotency, SSE, zone risk, versioned config, private JPEG access | `IOperatorAPI`, `IEventSync`, `IStandardEvent`, `IConfigSync`, FR-07–09/11/12/14/19 |
+| `postgres` | Events, configuration and separate `event_telemetry`; backend sole writer | `IEventPersistence`, FR-09 |
+| Backend private local volume | `LocalSnapshotStore`: one annotated alert JPEG per event, one separate static reference JPEG per source; not a fifth container | `ISnapshotPersistence`, OPR-01, ADR-002 |
+| `web` | Nginx serves React/Vite/TypeScript/Tailwind and proxies `/api/*` including SSE; same-device browser | `IAlertView`, `IRiskView` (zone-only), `IPlatformConfig`, `IOperatorAPI` |
+| Optional external consumer | Read-only polling `GET /api/events`; seven-field JSON, no command or actuation | `IStandardEvent`, NFR-10, MVP-C03 |
 
-**L0 → L1 → L2 parity:** Keep the canonical names `IAlertView`, `IPlatformConfig`, `IStandardEvent`, `IEventSync`, `IConfigSync`, `IOperatorAPI`, `IEventPersistence` and `ISnapshotPersistence`. `IRtspStream` and `IRiskView` are full-MVP ports deferred for GP1; a local file is not an RTSP stream. `ILocalSiteOps` and the second site UI apply to distributed full-MVP options, not a separate GP1 UI. Existing L2 views remain reference decompositions; refresh implementation-level component diagrams alongside code after the contract lock. No extra public event fields or direct AI-to-backend-database dependency are introduced.
+**L0 → L1 → L2 parity:** All five active [GP1 context ports](../02-system-context/system-context-gp1.puml) delegate to their L1 owners. `IRtspStream` retains its logical name for the local file; `IRiskView` is active for zone-only risk. `ILocalSiteOps` is GP2-only; there is no separate GP1 site UI. L2 full-MVP responsibility mapping is documented [here](../04-components/README.md#gp1-responsibility-mapping). GP1 co-locates the Fire rule and event sync worker within the AI service, not an extra edge backend. AI sends multipart `POST /api/events` with the seven-field event and one JPEG; new event returns 201, duplicate 200 without republishing. `IConfigSync` pushes `POST /internal/config` and pulls `GET /api/config/runtime` on startup/reconnect. No direct AI-to-Postgres access.
 
 ## Notation
 
@@ -33,7 +34,7 @@ Rendered in strict native **UML 2.x** (`skinparam componentStyle uml2`, PlantUML
 - **`<<system>>` boundary component** wraps the system under design; actors and `<<external>>` systems sit outside.
 - **Boundary ports (`portin` / `portout`)** appear as navy-bordered white squares on the `<<system>>` boundary — every actor or external system crossing attaches to a port, and internal delegation wires (`--`) connect each port to its owning container.
 - **Stereotyped containers:** `<<service>>` for backend/AI services, `<<webapp>>` for browser UIs, `<<database>>` for owned data stores, and `<<external>>` for external systems.
-- **Deployment tier packages** group containers by candidate placement tier (pending Open #8).
+- **Deployment tier packages** group containers by placement tier (historical alternatives).
 - **Lollipops (`O`), sockets (`(`), and ball-and-socket assembly connectors (`-(0-` / `-0)-`)** name every canonical interface (see [`../interfaces.md`](../interfaces.md)), with the socket on the requiring (consumer) side and the ball on the providing side.
 - Edge/fog containers never talk to the central databases directly: all edge/fog↔central traffic goes through the Backend API (`IEventSync` / `IConfigSync`).
 
@@ -67,7 +68,7 @@ Rendered in strict native **UML 2.x** (`skinparam componentStyle uml2`, PlantUML
 | Backend API → Snapshot Store | `ISnapshotPersistence` | central-local | Persist alert snapshots on arrival |
 | Backend API → External tools | `IStandardEvent` | push/poll event interface | Out only; no autonomous actions (MVP-C03, BR-09) |
 
-**Critical path:** detection → edge backend (buffered locally) → Backend API → UI (NFR-01; target TBD, Open #2 — default proposed p95 5 s).
+**Critical path:** detection → edge backend (buffered locally) → Backend API → UI (NFR-01; locked p95(T4–T0) ≤ 5 s).
 
 ## View 2 — Cloud-based
 
@@ -164,6 +165,6 @@ Rendered in strict native **UML 2.x** (`skinparam componentStyle uml2`, PlantUML
 Requires PlantUML `1.2023+` (for native `portin`/`portout` support):
 
 ```bash
-plantuml -tpng -o rendered container-edge.puml container-cloud.puml container-fog.puml
-plantuml -tsvg -o rendered container-edge.puml container-cloud.puml container-fog.puml
+plantuml -tpng -o rendered container-gp1.puml container-edge.puml container-cloud.puml container-fog.puml
+plantuml -tsvg -o rendered container-gp1.puml container-edge.puml container-cloud.puml container-fog.puml
 ```

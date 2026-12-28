@@ -8,7 +8,7 @@ Graduation Project (`CSE493/AIE493`) · [AIU-SoftWave](https://github.com/AIU-So
 
 ## Semester Scope
 
-**GP1 (first semester):** one local device, one authorized recorded RGB `.mp4` feed read directly by the detection service, Fire-only detection, configurable ROI/rules, 7-field safety events, one JPEG per alert, and a view-only alert UI. This is a demonstrator, not a validated fire alarm or a live camera deployment.
+**GP1 (first semester):** one local device, one authorized recorded RGB `.mp4` feed read directly by the detection service, Fire-only detection, configurable ROI/rules, 7-field safety events, one JPEG per alert, a view-only alert UI, and zone-only risk summary. The T4 design uses four Docker Compose containers on one device; shift and crew risk are GP2. This is a demonstrator, not a validated fire alarm or a live camera deployment.
 
 **GP2 (second semester):** extend to live RTSP/MediaMTX, multi-camera operation within one site, access control, housekeeping, risk views, and shift/crew configuration, subject to validation and approved ADRs. See the [semester scope in the requirements](./docs/01-requirements/requirements.md#11-semester-delivery-scope).
 

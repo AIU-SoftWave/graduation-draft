@@ -6,6 +6,22 @@ Source: [`system-context.puml`](./system-context.puml) · Rendered: [`rendered/s
 
 **Source of truth:** [`docs/01-requirements/requirements.md`](../../01-requirements/requirements.md). The context diagram models the MVP platform as a single `<<system>>` component with explicit boundary ports and UML 2.x provided/required interfaces, answering **what is inside vs. outside, and what crosses the boundary.** MVP-only — no dashed future elements.
 
+## GP1 Context (T4 Accepted)
+
+Source: [`system-context-gp1.puml`](./system-context-gp1.puml) · [PNG](./rendered/system-context-gp1.png) · [SVG](./rendered/system-context-gp1.svg).
+
+The GP1 view follows [T4 #119](https://github.com/AIU-SoftWave/graduation-draft/pull/119). It retains the same five boundary interfaces as the [GP1 L1 container view](../03-containers/container-gp1.puml). The existing full-MVP context below is historical scope; its earlier open-decision notes are superseded by the accepted ADRs.
+
+| Port | GP1 boundary | GP2 extension |
+|---|---|---|
+| `IAlertView` | Supervisor, view-only Fire alerts and one JPEG | Access and housekeeping alerts |
+| `IRiskView` | Supervisor, zone-only risk summary | Shift/crew aggregation and extended trends |
+| `IPlatformConfig` | IT source/ROI/Fire rules, static reference JPEG | Live cameras, schedules and additional rules |
+| `IRtspStream` | Authorized local RGB `.mp4` input (canonical interface name retained) | Live RTSP camera streams |
+| `IStandardEvent` | Optional read-only consumer, seven-field events | Site integration, still no actuation |
+
+One device, no new cameras, no raw-video viewer or recording, no biometric identification or actuation. A separate distributed `ILocalSiteOps` interface is GP2-only. See [semester scope](../../01-requirements/requirements.md#11-semester-delivery-scope).
+
 ## The System Under Design
 
 | Element | Description |
@@ -58,6 +74,6 @@ All five system-boundary contracts are cataloged across architecture levels in [
 ## Render
 
 ```bash
-plantuml -tpng -o rendered system-context.puml
-plantuml -tsvg -o rendered system-context.puml
+plantuml -tpng -o rendered system-context.puml system-context-gp1.puml
+plantuml -tsvg -o rendered system-context.puml system-context-gp1.puml
 ```

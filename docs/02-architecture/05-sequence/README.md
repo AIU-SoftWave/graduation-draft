@@ -1,77 +1,30 @@
-# Sequence Diagram — Critical Path (MVP)
+# GP1 Critical Path — Fire Alert Sequence (UML 2.x)
 
-Source: [`critical-path.puml`](./critical-path.puml) · Rendered: [`rendered/critical-path.png`](./rendered/critical-path.png) (also SVG)
+Source: [`critical-path.puml`](./critical-path.puml) · [PNG](./rendered/critical-path.png) · [SVG](./rendered/critical-path.svg).
 
-**Source of truth:** [`docs/01-requirements/requirements.md`](../../01-requirements/requirements.md). Shows the violation-to-alert path from the [container diagram](../03-containers/README.md): camera feed → detection → edge rules → local buffer → Backend API → operator interface, including the offline branch.
+The sequence follows the accepted T4 contract ([#119](https://github.com/AIU-SoftWave/graduation-draft/pull/119), ADR-006, ADR-002, ADR-003). The old distributed full-MVP sequence is retained in Git history. GP1 uses a direct authorized local video, one Fire rule, backend-owned persistence and same-device browser. It models intended behavior, not measured runtime results.
 
-## GP1 Stage Latency Markers — Draft
+## Timing Markers (ADR-006)
 
-The existing diagram represents the distributed full-MVP path. For GP1 the proposed path is one local file → Fire inference → rule/evidence preparation → local event ingest/persistence → local operator UI. Confirm the instrumentation semantics with T4 ([#101](https://github.com/AIU-SoftWave/graduation-draft/issues/101)) and the E2E verification owner ([#110](https://github.com/AIU-SoftWave/graduation-draft/issues/110)) before changing the final diagram.
-
-| Marker | Proposed measurement boundary (same event_id correlation key) | Interval |
+| Marker | Locked boundary | Stage budget |
 |---|---|---|
-| `t0` | Capture/decode of the frame associated with the confirmed Fire trigger | Start of system pipeline; preserve independently labelled visible onset |
-| `t1` | Inference result for that frame available to the Fire rule | `t1 - t0`: capture/decoding-to-inference |
-| `t2` | Rule confirms Fire and the one JPEG is prepared for atomic ingest | `t2 - t1`: rule evaluation + evidence preparation |
-| `t3` | Backend accepts and durably persists the event and snapshot; event becomes available to UI | `t3 - t2`: API, DB and snapshot persistence (including retry if measured) |
-| `t4` | Operator UI has rendered the alert with its evidence | `t4 - t3`: publication/delivery and UI render |
+| T0 | Frame capture/decode | T0→T1 ~400–1200 ms |
+| T1 | Fire confirmed after temporal debounce and JPEG encoded | T1→T2 <20 ms |
+| T2 | AI sends HTTP POST | T2→T3 <50 ms |
+| T3 | Backend durably accepts event + JPEG and broadcasts SSE | T3→T4 <50 ms |
+| T4 | React EventSource receives event, renders alert card and fetches evidence | End of critical path |
 
-Report `t4 - t0` as the proposed system-pipeline measure and `t4 - onset` as full visible-onset-to-UI latency, with separately labelled onset mapped to playback time. Do not omit the temporal debounce wait from onset latency. Targets from #110: pipeline p95 < 1 s and full onset-to-UI p95 ≤ 5 s; they are acceptance targets, not measurements. Define clock-domain alignment (especially UI/client timestamps), event ID correlation and retry classification before collecting results. Keep trace timing in separate telemetry, not in the seven-field outbound `IStandardEvent`; T4 specifies exact headers and storage.
+**NFR-01:** p95(T4−T0) ≤5 s. Optional `X-Trace-T0`, `X-Trace-T1`, `X-Trace-T2` headers carry Unix epoch milliseconds. Backend stores timing separately in `event_telemetry` and reports T0→T3 p50/p95 via `GET /api/telemetry/latency`; T4 is client-side, correlated by `event_id`. These headers/telemetry are not public event fields.
 
-Once the contract is locked, update `critical-path.puml` and both rendered formats together; no actual timing results are asserted by the current source or this draft.
+[#110](https://github.com/AIU-SoftWave/graduation-draft/issues/110) separately targets pipeline p95 <1 s and independently labelled visible-onset-to-UI p95 ≤5 s. Map video onset to playback time, include debounce wait, align clock domains, report retries and missing trace timestamps separately. Stage budgets and targets are not observations.
 
-## Participants
+## Contract & Failure Paths
 
-| Participant | Lane | Role in this flow | Traces to |
-|---|---|---|---|
-| Existing CCTV / IP cameras | external | Source of live RTSP only; no new hardware | FR-01, MVP-C01 |
-| AI detection service | edge | YOLO + ByteTrack detections on site | FR-02 |
-| Edge backend | edge | Rule evaluation, event creation, buffered sync | FR-04, FR-26, FR-25, BR-07 |
-| Edge local store | edge | Buffers event + snapshot; survives offline periods | FR-07 |
-| Local edge UI | edge | Serves alerts on site when the central side is down | CR-06 |
-| Backend API | central | Receives sync, persists, serves operator endpoints, publishes events | FR-08, FR-09, FR-11 |
-| Events database | central | Structured event storage | FR-09 |
-| Snapshot store | central | One snapshot per alert | CR-02, FR-07 |
-| Operator web UI | central | Alert list (view-only) | FR-11 |
-| Supervisor | person | Reviews alerts and acts outside the system | CR-01, MVP-C12 |
-
-## Steps
-
-| # | Step | Requirement |
-|---|---|---|
-| 1 | Camera sends live RTSP feed to the AI detection service | FR-01, MVP-C01 |
-| 2 | Detection service emits tracks and detections | FR-02 |
-| 3 | Edge backend evaluates the configured rule set (access / housekeeping / fire) | FR-04, FR-26, FR-25, BR-07 |
-| 4 | Edge backend writes the event + one snapshot to the local store | FR-07, CR-02 |
-| 5 | Edge backend syncs the event + snapshot to the Backend API (buffered; tolerates offline) | FR-08 |
-| 6 | Backend API persists the snapshot | FR-09 |
-| 7 | Backend API persists the event | FR-09 |
-| 8 | Operator web UI fetches alerts | FR-11 |
-| 9 | Backend API returns alerts + snapshot reference | FR-09, FR-11 |
-| 10 | Operator web UI shows the alert; the Supervisor reviews it view-only | CR-01, MVP-C12 |
-
-## Offline branch (`alt`)
-
-When the central side is unreachable:
-
-- Events and snapshots stay in the **Edge local store**; nothing is lost.
-- The **Local edge UI** serves alerts on site over the site LAN.
-- The Edge backend retries and flushes to the Backend API when the link returns.
-
-This is why the edge lane keeps a local store and a local UI, and why the container diagram routes all edge↔central traffic through the Backend API.
-
-## Notes & assumptions
-
-- **Config is a precondition, not a step:** cameras, zones and rule sets are synced in advance from the Backend API (FR-19, BR-07). Configuration sync is not part of this flow.
-- **Latency target:** p95 5 s pending confirmation (NFR-01, Open #2).
-- **Logical time order only** — no numeric timing is asserted on the diagram (the target is unconfirmed).
-- **No action record:** the Supervisor acts outside the system (MVP-C12); no confirmation/dismissal messages appear.
-
-## Intentionally not in this diagram
-
-- External-tools publication through the standard event interface (FR-08, NFR-10) — a separate integration flow.
-- Configuration-sync sequence (FR-19) — precondition shown as a note only.
-- Risk dashboard aggregation (FR-14) — separate read path.
+- Before detection, pull `GET /api/config/runtime`; versioned config changes push `POST /internal/config`. Browser subscribes to `GET /api/events/stream` through Nginx.
+- AI creates one annotated JPEG (≤1280×720, Q80) and the seven-field JSON event, persists pending work locally, then sends multipart `POST /api/events` (`event` and `snapshot`).
+- Backend returns 201 after new durable acceptance; publishes SSE once. Duplicate `event_id` returns 200 without duplicate SSE; 400 is invalid input (not a transient retry). On transient failures/lost acknowledgement retain the same event and evidence for idempotent retry.
+- Browser fetches `GET /api/snapshots/{event_id}.jpg`, renders view-only alert; Supervisor responds outside the platform. The separate static reference frame for IT ROI setup is not part of an alert.
+- Traceability: FR-01, FR-07–09, FR-11, FR-19, FR-25, OPR-01, NFR-01, NFR-10, MVP-C03/12/13.
 
 ## Render
 

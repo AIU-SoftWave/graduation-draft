@@ -1,67 +1,72 @@
 @startuml
 hide footbox
-title Sequence - Critical path: violation to alert (MVP)
-
+title GP1 | Fire critical path and T0-T4 instrumentation
 skinparam backgroundColor #FFFFFF
 skinparam shadowing false
-skinparam defaultTextAlignment center
+skinparam defaultFontName Segoe UI
+skinparam sequenceArrowColor #334155
+skinparam sequenceParticipantBorderColor #1D4ED8
+skinparam sequenceParticipantBackgroundColor #EFF6FF
+skinparam sequenceLifeLineBorderColor #94A3B8
 skinparam noteBackgroundColor #FFF8E1
-skinparam noteBorderColor #FFB300
-skinparam sequenceArrowColor #455A64
-skinparam sequenceParticipantBorderColor #607D8B
-skinparam sequenceParticipantBackgroundColor #ECEFF1
-skinparam sequenceLifeLineBorderColor #90A4AE
-skinparam sequenceGroupBorderColor #607D8B
-skinparam sequenceGroupBackgroundColor #FAFAFA
-skinparam sequenceGroupHeaderFontColor #37474F
-skinparam actorBorderColor #607D8B
-skinparam actorBackgroundColor #ECEFF1
-skinparam participant<<edge>>BackgroundColor #E3F2FD
-skinparam participant<<central>>BackgroundColor #ECEFF1
-skinparam participant<<external>>BackgroundColor #E0E0E0
+skinparam noteBorderColor #D97706
 
-participant "Existing CCTV /\nIP cameras" as CAM <<external>>
-participant "AI detection service\n(YOLO + ByteTrack)" as DET <<edge>>
-participant "Edge backend\n(rules + local API)" as EB <<edge>>
-database "Edge local store" as ES <<edge>>
-participant "Local edge UI" as EUI <<edge>>
-participant "Backend API" as API <<central>>
-database "Events database" as EDB <<central>>
-database "Snapshot store" as SNAP <<central>>
-participant "Operator web UI" as UI <<central>>
+participant "Authorized\nlocal .mp4" as FILE
+participant "ai-detector\nFire pipeline" as AI
+database "SQLite\nretry buffer" as BUF
+participant "backend" as API
+database "Private\nJPEG volume" as SNAP
+database "postgres" as DB
+participant "web / React\noperator UI" as UI
 actor Supervisor as SUP
 
-== Violation detected and buffered at the edge ==
-CAM -> DET : live RTSP feed\n[FR-01, MVP-C01]
-DET -> EB : tracks and detections\n[FR-02]
-EB -> EB : evaluate configured rule set\naccess / housekeeping / fire\n[FR-04, FR-26, FR-25, BR-07]
-EB -> ES : write event + one snapshot\n[FR-07, CR-02]
+== Ready: config and SSE ==
+AI -> API : GET /api/config/runtime
+API --> AI : Versioned runtime config
+UI -> API : GET /api/events/stream (via Nginx)
+note over AI,UI
+  IConfigSync also pushes POST /internal/config on save.
+  One authorized input; SSE connection established.
+end note
 
-== Sync to the central side and alert review ==
-alt central side reachable (normal)
-  EB -> API : buffered sync: event + snapshot
-  API -> SNAP : persist snapshot\n[FR-09]
-  API -> EDB : persist event\n[FR-09]
-  UI -> API : fetch alerts\n[FR-11]
-  API --> UI : alert + snapshot reference
-  UI --> SUP : show alert (view-only)\n[CR-01, MVP-C12]
-else central side unreachable (offline)
-  EB -> ES : events stay buffered
-  EUI -> EB : read local alerts\n[site LAN]
-  EB --> EUI : local alert view
+== Detect and prepare evidence ==
+AI -> AI : T0 | capture / decode
+AI -> FILE : Read next frames
+FILE --> AI : RGB frame data
+AI -> AI : inference + configured temporal debounce\nconfidence / ROI / smoke policy / cooldown
+AI -> AI : T1 | confirmed Fire + encoded JPEG
+AI -> BUF : Persist pending event + one JPEG
+AI -> AI : T2 | HTTP POST send
+AI -> API : POST /api/events (multipart event + snapshot)\nX-Trace-T0/T1/T2 (epoch ms, optional)
+alt new valid event
+  API -> SNAP : Persist one JPEG
+  API -> DB : Persist event + separate event_telemetry
+  API -> API : T3 | durable acceptance + SSE broadcast
+  API --> UI : SSE: seven-field event
+  API --> AI : 201 Created
+  AI -> BUF : Acknowledge pending event
+  UI -> API : GET /api/snapshots/{event_id}.jpg
+  API -> SNAP : Read private JPEG
+  SNAP --> API : JPEG
+  API --> UI : JPEG evidence
+  UI -> UI : T4 | EventSource receive + alert card render\n+ evidence fetch complete
+  UI --> SUP : View-only Fire alert
+else duplicate event_id
+  API --> AI : 200 OK (existing event; no duplicate SSE)
+  AI -> BUF : Acknowledge pending event
+else invalid request
+  API --> AI : 400 Bad Request (no automatic retry)
+else transient failure / lost response
+  AI -> BUF : Retain same pending event + JPEG
+  note over AI,API
+    Retry after recovery with same event_id.
+    If already committed, duplicate path returns 200.
+  end note
 end
-
-note right of EB
-  Config (cameras, zones, rule sets)
-  is synced in advance from the
-  Backend API - not part of this flow.
-  [FR-19, BR-07]
-end note
-
-note over API, EDB
-  Latency target: p95 5 s pending
-  confirmation [NFR-01, Open #2].
-  No action record is kept [MVP-C12].
-end note
-
+legend bottom
+  T0-T1 ~400-1200 ms | T1-T2 <20 ms | T2-T3 <50 ms | T3-T4 <50 ms (stage budgets)
+  NFR-01: p95(T4-T0) <= 5 s. Server telemetry T0-T3; UI T4 correlated via event_id.
+  Issue 110 separately measures visible onset-to-UI (p95 <= 5 s) and pipeline p95 < 1 s.
+  Targets, not measurements. No trace fields in the seven-field event; no automated response.
+endlegend
 @enduml

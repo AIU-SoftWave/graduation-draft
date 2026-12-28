@@ -11,18 +11,23 @@ PlantUML diagram sets for the **AI-Powered Industrial Safety & Surveillance Syst
 | — | [`interfaces.md`](./interfaces.md) | **UML Interface Catalog & Contract Spec** | Unified contract specification for all Level 0, Level 1, and Level 2 interfaces, MVP payload schemas, and Open Items traceability |
 | 01 | [`01-use-case/`](./01-use-case/README.md) | Use Case (Goal Level) | 2 MVP users (Supervisor, IT/Maintenance) + external systems; 4 use cases (`UC-M1`–`UC-M4`); MVP-only |
 | 02 | [`02-system-context/`](./02-system-context/README.md) | **Level 0 — System Context (UML 2.x)** | Platform as one `<<system>>` box with boundary ports & provided/required interfaces; cameras in (`IRtspStream`), external tools out (`IStandardEvent`) |
-| 03 | [`03-containers/`](./03-containers/README.md) | **Level 1 — Containers (UML 2.x)** | Three deployment views: Edge/Cloud split, Cloud-based, and Fog; events DB, snapshot store, backend, and UIs wired via `-(0-` ball-and-socket connectors |
+| 03 | [`03-containers/`](./03-containers/README.md) | **Level 1 — Containers (UML 2.x)** | GP1 single-device view plus three full-MVP topology references: Edge/Cloud split, Cloud-based, and Fog; events DB, snapshot store, backend, and UIs wired via `-(0-` ball-and-socket connectors |
 | 04 | [`04-components/`](./04-components/README.md) | **Level 2 — Components (UML 2.x)** | Internal component decompositions of the Edge Node (`edge-node-components.puml`) and Central Backend API (`backend-api-components.puml`) |
-| 05 | [`05-sequence/`](./05-sequence/README.md) | Sequence — Critical Path | Violation-to-alert flow: camera → detection → edge rules → buffer → Backend API → UI, including offline branch (`NFR-01` target pending) |
-| 06 | [`06-deployment/`](./06-deployment/README.md) | Deployment Topologies | Edge–cloud, fog computing, and cloud-based topology diagrams plus a one-glance comparison card (Open item #8 TBD) |
+| 05 | [`05-sequence/`](./05-sequence/README.md) | Sequence — Critical Path | GP1 Fire alert: local video → detection → durable ingest → SSE → UI; locked T0–T4 latency markers |
+| 06 | [`06-deployment/`](./06-deployment/README.md) | Deployment Topologies | GP1 four-container deployment; accepted Edge–Cloud full-MVP reference and historical alternatives |
 
 **Source of truth for the current set:** [`docs/01-requirements/requirements.md`](../01-requirements/requirements.md). The diagrams draw **MVP-only features** — deferred capabilities (assistant, alert actions, live/replay feeds, audit reports, RBAC, demo replay) are documented in each README as text, not drawn.
 
-## GP1 Physical Mapping — T4 Review Pending
+## GP1 Architecture — T4 Contract Lock
 
-The three existing topology views represent the full MVP design alternatives, not the GP1 as-built system. GP1 runs Fire-only on one local device from one authorized direct-file input. The [container mapping](./03-containers/README.md#gp1-single-device-physical-mapping--draft) and [deployment mapping](./06-deployment/README.md#gp1-single-device-physical-mapping--draft) describe the planned co-location; [timing markers](./05-sequence/README.md#gp1-stage-latency-markers--draft) define the proposed measurement points for review with T4 ([#101](https://github.com/AIU-SoftWave/graduation-draft/issues/101)) and E2E ([#110](https://github.com/AIU-SoftWave/graduation-draft/issues/110)).
+T4 was accepted in [#119](https://github.com/AIU-SoftWave/graduation-draft/pull/119) ([#101](https://github.com/AIU-SoftWave/graduation-draft/issues/101)). The GP1 views follow the accepted ADR-001/002/003/006 and OpenAPI contract: Fire-only, one direct local RGB file and zone-only risk, with four Compose containers on one workstation. These are design artifacts, not an as-built or performance claim.
 
-The existing canonical L0, L1 and L2 contract names are preserved; RTSP, risk views and shift/crew scheduling are deferred in GP1, rather than renamed or removed from the full-MVP catalog. Update final UML sources and paired PNG/SVG renders after the actual T4 contract lock.
+- [L0 GP1 context](./02-system-context/system-context-gp1.puml), [PNG](./02-system-context/rendered/system-context-gp1.png), [SVG](./02-system-context/rendered/system-context-gp1.svg).
+- [L1 GP1 containers](./03-containers/container-gp1.puml), [PNG](./03-containers/rendered/container-gp1.png), [SVG](./03-containers/rendered/container-gp1.svg).
+- [GP1 critical path](./05-sequence/README.md) with T0–T4; E2E results belong to [#110](https://github.com/AIU-SoftWave/graduation-draft/issues/110).
+- [GP1 deployment](./06-deployment/deployment-gp1.puml), [PNG](./06-deployment/rendered/deployment-gp1.png), [SVG](./06-deployment/rendered/deployment-gp1.svg).
+
+The canonical L0/L1 boundary ports remain identical: `IAlertView`, `IRiskView`, `IPlatformConfig`, `IRtspStream` (logical name; direct file in GP1), `IStandardEvent`. The existing L2 decompositions are full-MVP references, not separate GP1 services; see the [L1 mapping](./03-containers/README.md#gp1-single-device-mapping) and [L2 mapping](./04-components/README.md#gp1-responsibility-mapping). Live RTSP, shift/crew risk and distributed local site operations remain GP2. The original topology comparison diagrams retain their historical scope; accepted T4 contracts are authoritative over earlier draft notes.
 
 ## Conventions & Rendering
 

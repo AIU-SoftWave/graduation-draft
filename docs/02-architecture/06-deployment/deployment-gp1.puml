@@ -1,0 +1,66 @@
+@startuml
+top to bottom direction
+skinparam componentStyle uml2
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #334155
+skinparam nodesep 35
+skinparam ranksep 70
+skinparam component {
+  BackgroundColor #EFF6FF
+  BorderColor #1D4ED8
+  BackgroundColor<<external>> #F1F5F9
+  BorderColor<<external>> #475569
+}
+skinparam port {
+  BackgroundColor #FFFFFF
+  BorderColor #1E3A8A
+}
+skinparam note {
+  BackgroundColor #FFF8E1
+  BorderColor #D97706
+}
+skinparam database {
+  BackgroundColor #F1F5F9
+  BorderColor #334155
+}
+skinparam nodeBorderColor #1D4ED8
+skinparam nodeBackgroundColor #F8FAFC
+title GP1 | Single-device Docker Compose deployment
+node "One local workstation / laptop" as host <<device>> {
+  artifact "data/videos/\nAuthorized RGB .mp4 (read-only)" as video
+  artifact "data/weights/\nApproved model (read-only)" as weights
+  node "Docker Compose (private service network)" as compose {
+    node "ai-detector\nPython / OpenCV / YOLO pipeline\nshm_size: 2gb" as ai <<executionEnvironment>> {
+      database "SQLite\nDurable retry buffer" as buf
+    }
+    node "backend\nASP.NET Core / EF Core" as api <<executionEnvironment>> {
+      artifact "LocalSnapshotStore" as store
+    }
+    node "postgres\nPostgreSQL" as pg <<executionEnvironment>> {
+      database "Events / config / telemetry" as db
+    }
+    node "web\nNginx, React + Vite + TS + Tailwind\n/api/* reverse proxy, SSE non-buffered" as web <<executionEnvironment>>
+  }
+  artifact "Private backend volume\n/data/snapshots/{camera_id}/{event_id}.jpg\n/data/reference-frames/{camera_id}.jpg" as jpeg
+  artifact "Persistent PostgreSQL volume" as pgvol
+  component "Same-device browser\nSupervisor / IT" as browser
+  component "Optional local read-only\nevent consumer" as ext
+}
+ai --> video : read only
+ai --> weights : read only
+ai <--> api : Event POST / config pull and push
+web --> api : HTTP / SSE proxy
+browser --> web : local HTTP / SSE
+ext --> web : GET /api/events
+api --> pg : EF Core / Npgsql
+store --> jpeg : private local storage
+db --> pgvol : durable data
+legend bottom
+  CPU-safe baseline; optional NVIDIA GPU override: infra/docker-compose.gpu.yml (Linux / WSL2).
+  Four containers only; no MinIO, RTSP server, MediaMTX or cloud dependency in GP1.
+  Model and video are authorized local inputs, never committed to Git.
+  GP2: live RTSP, site validation, distributed Edge-Cloud split and expanded services.
+endlegend
+@enduml
