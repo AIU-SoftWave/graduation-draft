@@ -22,14 +22,14 @@ The reference tables below summarize full-MVP component responsibilities across 
 
 The detector, Fire Rule Set and Event Sync Worker are responsibilities within `ai-detector` in GP1; `IDetectionIngest` and `IRuleConfig` become internal handoffs, not new network APIs. Separate site UI/`ILocalSiteOps`, shift/crew, access and housekeeping remain GP2. Implementation-level L2 detail should evolve alongside code; no speculative new L2 diagrams are required for this high-level GP1 deliverable.
 
-## UML 2.x Notation
+## UML 2.5 Notation
 
-All diagrams in this directory use native UML 2.x PlantUML notation (`skinparam componentStyle uml2`):
+Diagrams in this directory follow the **Draw.io UML 2.5 (`.drawio.svg`)** standard (added JIT alongside `#106`/`#107` code PRs):
 
-- **Boundary ports (`portin` / `portout`):** Every interface crossing a `<<container>>` boundary attaches to a square port on the container border.
-- **Assembly connectors (`-(0-` / `-0)-`):** Ball-and-socket connectors with the socket `(` on the requiring consumer and the lollipop `O` on the providing service or store.
-- **Internal delegation (`--`):** Solid lines bind boundary ports directly to the internal components that realize or consume them.
-- **Black-box discipline:** Interfaces are modeled as assembly connectors rather than component boxes; owned tables and object collections are listed inside `<<database>>` labels.
+- **Boundary ports:** Every interface crossing a `<<container>>` boundary attaches to a white/blue port square on the container border.
+- **Assembly connectors:** Ball-and-socket lollipop (`O`) / socket (`(`) connectors with the socket on the requiring consumer and the lollipop on the providing service or store, using strict 90° orthogonal routing.
+- **Internal delegation:** Solid orthogonal lines bind boundary ports directly to the internal components that realize or consume them.
+- **Black-box discipline:** Interfaces are modeled as ball-and-socket connectors rather than fake component boxes; owned tables and object collections are listed inside `<<database>>` labels.
 
 ---
 

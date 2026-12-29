@@ -242,7 +242,7 @@ These eleven interfaces wire internal containers inside the Level 1 Container ar
 
 These fourteen internal component interfaces appear inside the Level 2 Component diagrams under `docs/02-architecture/04-components/`.
 
-### C.1 Edge Node (`04-components/edge-node-components.puml`)
+### C.1 Edge Node / AI Detection Service (Level 2 — JIT with `#106`)
 
 Boundary interfaces exposed/required on the Edge Node container: `IRtspStream` (required in), `ILocalEdgeAPI` (provided), `IConfigSync` (provided), `ILocalBuffer` (required out), `IEventSync` (required out).
 
@@ -255,7 +255,7 @@ Boundary interfaces exposed/required on the Edge Node container: `IRtspStream` (
 | `IFireRule` | `Local API & Rule Dispatcher` → `Fire Rule Set` | Evaluates visible fire detections for immediate high-priority alerting (`fire` events); validated first due to highest false-positive risk (`MVP-C09`). | `FR-25`, `MVP-C09` |
 | `IRuleConfig` | `Local API & Rule Dispatcher`, `Access Rule Set`, `Housekeeping Rule Set`, `Fire Rule Set` → `Config Manager` | Supplies active camera definitions, zone polygons, and service rule-set parameters at runtime, reloaded dynamically upon `IConfigSync` or local config updates without code changes or core modifications. | `BR-07`, `MVP-C08`, `NFR-09` |
 
-### C.2 Central Backend API (`04-components/backend-api-components.puml`)
+### C.2 Central Backend API (Level 2 — JIT with `#107`)
 
 Boundary interfaces exposed/required on the `Backend API` container: `IOperatorAPI` (provided), `IEventSync` (provided), `IStandardEvent` (provided), `IConfigSync` (required out), `IEventPersistence` (required out), `ISnapshotPersistence` (required out).
 

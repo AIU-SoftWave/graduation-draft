@@ -35,4 +35,4 @@ CPU-safe baseline; optional GPU override `infra/docker-compose.gpu.yml` for NVID
 
 ## Diagram Standard
 
-Authored in **Draw.io UML 2.5 (`.drawio.svg`)** in Phase 2 ([#123](https://github.com/AIU-SoftWave/graduation-draft/issues/123)) using formal 3D UML deployment nodes (`<<device>>`, `<<executionEnvironment>>`, `<<container>>`). Evolves from GP1 1-host Compose to GP2 Edge–Cloud split when distributed edge deployment lands.
+Authored in **Draw.io UML 2.5 (`.drawio.svg`)** in Phase 2 ([#123](https://github.com/AIU-SoftWave/graduation-draft/issues/123)) using formal 3D UML deployment nodes (`<<device>>`, `<<executionEnvironment>>`) with project-stereotyped `<<container>>` runtime units. Evolves from GP1 1-host Compose to GP2 Edge–Cloud split when distributed edge deployment lands.

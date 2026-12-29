@@ -119,7 +119,8 @@ def check_drawio_diagrams() -> tuple[int, list[str]]:
         except ET.ParseError as exc:
             errors.append(f"Malformed Draw.io SVG XML in {rel}: {exc}")
             continue
-        if not root.tag.endswith("svg"):
+        local_tag = root.tag.rsplit("}", 1)[-1]
+        if local_tag != "svg":
             errors.append(f"Draw.io SVG root is not <svg> in {rel}")
             continue
         content_attr = root.attrib.get("content", "")

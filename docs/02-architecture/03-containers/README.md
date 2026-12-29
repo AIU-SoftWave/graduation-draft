@@ -24,13 +24,13 @@ The [accepted T4 contracts](https://github.com/AIU-SoftWave/graduation-draft/pul
 
 ## Notation
 
-Rendered in strict native **UML 2.x** (`skinparam componentStyle uml2`, PlantUML `1.2023+`, zero C4-PlantUML includes):
+Authored in **Draw.io UML 2.5 (`.drawio.svg`)** (scheduled in Phase 2 of [#123](https://github.com/AIU-SoftWave/graduation-draft/issues/123)):
 
 - **`<<system>>` boundary component** wraps the system under design; actors and `<<external>>` systems sit outside.
-- **Boundary ports (`portin` / `portout`)** appear as navy-bordered white squares on the `<<system>>` boundary — every actor or external system crossing attaches to a port, and internal delegation wires (`--`) connect each port to its owning container.
+- **Boundary ports** appear as white/blue squares on the `<<system>>` boundary — every actor or external system crossing attaches to a port, and internal delegation wires connect each port to its owning container.
 - **Stereotyped containers:** `<<service>>` for backend/AI services, `<<webapp>>` for browser UIs, `<<database>>` for owned data stores, and `<<external>>` for external systems.
 - **Deployment tier packages** group containers by placement tier (historical alternatives).
-- **Lollipops (`O`), sockets (`(`), and ball-and-socket assembly connectors (`-(0-` / `-0)-`)** name every canonical interface (see [`../interfaces.md`](../interfaces.md)), with the socket on the requiring (consumer) side and the ball on the providing side.
+- **Lollipops (`O`), sockets (`(`), and ball-and-socket assembly connectors** name every canonical interface (see [`../interfaces.md`](../interfaces.md)), with the socket on the requiring (consumer) side and the ball on the providing side using strict 90° orthogonal routing.
 - Edge/fog containers never talk to the central databases directly: all edge/fog↔central traffic goes through the Backend API (`IEventSync` / `IConfigSync`).
 
 ## View 1 — Edge/cloud split
