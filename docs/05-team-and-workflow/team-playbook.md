@@ -2,7 +2,7 @@
 
 [← Team Hub](./README.md) | [Team Roster](./roster.md) | [Contributing Guide](../../CONTRIBUTING.md) | [Delivery Board (Project #14)](https://github.com/orgs/AIU-SoftWave/projects/14)
 
-Real engineering teams do not fail because they lack talent — they fail because of unclear ownership, 1-person bottlenecks, undocumented contracts, and giant unreviewable PRs. This playbook is the single guide for how our **6 engineers (2 AI + 4 SWE)** organize, plan, and ship from Sprint 0 through final defense.
+Real engineering teams do not fail because they lack talent — they fail because of unclear ownership, 1-person bottlenecks, undocumented contracts, and giant unreviewable PRs. This playbook is the single guide for how our **6 engineers (3 AI + 3 SWE)** organize, plan, and ship from Sprint 0 through final defense.
 
 ---
 
@@ -83,6 +83,8 @@ Our delivery board is **[AIU-SoftWave — Delivery Board (Project #14)](https://
 ---
 
 ## 4. Contract-First Parallel Work & Just-In-Time Diagrams
+
+For GP1, both teams converge on the single-device, one-video-feed Fire demonstrator; full-MVP services and live RTSP are GP2 extensions. Follow the [semester scope](../01-requirements/requirements.md#11-semester-delivery-scope) and the T4 contract/ADR lock before finalizing architecture or implementing stack-specific integrations.
 
 - **Mock across boundaries:** Lock [`docs/02-architecture/interfaces.md`](../02-architecture/interfaces.md) in `M1` so the AI Team and Software Team code in parallel in `M2` using mock payloads/RTSP loops — never wait for one team to finish before the other starts.
 - **Just-In-Time UML diagrams (never Big Design Up Front):**

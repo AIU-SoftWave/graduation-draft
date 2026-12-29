@@ -11,6 +11,22 @@ Native UML 2.x internal component decompositions for the MVP runtime containers.
 **Canonical interface contracts:** [`../interfaces.md`](../interfaces.md).  
 **Parent container views:** [`../03-containers/README.md`](../03-containers/README.md).
 
+## GP1 Responsibility Mapping
+
+The existing Level 2 sources below decompose the full-MVP edge/central design, not four GP1 Docker containers. The [accepted T4 contracts](https://github.com/AIU-SoftWave/graduation-draft/pull/119) and [GP1 L1 view](../03-containers/container-gp1.puml) map those responsibilities as follows; earlier draft placement notes below are historical.
+
+| GP1 interface | L2 responsibility / mapping |
+|---|---|
+| `IRtspStream` | Ingestion component; direct local file in GP1, live RTSP in GP2 |
+| `IAlertView` / `IRiskView` / `IPlatformConfig` | Operator UI delegates to `IOperatorAPI`; Fire alert SSE `GET /api/events/stream` plus recent-list recovery, zone risk and config only |
+| `IEventSync` / `ILocalBuffer` | Event Sync Worker and persistent SQLite + pending JPEG volume owned by `ai-detector`; backend Event Sync Receiver accepts multipart event + JPEG idempotently |
+| `IConfigSync` | Config Service and AI config manager; push `POST /internal/config`, pull `GET /api/config/runtime` at startup/reconnect |
+| `IEventPersistence` | Event Repository → PostgreSQL, backend only; separate telemetry |
+| `ISnapshotPersistence` | Snapshot Storage Client → backend `LocalSnapshotStore` private volume |
+| `IStandardEvent` | Standard Event Publisher; external read-only `GET /api/events` with seven-field JSON |
+
+The detector, Fire Rule Set and Event Sync Worker are responsibilities within `ai-detector` in GP1; `IDetectionIngest` and `IRuleConfig` become internal handoffs, not new network APIs. Separate site UI/`ILocalSiteOps`, shift/crew, access and housekeeping remain GP2. Implementation-level L2 detail should evolve alongside code; no speculative new L2 diagrams are required for this high-level GP1 deliverable.
+
 ## UML 2.x Notation
 
 All diagrams in this directory use native UML 2.x PlantUML notation (`skinparam componentStyle uml2`):

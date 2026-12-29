@@ -18,6 +18,10 @@
 
 ---
 
+## GP1 Contract Baseline
+
+The locked T4 OpenAPI ([`openapi-mvp.yaml`](./openapi-mvp.yaml)) and accepted ADRs ([`ADR-001`](../03-decisions/adr-001-deployment-topology.md), [`ADR-002`](../03-decisions/adr-002-evidence-and-privacy.md), [`ADR-003`](../03-decisions/adr-003-config-and-shift-model.md), [`ADR-006`](../03-decisions/adr-006-tech-stack-and-latency.md)) from [#119](https://github.com/AIU-SoftWave/graduation-draft/pull/119) govern the GP1 baseline alongside the [semester scope](../01-requirements/requirements.md#11-semester-delivery-scope), [L1 mapping](./03-containers/README.md#gp1-single-device-mapping), [critical path and publication recovery](./05-sequence/README.md), and camera schema below. The distributed topology descriptions remain full-MVP / GP2 references; GP1 uses direct-file input, zone-only risk, four containers, and read-only external event polling.
+
 ## 1. Overview & UML 2.x Reading Guide
 
 All architecture diagrams in this repository use native **UML 2.x** notation (`skinparam componentStyle uml2` in PlantUML `1.2023+`, tested on `1.2026.10`) across three structural zoom levels:
@@ -47,12 +51,12 @@ All architecture diagrams in this repository use native **UML 2.x** notation (`s
 
 | Interface | Level(s) | Provider | Consumer(s) | Protocol / Transport | BRD Traceability |
 | --- | --- | --- | --- | --- | --- |
-| `IAlertView` | L0, L1 | Platform (`Operator Web UI`) | `Supervisor` | HTTPS / Web UI (real-time push/poll) | `FR-11`, `CR-01`, `CR-02`, `MVP-C12`, `Open #4`, `Open #11` |
+| `IAlertView` | L0, L1 | Platform (`Operator Web UI`) | `Supervisor` | HTTPS / Web UI (SSE via `IOperatorAPI`) | `FR-11`, `CR-01`, `CR-02`, `MVP-C12`, `Open #4`, `Open #11` |
 | `IRiskView` | L0, L1 | Platform (`Operator Web UI`) | `Supervisor` | HTTPS / Web UI | `FR-12`, `FR-14`, `CR-03`, `CR-04`, `BR-05`, `Open #5`, `Open #12` |
 | `IPlatformConfig` | L0, L1 | Platform (`Operator Web UI`) | `IT / Maintenance` | HTTPS / Web UI | `FR-01`, `FR-19`, `CR-06`, `CR-08`, `BR-07`, `Open #6` |
 | `ILocalSiteOps` | L1 (Edge & Fog) | Platform (`Local Edge UI` / `Local Site UI`) | `IT / Maintenance` (and site staff) | HTTP / Site LAN (offline fallback; Edge & Fog) | `CR-06`, `FR-19`, `Open #6`, `Open #8` |
 | `IRtspStream` | L0, L1, L2 | `Existing CCTV / IP Cameras <<external>>` *(GP1: local `.mp4` file per `ADR-001`)* | Platform (`AI Detection Service` / `Ingestion Gateway` / `Edge Capture Agent`) | Direct `.mp4` (`source_type: mp4_file`, GP1) / Live RTSP (`rtsp`, GP2) | `FR-01`, `BR-02`, `MVP-C01`, `Open #10` |
-| `IStandardEvent` | L0, L1, L2 | Platform (`Backend API`) | `External Alarm / Dashboard / Reporting Tools <<external>>` | HTTP/JSON Push (Webhook) or Poll API | `CR-12`, `FR-07`, `FR-08`, `NFR-10`, `BR-09`, `MVP-C03`, `Open #13` |
+| `IStandardEvent` | L0, L1, L2 | Platform (`Backend API`) | `External Alarm / Dashboard / Reporting Tools <<external>>` | Read-only HTTP/JSON Poll API (`GET /api/events`, GP1) / Webhook (GP2) | `CR-12`, `FR-07`, `FR-08`, `NFR-10`, `BR-09`, `MVP-C03`, `Open #13` |
 | `IFrameIngest` | L1 | `AI Detection Service` | `Ingestion Gateway` (Cloud) / `Edge Capture Agent` (Fog) | Internal RPC / Site LAN frame stream | `FR-01`, `FR-02` |
 | `IDetectionIngest` | L1, L2 | `Edge Backend` (Edge) / `Fog Backend` (Fog) / `Backend API` (Cloud) | `AI Detection Service` | Local IPC / Internal HTTP/gRPC | `FR-02`, `FR-04`, `FR-25`, `FR-26` |
 | `ICaptureControl` | L1 | `Edge Capture Agent` (Fog only) | `Fog Backend` | HTTP/RPC over Site LAN | `FR-01`, `FR-07`, `BR-07` |
@@ -138,7 +142,7 @@ Five interfaces cross the deployment-agnostic `<<system>>` boundary in Level 0 (
 
 ### A.6 `IStandardEvent`
 - **Role:** Provided by Platform (`Backend API`) → Required by `External Alarm / Dashboard / Reporting Tools <<external>>` (`portout` exposing provided lollipop).
-- **Transport:** HTTP/JSON push (webhook/callback) and/or polling endpoint.
+- **Transport:** GP1 read-only HTTP/JSON polling at `GET /api/events` (seven fields per item); webhook/callback remains a GP2 option. Operator SSE is `IOperatorAPI` at `GET /api/events/stream`, not the GP1 external consumer transport.
 - **Contract:** Standard outbound safety event stream exposing structured MVP events containing `event_id`, `event_type` (`access` | `housekeeping` | `fire`), `timestamp`, `camera_id`, `zone_id`, `source`, and `snapshot_ref` (see §6.1).
 - **MVP Guardrails:**
   - **Outbound safety events only** — strictly forbids autonomous access denial, PLC/machinery shutdown, or closed-loop actuation (`BR-09`, `MVP-C03`).
@@ -190,7 +194,7 @@ These eleven interfaces wire internal containers inside the Level 1 Container di
 ### B.6 `ILocalBuffer`
 - **Provider:** `Edge Local Store` (Edge) / `Fog Local Store` (Fog) · **Consumer:** `Edge Backend` / `Fog Backend`.
 - **Topologies:** Edge/Cloud split, Fog.
-- **Transport:** Local persistent storage / embedded database / durable disk queue.
+- **Transport:** GP1 SQLite database and pending JPEGs on a persistent read/write AI Docker volume; GP2 local persistent storage / embedded database / durable disk queue.
 - **Contract:** Provides durable local append, ordered dequeue, and acknowledgment of structured safety events and their single alert snapshots so zero alerts are lost during central server or WAN outages; supports replay onto `IEventSync` upon reconnection.
 - **Traces to:** `FR-09`, `Open #8`.
 
@@ -288,6 +292,8 @@ Concrete field definitions are grounded directly in `requirements.md` (`FR-07`, 
 > **Explicitly omitted from the MVP event schema:** alert action/acknowledgement fields (`MVP-C12`), worker identity or facial-recognition attributes (`MVP-C02`, `Open #7`), video clip references (`MVP-C13`, `Open #10`), latency tracing timestamps (`X-Trace-T0..T2` stay in `event_telemetry`), and schema version envelopes (`Open #13`). Canonical GP1 example: [`sample-fire-event.json`](../../experiments/fire-detection/samples/sample-fire-event.json).
 
 ### 6.2 MVP Camera, Zone, Rule-Set & Shift Configuration Payload (`IPlatformConfig`, `IOperatorAPI`, `IConfigSync`, `IRuleConfig`)
+
+GP1 camera fields follow the T4 OpenAPI `CameraUpsert` / `Camera` schemas accepted in [#119](https://github.com/AIU-SoftWave/graduation-draft/pull/119): `name`, `source_type`, `source_uri` are required for upsert; `camera_id` may be supplied or generated; optional `fps_target` is 1–30 (default 5). Returned camera includes `camera_id` and `status` (`connecting`, `online`, `offline`, `failed`). Zones reference `camera_id`, not an extra `zone_ids[]` camera field. The conceptual ERD mirrors these fields.
 
 | Entity | Key Fields | Purpose | BRD Traceability |
 | --- | --- | --- | --- |

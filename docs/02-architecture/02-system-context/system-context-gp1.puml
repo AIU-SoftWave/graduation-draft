@@ -1,0 +1,63 @@
+@startuml
+left to right direction
+skinparam componentStyle uml2
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #334155
+skinparam nodesep 35
+skinparam ranksep 70
+skinparam component {
+  BackgroundColor #EFF6FF
+  BorderColor #1D4ED8
+  BackgroundColor<<external>> #F1F5F9
+  BorderColor<<external>> #475569
+}
+skinparam port {
+  BackgroundColor #FFFFFF
+  BorderColor #1E3A8A
+}
+skinparam note {
+  BackgroundColor #FFF8E1
+  BorderColor #D97706
+}
+skinparam database {
+  BackgroundColor #F1F5F9
+  BorderColor #334155
+}
+title Level 0 | GP1 Fire-only system context
+actor Supervisor as sup
+actor "IT / Maintenance" as it
+interface "IAlertView" as i_alert
+interface "IRiskView" as i_risk
+interface "IPlatformConfig" as i_cfg
+sup -[hidden]down- it
+component "<<system>>\nAI Safety & Surveillance\nPlatform (GP1)" as platform {
+  portin " " as p_alert
+  portin " " as p_risk
+  portin " " as p_cfg
+  portin " " as p_media
+  portout " " as p_evt
+}
+component "Authorized RGB .mp4\n(local controlled input)" as media <<external>>
+component "Optional event consumer\n(read-only)" as ext <<external>>
+sup --( i_alert
+i_alert -- p_alert
+sup --( i_risk
+i_risk -- p_risk
+it --( i_cfg
+i_cfg -- p_cfg
+media -0)- p_media : IRtspStream
+p_evt -0)- ext : IStandardEvent
+note bottom of platform
+  One workstation, Fire alerts + zone-only risk.
+  IRtspStream is the canonical media boundary:
+  direct mp4_file in GP1; live RTSP in GP2.
+  One JPEG per alert; no raw-video viewer, biometrics,
+  automated actuation or separate local site UI.
+end note
+legend bottom
+  Square = boundary port | ball = provided | socket = required
+  T4 accepted: ADR-001, ADR-002, ADR-003, ADR-006 | FR-01, FR-25, FR-11, FR-12, FR-19
+endlegend
+@enduml

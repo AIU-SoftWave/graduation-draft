@@ -1,61 +1,33 @@
-# Sequence Diagram — Critical Path (MVP)
+# GP1 Critical Path — Fire Alert Sequence (UML 2.x)
 
-Source: [`critical-path.puml`](./critical-path.puml) · Rendered: [`rendered/critical-path.png`](./rendered/critical-path.png) (also SVG)
+Source: [`critical-path.puml`](./critical-path.puml) · [PNG](./rendered/critical-path.png) · [SVG](./rendered/critical-path.svg).
 
-**Source of truth:** [`docs/01-requirements/requirements.md`](../../01-requirements/requirements.md). Shows the violation-to-alert path from the [container diagram](../03-containers/README.md): camera feed → detection → edge rules → local buffer → Backend API → operator interface, including the offline branch.
+The sequence follows the accepted T4 contract ([#119](https://github.com/AIU-SoftWave/graduation-draft/pull/119), ADR-006, ADR-002, ADR-003). The old distributed full-MVP sequence is retained in Git history. GP1 uses a direct authorized local video, one Fire rule, backend-owned persistence and same-device browser. It models intended behavior, not measured runtime results.
 
-## Participants
+## Timing Markers (ADR-006)
 
-| Participant | Lane | Role in this flow | Traces to |
-|---|---|---|---|
-| Existing CCTV / IP cameras | external | Source of live RTSP only; no new hardware | FR-01, MVP-C01 |
-| AI detection service | edge | YOLO + ByteTrack detections on site | FR-02 |
-| Edge backend | edge | Rule evaluation, event creation, buffered sync | FR-04, FR-26, FR-25, BR-07 |
-| Edge local store | edge | Buffers event + snapshot; survives offline periods | FR-07 |
-| Local edge UI | edge | Serves alerts on site when the central side is down | CR-06 |
-| Backend API | central | Receives sync, persists, serves operator endpoints, publishes events | FR-08, FR-09, FR-11 |
-| Events database | central | Structured event storage | FR-09 |
-| Snapshot store | central | One snapshot per alert | CR-02, FR-07 |
-| Operator web UI | central | Alert list (view-only) | FR-11 |
-| Supervisor | person | Reviews alerts and acts outside the system | CR-01, MVP-C12 |
-
-## Steps
-
-| # | Step | Requirement |
+| Marker | Locked boundary | Stage budget |
 |---|---|---|
-| 1 | Camera sends live RTSP feed to the AI detection service | FR-01, MVP-C01 |
-| 2 | Detection service emits tracks and detections | FR-02 |
-| 3 | Edge backend evaluates the configured rule set (access / housekeeping / fire) | FR-04, FR-26, FR-25, BR-07 |
-| 4 | Edge backend writes the event + one snapshot to the local store | FR-07, CR-02 |
-| 5 | Edge backend syncs the event + snapshot to the Backend API (buffered; tolerates offline) | FR-08 |
-| 6 | Backend API persists the snapshot | FR-09 |
-| 7 | Backend API persists the event | FR-09 |
-| 8 | Operator web UI fetches alerts | FR-11 |
-| 9 | Backend API returns alerts + snapshot reference | FR-09, FR-11 |
-| 10 | Operator web UI shows the alert; the Supervisor reviews it view-only | CR-01, MVP-C12 |
+| T0 | Frame capture/decode | T0→T1 ~400–1200 ms |
+| T1 | Fire confirmed after temporal debounce and JPEG encoded | T1→T2 <20 ms |
+| T2 | AI sends HTTP POST | T2→T3 <50 ms |
+| T3 | Backend durably accepts event + JPEG and broadcasts SSE | T3→T4 <50 ms |
+| T4 | React EventSource receives event, renders alert card and fetches evidence | End of critical path |
 
-## Offline branch (`alt`)
+**NFR-01:** p95(T4−T0) ≤5 s. Optional `X-Trace-T0`, `X-Trace-T1`, `X-Trace-T2` headers carry Unix epoch milliseconds. Backend stores timing separately in `event_telemetry` and reports T0→T3 p50/p95 via `GET /api/telemetry/latency`; T4 is client-side, correlated by `event_id`. These headers/telemetry are not public event fields.
 
-When the central side is unreachable:
+[#110](https://github.com/AIU-SoftWave/graduation-draft/issues/110) separately targets pipeline p95 <1 s and independently labelled visible-onset-to-UI p95 ≤5 s. Map video onset to playback time, include debounce wait, align clock domains, report retries and missing trace timestamps separately. Stage budgets and targets are not observations.
 
-- Events and snapshots stay in the **Edge local store**; nothing is lost.
-- The **Local edge UI** serves alerts on site over the site LAN.
-- The Edge backend retries and flushes to the Backend API when the link returns.
+## Contract & Failure Paths
 
-This is why the edge lane keeps a local store and a local UI, and why the container diagram routes all edge↔central traffic through the Backend API.
-
-## Notes & assumptions
-
-- **Config is a precondition, not a step:** cameras, zones and rule sets are synced in advance from the Backend API (FR-19, BR-07). Configuration sync is not part of this flow.
-- **Latency target:** p95 5 s pending confirmation (NFR-01, Open #2).
-- **Logical time order only** — no numeric timing is asserted on the diagram (the target is unconfirmed).
-- **No action record:** the Supervisor acts outside the system (MVP-C12); no confirmation/dismissal messages appear.
-
-## Intentionally not in this diagram
-
-- External-tools publication through the standard event interface (FR-08, NFR-10) — a separate integration flow.
-- Configuration-sync sequence (FR-19) — precondition shown as a note only.
-- Risk dashboard aggregation (FR-14) — separate read path.
+- Before detection, pull `GET /api/config/runtime`; versioned config changes push `POST /internal/config`. Browser subscribes to `GET /api/events/stream` through Nginx, then reads `GET /api/events?limit=200` to reconcile persisted alerts.
+- AI creates one annotated JPEG (≤1280×720, Q80) and the seven-field JSON event, persists pending work locally, then sends multipart `POST /api/events` (`event` and `snapshot`).
+- Backend returns 201 after new durable acceptance and SSE broadcast. Duplicate `event_id` returns 200 for the same stored event without another event row or JPEG. A 400 is invalid input (not a transient retry). On transient failures/lost acknowledgement retain the same event and evidence for idempotent retry.
+- **Publication recovery (internal design, no API changes):** commit a pending-publication marker in PostgreSQL in the same transaction as the accepted event and trace metadata, once its one JPEG is durable. Serialize publication attempts for each `event_id` in the backend. Broadcast the existing seven-field event; mark it dispatched and record T3 once only after successful server-side dispatch. Failed dispatch leaves the marker pending. On startup, retry, or stream reconnect recover only pending notifications. A duplicate of an already-dispatched event does not trigger a new publication. A crash after a broadcast but before its marker is committed can cause a repeated SSE frame; delivery is not exactly-once. React upserts by `event_id`, so events, evidence and visible alert cards are not duplicated. The marker records server publication, not client receipt; it is internal and never in the seven-field payload. No broker or additional container is introduced.
+- **Missed-delivery reconciliation:** the UI also reads `GET /api/events?limit=200` after subscribing, on reconnect and periodically, even if SSE remains connected. Merge SSE and polling results by `event_id`, retain the chronological view and fetch missing evidence. The locked API exposes only the recent 200 items, not an unlimited replay history; verify the expected alert rate/outage window in #110. Recovery timing and fault cases are measured separately; do not synthesize T3/T4 or claim healthy-path targets for recovered alerts.
+- Browser fetches `GET /api/snapshots/{event_id}.jpg`, renders view-only alert; Supervisor responds outside the platform. The separate static reference frame for IT ROI setup is not part of an alert.
+- **Acceptance scenarios for backend/web implementation and #110:** crash after commit before broadcast; crash after send before marking; lost 201 then duplicate 200; browser SSE reconnect and an open stream missing a notification; exactly one persisted event, one JPEG and one visible card for a given `event_id`. These are design/test requirements, not executed integration results.
+- Traceability: FR-01, FR-07–09, FR-11, FR-19, FR-25, OPR-01, NFR-01, NFR-10, MVP-C03/12/13.
 
 ## Render
 
