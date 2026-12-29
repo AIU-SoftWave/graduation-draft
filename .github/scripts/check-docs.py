@@ -6,6 +6,7 @@ Checks:
 2. Top-level directories in docs/ must follow numbered kebab-case (NN-slug) with only README.md as top-level file.
 3. Zero non-standard filenames under docs/ (strict lowercase kebab-case; README.md and TEMPLATE.md allowed).
 4. 100% PlantUML parity under docs/02-architecture/ (every .puml has rendered/<stem>.png and .svg).
+5. Valid Draw.io SVG diagrams under docs/02-architecture/ (every .drawio.svg is well-formed XML embedding mxfile).
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ from __future__ import annotations
 import re
 import sys
 import urllib.parse
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -104,11 +106,43 @@ def check_plantuml_parity() -> tuple[int, list[str]]:
     return len(pumls), errors
 
 
+def check_drawio_diagrams() -> tuple[int, list[str]]:
+    errors: list[str] = []
+    arch_dir = ROOT / "docs" / "02-architecture"
+    if not arch_dir.exists():
+        return 0, errors
+    drawios = sorted(arch_dir.rglob("*.drawio.svg"))
+    for svg_path in drawios:
+        rel = svg_path.relative_to(ROOT)
+        try:
+            root = ET.parse(svg_path).getroot()  # noqa: S314 - local repo SVG checked in CI
+        except ET.ParseError as exc:
+            errors.append(f"Malformed Draw.io SVG XML in {rel}: {exc}")
+            continue
+        local_tag = root.tag.rsplit("}", 1)[-1]
+        if local_tag != "svg":
+            errors.append(f"Draw.io SVG root is not <svg> in {rel}")
+            continue
+        content_attr = root.attrib.get("content", "")
+        if "<mxfile" not in content_attr:
+            errors.append(f"Missing embedded Draw.io <mxfile> content attribute in {rel}")
+            continue
+        try:
+            mx_root = ET.fromstring(content_attr)  # noqa: S314 - local repo XML checked in CI
+        except ET.ParseError as exc:
+            errors.append(f"Malformed embedded Draw.io <mxfile> XML in {rel}: {exc}")
+            continue
+        if mx_root.tag != "mxfile":
+            errors.append(f"Embedded Draw.io XML root is not <mxfile> in {rel}")
+    return len(drawios), errors
+
+
 def main() -> int:
     link_errors = check_broken_links()
     root_errors = check_numbered_docs_root()
     name_errors = check_docs_filenames()
     puml_count, puml_errors = check_plantuml_parity()
+    drawio_count, drawio_errors = check_drawio_diagrams()
 
     print(f"Broken relative links: {len(link_errors)}")
     for err in link_errors:
@@ -126,7 +160,17 @@ def main() -> int:
     for err in puml_errors:
         print(f"  - {err}")
 
-    total_errors = len(link_errors) + len(root_errors) + len(name_errors) + len(puml_errors)
+    print(f"Draw.io SVG hygiene: {drawio_count} .drawio.svg files, {len(drawio_errors)} error(s)")
+    for err in drawio_errors:
+        print(f"  - {err}")
+
+    total_errors = (
+        len(link_errors)
+        + len(root_errors)
+        + len(name_errors)
+        + len(puml_errors)
+        + len(drawio_errors)
+    )
     if total_errors > 0:
         print(f"\nFAILED with {total_errors} hygiene issue(s).")
         return 1

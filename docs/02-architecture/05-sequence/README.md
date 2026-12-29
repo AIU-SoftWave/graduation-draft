@@ -1,8 +1,8 @@
-# GP1 Critical Path — Fire Alert Sequence (UML 2.x)
+# GP1 Critical Path — Fire Alert Sequence (UML 2.5)
 
-Source: [`critical-path.puml`](./critical-path.puml) · [PNG](./rendered/critical-path.png) · [SVG](./rendered/critical-path.svg).
+> **Diagram Rebuild Status ([#123](https://github.com/AIU-SoftWave/graduation-draft/issues/123)):** Clean happy-path PlantUML sequence diagram (`critical-path.puml` + `rendered/*.{png,svg}`, styled to match the Draw.io `#1D4ED8` palette) is scheduled for **Phase 2**. The legacy multi-branch sequence diagram is preserved in Git history.
 
-The sequence follows the accepted T4 contract ([#119](https://github.com/AIU-SoftWave/graduation-draft/pull/119), ADR-006, ADR-002, ADR-003). The old distributed full-MVP sequence is retained in Git history. GP1 uses a direct authorized local video, one Fire rule, backend-owned persistence and same-device browser. It models intended behavior, not measured runtime results.
+The sequence follows the accepted T4 contract ([#119](https://github.com/AIU-SoftWave/graduation-draft/pull/119), ADR-006, ADR-002, ADR-003). GP1 uses a direct authorized local video, one Fire rule, backend-owned persistence and same-device browser. It models intended behavior, not measured runtime results.
 
 ## Timing Markers (ADR-006)
 
@@ -29,7 +29,9 @@ The sequence follows the accepted T4 contract ([#119](https://github.com/AIU-Sof
 - **Acceptance scenarios for backend/web implementation and #110:** crash after commit before broadcast; crash after send before marking; lost 201 then duplicate 200; browser SSE reconnect and an open stream missing a notification; exactly one persisted event, one JPEG and one visible card for a given `event_id`. These are design/test requirements, not executed integration results.
 - Traceability: FR-01, FR-07–09, FR-11, FR-19, FR-25, OPR-01, NFR-01, NFR-10, MVP-C03/12/13.
 
-## Render
+## Render (Phase 2)
+
+> `critical-path.puml` is scheduled for Phase 2 of [#123](https://github.com/AIU-SoftWave/graduation-draft/issues/123). Once added, render both PNG and SVG with PlantUML `1.2023+`:
 
 ```bash
 plantuml -tpng -o rendered critical-path.puml
