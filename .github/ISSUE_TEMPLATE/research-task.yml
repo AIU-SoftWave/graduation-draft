@@ -3,6 +3,14 @@ description: Time-boxed experiment or benchmark that answers one clear technical
 title: "[RESEARCH] "
 labels: ["type:research"]
 body:
+  - type: input
+    id: timebox
+    attributes:
+      label: Timebox & Target Date
+      description: Hard timebox so research stays focused and unblocks coding on schedule.
+      placeholder: "2 days (Due Jan 5)"
+    validations:
+      required: true
   - type: textarea
     id: question
     attributes:

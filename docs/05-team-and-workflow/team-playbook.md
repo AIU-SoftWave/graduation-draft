@@ -27,7 +27,7 @@ Use **2 levels only**:
 
 ### Flexible Issue Shapes (Pick the Form That Fits)
 
-Every issue must fit on **half a screen** in plain English using our 3 GitHub Issue Templates (`.github/ISSUE_TEMPLATE/`):
+Every issue must fit on **half a screen** in plain English using our 3 GitHub Issue Templates (`.github/ISSUE_TEMPLATE/`), and must include one `type:*`, `priority:*`, and `squad:*` label, an active Milestone, and a `Size` (`S`/`M`/`L`) on Project #14:
 
 1. **Coding Task (`[BE]` / `[AI]` / `[UI]` / `[INFRA]`):** *What to build (2–3 sentences) · Contract / Folder · Don't build · Done when (3–5 testable checks).*
 2. **Research Task (`[RESEARCH]`):** *Question to answer · Experiment setup · Output (1 short report + decision table) · Done when.*

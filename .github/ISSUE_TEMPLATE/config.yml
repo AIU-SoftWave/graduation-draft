@@ -6,6 +6,9 @@ contact_links:
   - name: Team Playbook & Issue Rules
     url: https://github.com/AIU-SoftWave/graduation-draft/blob/main/docs/05-team-and-workflow/team-playbook.md
     about: Keep issues short (1-3 days, plain English, testable checkboxes).
+  - name: Living MVP Requirements
+    url: https://github.com/AIU-SoftWave/graduation-draft/blob/main/docs/01-requirements/requirements.md
+    about: Review scope, hard guardrails (MVP-C01..C14), and open decisions before opening an issue.
   - name: OpenAPI Contract (MVP)
     url: https://github.com/AIU-SoftWave/graduation-draft/blob/main/docs/02-architecture/openapi-mvp.yaml
     about: Canonical API handshake across AI, Backend, and Frontend.

@@ -64,7 +64,7 @@ If a request conflicts with `docs/01-requirements/requirements.md`, flag the con
      plantuml -tsvg -o rendered <file>.puml
      ```
 3. **Zero-Clutter Standard:** Keep diagrams strictly visual — **no yellow sticky notes, no legend tables, and no FR-ID essays inside diagrams**. Put boundary rules, GP1 vs. GP2 notes, and requirement traceability in each folder's `README.md` and [`interfaces.md`](./docs/02-architecture/interfaces.md).
-4. **Agile "Stable Top, Evolving Bottom" Cadence:** Maintain **one canonical diagram per level** (full MVP boundary at L0/Use Case; 4-container skeleton at L1). Add Level 2 Components (`04-components/`), ERD, and selective State/Class diagrams **just-in-time inside the same PR as the code** — never create diagrams per trivial user story.
+4. **Agile "Stable Top, Evolving Bottom" Cadence:** Maintain **one canonical diagram per level** (full MVP boundary at L0/Use Case; 4-container skeleton at L1). Draft clean 5-box Level 2 Component blueprints (`04-components/`) right before Sprint coding once contracts lock and refine them in place as-built; create **ERD** and selective **State/Class** diagrams **with or after code** — never create diagrams per trivial user story.
 5. Keep `.drawio.svg` files, PlantUML `rendered/*.{png,svg}`, folder `README.md`, and `interfaces.md` in sync.
 
 ---

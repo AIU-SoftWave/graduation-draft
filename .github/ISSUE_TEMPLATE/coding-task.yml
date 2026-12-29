@@ -1,8 +1,18 @@
 name: Coding Task (1-3 Days)
 description: One working, testable feature or infra slice (1 owner = 1 small PR).
-title: "[BE|AI|UI|INFRA] "
 labels: ["type:feat"]
 body:
+  - type: dropdown
+    id: lane
+    attributes:
+      label: Lane (use as title prefix, e.g. [BE] ...)
+      options:
+        - "[BE] Backend (ASP.NET Core)"
+        - "[AI] AI Detector (Python)"
+        - "[UI] Web UI (React)"
+        - "[INFRA] Docker / CI / Ops"
+    validations:
+      required: true
   - type: textarea
     id: what
     attributes:

@@ -37,7 +37,7 @@ The detector, Fire Rule Set and Event Sync Worker are responsibilities within `a
 
 ## UML 2.5 Notation
 
-Diagrams in this directory follow the **Draw.io UML 2.5 (`.drawio.svg`)** standard (added JIT alongside `#106`/`#107` code PRs):
+Diagrams in this directory follow the **Draw.io UML 2.5 (`.drawio.svg`)** standard — drafted as clean 5-box blueprints right before Sprint coding (once contracts are locked) and updated in place as-built inside `#129` / `#132` (and GP2 service epics):
 
 - **Boundary ports:** Every interface crossing a `<<container>>` boundary attaches to a white/blue port square on the container border.
 - **Assembly connectors:** Ball-and-socket lollipop (`O`) / socket (`(`) connectors with the socket on the requiring consumer and the lollipop on the providing service or store, using strict 90° orthogonal routing.
@@ -117,4 +117,4 @@ See [`../interfaces.md`](../interfaces.md) for full contract definitions.
 
 ## Diagram Standard
 
-Authored just-in-time in **Draw.io UML 2.5 (`.drawio.svg`)** alongside implementation PRs (`#106`, `#107`, and GP2 service epics) using native boundary ports and ball-and-socket connectors.
+Authored in **Draw.io UML 2.5 (`.drawio.svg`)** as concise 5-box pre-Sprint blueprints once contracts lock, then kept in sync as-built inside implementation PRs (`#129`, `#132`, and GP2 service epics) using native boundary ports and ball-and-socket connectors.
