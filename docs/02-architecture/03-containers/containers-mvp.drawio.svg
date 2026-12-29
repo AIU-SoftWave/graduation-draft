@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="980px" height="430px" viewBox="0 0 980 430" style="background-color: rgb(255, 255, 255);" content="&lt;mxfile host=&quot;app.diagrams.net&quot; modified=&quot;2026-12-29T19:30:00.000Z&quot; agent=&quot;AIU-SoftWave&quot; version=&quot;24.7.17&quot; type=&quot;device&quot;&gt;
+  &lt;diagram id=&quot;level1-containers-mvp&quot; name=&quot;Level 1 - Containers&quot;&gt;
+    &lt;mxGraphModel dx=&quot;1040&quot; dy=&quot;620&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;980&quot; pageHeight=&quot;430&quot; background=&quot;#FFFFFF&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;
+      &lt;root&gt;
+        &lt;mxCell id=&quot;0&quot; /&gt;
+        &lt;mxCell id=&quot;1&quot; parent=&quot;0&quot; /&gt;
+
+        &lt;!-- System Boundary --&gt;
+        &lt;mxCell id=&quot;l1-sys&quot; value=&quot;&amp;lt;i&amp;gt;&amp;amp;laquo;system&amp;amp;raquo;&amp;lt;/i&amp;gt; &amp;lt;b&amp;gt;AI Safety &amp;amp;amp; Surveillance Platform&amp;lt;/b&amp;gt;&quot; style=&quot;html=1;dropTarget=0;whiteSpace=wrap;shape=component;align=left;verticalAlign=top;spacingLeft=12;spacingTop=8;fillColor=#F8FAFF;strokeColor=#1D4ED8;strokeWidth=1.8;fontColor=#0F172A;fontSize=12.5;rounded=1;jettyWidth=14;jettyHeight=7;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;218&quot; y=&quot;18&quot; width=&quot;576&quot; height=&quot;394&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Left Actors &amp; External --&gt;
+        &lt;mxCell id=&quot;l1-sup&quot; value=&quot;Supervisor&quot; style=&quot;shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=1.5;fontColor=#0F172A;fontStyle=1;fontSize=11.5;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;32&quot; y=&quot;51&quot; width=&quot;28&quot; height=&quot;58&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;l1-it&quot; value=&quot;IT / Maint.&quot; style=&quot;shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=1.5;fontColor=#0F172A;fontStyle=1;fontSize=11;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;32&quot; y=&quot;157&quot; width=&quot;28&quot; height=&quot;58&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;l1-cctv&quot; value=&quot;&amp;lt;i&amp;gt;&amp;amp;laquo;external&amp;amp;raquo;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;Existing CCTV&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;Video Sources&quot; style=&quot;html=1;dropTarget=0;whiteSpace=wrap;shape=component;align=center;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1.4;fontColor=#0F172A;fontSize=11;rounded=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;8&quot; y=&quot;294&quot; width=&quot;110&quot; height=&quot;72&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;l1-ext&quot; value=&quot;&amp;lt;i&amp;gt;&amp;amp;laquo;external&amp;amp;raquo;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;External&amp;lt;br&amp;gt;Systems&amp;lt;/b&amp;gt;&quot; style=&quot;html=1;dropTarget=0;whiteSpace=wrap;shape=component;align=center;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1.4;fontColor=#0F172A;fontSize=11;rounded=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;872&quot; y=&quot;158&quot; width=&quot;100&quot; height=&quot;84&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Internal Containers --&gt;
+        &lt;mxCell id=&quot;l1-web&quot; value=&quot;&amp;lt;i&amp;gt;&amp;amp;laquo;webapp&amp;amp;raquo;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;Web UI&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;[React SPA]&quot; style=&quot;html=1;dropTarget=0;whiteSpace=wrap;shape=component;align=center;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;rounded=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;252&quot; y=&quot;64&quot; width=&quot;144&quot; height=&quot;76&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;l1-ai&quot; value=&quot;&amp;lt;i&amp;gt;&amp;amp;laquo;service&amp;amp;raquo;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;AI Detector&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;[Python / YOLO]&quot; style=&quot;html=1;dropTarget=0;whiteSpace=wrap;shape=component;align=center;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;rounded=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;252&quot; y=&quot;286&quot; width=&quot;144&quot; height=&quot;78&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;l1-api&quot; value=&quot;&amp;lt;i&amp;gt;&amp;amp;laquo;service&amp;amp;raquo;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;Backend API&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;[ASP.NET Core]&quot; style=&quot;html=1;dropTarget=0;whiteSpace=wrap;shape=component;align=center;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=1.7;fontColor=#0F172A;fontSize=12.5;rounded=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;494&quot; y=&quot;156&quot; width=&quot;146&quot; height=&quot;86&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Data Stores --&gt;
+        &lt;mxCell id=&quot;l1-pg&quot; value=&quot;&amp;lt;b&amp;gt;PostgreSQL&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;Events &amp;amp;amp; Cfg&quot; style=&quot;shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#F1F5F9;strokeColor=#475569;strokeWidth=1.4;fontColor=#0F172A;fontSize=11;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;698&quot; y=&quot;61&quot; width=&quot;78&quot; height=&quot;76&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;l1-snap&quot; value=&quot;&amp;lt;b&amp;gt;Snapshots&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;Alert JPEGs&quot; style=&quot;shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#F1F5F9;strokeColor=#475569;strokeWidth=1.4;fontColor=#0F172A;fontSize=11;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;698&quot; y=&quot;259&quot; width=&quot;78&quot; height=&quot;76&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;l1-buf&quot; value=&quot;&amp;lt;b&amp;gt;Local Buffer&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;SQLite Retry&quot; style=&quot;shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#F1F5F9;strokeColor=#475569;strokeWidth=1.4;fontColor=#0F172A;fontSize=11;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;522&quot; y=&quot;307&quot; width=&quot;90&quot; height=&quot;74&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Boundary Ports --&gt;
+        &lt;mxCell id=&quot;p-alert&quot; value=&quot;&quot; style=&quot;rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=1.5;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;212&quot; y=&quot;76&quot; width=&quot;12&quot; height=&quot;12&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;p-risk&quot; value=&quot;&quot; style=&quot;rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=1.5;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;212&quot; y=&quot;114&quot; width=&quot;12&quot; height=&quot;12&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;p-cfg&quot; value=&quot;&quot; style=&quot;rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=1.5;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;212&quot; y=&quot;182&quot; width=&quot;12&quot; height=&quot;12&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;p-rtsp&quot; value=&quot;&quot; style=&quot;rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=1.5;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;212&quot; y=&quot;324&quot; width=&quot;12&quot; height=&quot;12&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;p-evt&quot; value=&quot;&quot; style=&quot;rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=1.5;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;788&quot; y=&quot;194&quot; width=&quot;12&quot; height=&quot;12&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Key Orthogonal Assembly Connectors --&gt;
+        &lt;mxCell id=&quot;e-sup-a&quot; value=&quot;IAlertView&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=halfCircle;endFill=0;endSize=8;strokeColor=#334155;fontColor=#1E3A8A;fontStyle=1;fontSize=9.5;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l1-sup&quot; target=&quot;p-alert&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;e-sup-r&quot; value=&quot;IRiskView&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=halfCircle;endFill=0;endSize=8;strokeColor=#334155;fontColor=#1E3A8A;fontStyle=1;fontSize=9.5;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l1-sup&quot; target=&quot;p-risk&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;e-it-c&quot; value=&quot;IPlatformConfig&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=halfCircle;endFill=0;endSize=8;strokeColor=#334155;fontColor=#1E3A8A;fontStyle=1;fontSize=9.5;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l1-it&quot; target=&quot;p-cfg&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;e-cctv-p&quot; value=&quot;IRtspStream&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=halfCircle;endFill=0;endSize=8;strokeColor=#334155;fontColor=#1E3A8A;fontStyle=1;fontSize=9.5;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;p-rtsp&quot; target=&quot;l1-cctv&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;e-web-api&quot; value=&quot;IOperatorAPI&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=halfCircle;endFill=0;endSize=8;strokeColor=#334155;fontColor=#1E3A8A;fontStyle=1;fontSize=10;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l1-web&quot; target=&quot;l1-api&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;e-ai-api&quot; value=&quot;IEventSync / IConfigSync&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=halfCircle;endFill=0;endSize=8;strokeColor=#334155;fontColor=#1E3A8A;fontStyle=1;fontSize=9.5;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l1-ai&quot; target=&quot;l1-api&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;e-ai-buf&quot; value=&quot;ILocalBuffer&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=halfCircle;endFill=0;endSize=8;strokeColor=#334155;fontColor=#1E3A8A;fontStyle=1;fontSize=9.5;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l1-ai&quot; target=&quot;l1-buf&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;e-api-pg&quot; value=&quot;IEventPersistence&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=oval;endFill=0;endSize=7;strokeColor=#334155;fontColor=#475569;fontStyle=1;fontSize=9;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l1-api&quot; target=&quot;l1-pg&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;e-api-snap&quot; value=&quot;ISnapshotPersistence&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=oval;endFill=0;endSize=7;strokeColor=#334155;fontColor=#475569;fontStyle=1;fontSize=9;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l1-api&quot; target=&quot;l1-snap&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;e-api-ext&quot; value=&quot;IStandardEvent&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=halfCircle;endFill=0;endSize=8;strokeColor=#334155;fontColor=#1E3A8A;fontStyle=1;fontSize=9.5;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;l1-ext&quot; target=&quot;p-evt&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+      &lt;/root&gt;
+    &lt;/mxGraphModel&gt;
+  &lt;/diagram&gt;
+&lt;/mxfile&gt;">
+  <rect width="980" height="430" fill="#FFFFFF"/>
+  <g style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;">
+    <rect x="218" y="18" width="576" height="394" rx="8" fill="#F8FAFF" stroke="#1D4ED8" stroke-width="1.8"/>
+    <g transform="translate(766,28)">
+      <rect x="4" y="0" width="14" height="17" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.2"/>
+      <rect x="0" y="3" width="7" height="3.5" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.2"/>
+      <rect x="0" y="10" width="7" height="3.5" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.2"/>
+    </g>
+    <text x="234" y="40" font-size="11.5" font-style="italic" fill="#1D4ED8">&#171;system&#187;</text>
+    <text x="296" y="40" font-size="12.5" font-weight="700" fill="#0F172A">AI Safety &amp; Surveillance Platform</text>
+
+    <!-- Left Actors & External -->
+    <g stroke="#1D4ED8" stroke-width="1.5" fill="none" stroke-linecap="round">
+      <circle cx="46" cy="60" r="9" fill="#EFF6FF"/>
+      <line x1="46" y1="69" x2="46" y2="92"/>
+      <line x1="32" y1="78" x2="60" y2="78"/>
+      <line x1="46" y1="92" x2="34" y2="108"/>
+      <line x1="46" y1="92" x2="58" y2="108"/>
+    </g>
+    <text x="46" y="124" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">Supervisor</text>
+
+    <g stroke="#1D4ED8" stroke-width="1.5" fill="none" stroke-linecap="round">
+      <circle cx="46" cy="166" r="9" fill="#EFF6FF"/>
+      <line x1="46" y1="175" x2="46" y2="198"/>
+      <line x1="32" y1="184" x2="60" y2="184"/>
+      <line x1="46" y1="198" x2="34" y2="214"/>
+      <line x1="46" y1="198" x2="58" y2="214"/>
+    </g>
+    <text x="46" y="230" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">IT / Maint.</text>
+
+    <rect x="8" y="294" width="110" height="72" rx="6" fill="#F8FAFC" stroke="#64748B" stroke-width="1.4"/>
+    <text x="63" y="317" text-anchor="middle" font-size="9.5" font-style="italic" fill="#64748B">&#171;external&#187;</text>
+    <text x="63" y="335" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">Existing CCTV</text>
+    <text x="63" y="352" text-anchor="middle" font-size="10" fill="#64748B">Video Sources</text>
+
+    <rect x="872" y="158" width="100" height="84" rx="6" fill="#F8FAFC" stroke="#64748B" stroke-width="1.4"/>
+    <text x="922" y="182" text-anchor="middle" font-size="9.5" font-style="italic" fill="#64748B">&#171;external&#187;</text>
+    <text x="922" y="200" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">External</text>
+    <text x="922" y="216" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">Systems</text>
+
+    <!-- Internal Containers -->
+    <rect x="252" y="64" width="144" height="76" rx="6" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.5"/>
+    <text x="324" y="86" text-anchor="middle" font-size="10" font-style="italic" fill="#1E40AF">&#171;webapp&#187;</text>
+    <text x="324" y="105" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">Web UI</text>
+    <text x="324" y="123" text-anchor="middle" font-size="10.5" fill="#334155">[React SPA]</text>
+
+    <rect x="252" y="286" width="144" height="78" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5"/>
+    <text x="324" y="308" text-anchor="middle" font-size="10" font-style="italic" fill="#1E40AF">&#171;service&#187;</text>
+    <text x="324" y="327" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">AI Detector</text>
+    <text x="324" y="345" text-anchor="middle" font-size="10.5" fill="#334155">[Python / YOLO]</text>
+
+    <rect x="494" y="156" width="146" height="86" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.7"/>
+    <text x="567" y="179" text-anchor="middle" font-size="10" font-style="italic" fill="#1E40AF">&#171;service&#187;</text>
+    <text x="567" y="199" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0F172A">Backend API</text>
+    <text x="567" y="218" text-anchor="middle" font-size="10.5" fill="#334155">[ASP.NET Core]</text>
+
+    <!-- Storage Cylinders -->
+    <path d="M 698 70 C 698 61 776 61 776 70 L 776 128 C 776 137 698 137 698 128 Z" fill="#F1F5F9" stroke="#475569" stroke-width="1.4"/>
+    <ellipse cx="737" cy="70" rx="39" ry="9" fill="#E2E8F0" stroke="#475569" stroke-width="1.4"/>
+    <text x="737" y="101" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">PostgreSQL</text>
+    <text x="737" y="117" text-anchor="middle" font-size="9.5" fill="#475569">Events &amp; Cfg</text>
+
+    <path d="M 698 268 C 698 259 776 259 776 268 L 776 326 C 776 335 698 335 698 326 Z" fill="#F1F5F9" stroke="#475569" stroke-width="1.4"/>
+    <ellipse cx="737" cy="268" rx="39" ry="9" fill="#E2E8F0" stroke="#475569" stroke-width="1.4"/>
+    <text x="737" y="299" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">Snapshots</text>
+    <text x="737" y="315" text-anchor="middle" font-size="9.5" fill="#475569">Alert JPEGs</text>
+
+    <path d="M 522 316 C 522 307 612 307 612 316 L 612 372 C 612 381 522 381 522 372 Z" fill="#F1F5F9" stroke="#475569" stroke-width="1.4"/>
+    <ellipse cx="567" cy="316" rx="45" ry="9" fill="#E2E8F0" stroke="#475569" stroke-width="1.4"/>
+    <text x="567" y="346" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">Local Buffer</text>
+    <text x="567" y="362" text-anchor="middle" font-size="9.5" fill="#475569">SQLite Retry</text>
+
+    <!-- Boundary Ports -->
+    <rect x="212" y="76" width="12" height="12" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5"/>
+    <rect x="212" y="114" width="12" height="12" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5"/>
+    <rect x="212" y="182" width="12" height="12" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5"/>
+    <rect x="212" y="324" width="12" height="12" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5"/>
+    <rect x="788" y="194" width="12" height="12" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5"/>
+
+    <!-- External Ball-and-Socket Connectors -->
+    <path d="M 68 82 L 136 82" fill="none" stroke="#334155" stroke-width="1.3"/>
+    <path d="M 145 73 A 9 9 0 0 0 145 91" fill="none" stroke="#1D4ED8" stroke-width="1.4"/>
+    <circle cx="146" cy="82" r="5" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.4"/>
+    <path d="M 151 82 L 212 82 M 224 82 L 252 82" fill="none" stroke="#334155" stroke-width="1.3"/>
+    <text x="146" y="68" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1E3A8A">IAlertView</text>
+
+    <path d="M 68 96 L 96 96 L 96 120 L 136 120" fill="none" stroke="#334155" stroke-width="1.3"/>
+    <path d="M 145 111 A 9 9 0 0 0 145 129" fill="none" stroke="#1D4ED8" stroke-width="1.4"/>
+    <circle cx="146" cy="120" r="5" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.4"/>
+    <path d="M 151 120 L 212 120 M 224 120 L 252 120" fill="none" stroke="#334155" stroke-width="1.3"/>
+    <text x="146" y="142" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1E3A8A">IRiskView</text>
+
+    <path d="M 68 188 L 136 188" fill="none" stroke="#334155" stroke-width="1.3"/>
+    <path d="M 145 179 A 9 9 0 0 0 145 197" fill="none" stroke="#1D4ED8" stroke-width="1.4"/>
+    <circle cx="146" cy="188" r="5" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.4"/>
+    <path d="M 151 188 L 212 188 M 224 188 L 236 188 L 236 130 L 252 130" fill="none" stroke="#334155" stroke-width="1.3"/>
+    <text x="146" y="210" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1E3A8A">IPlatformConfig</text>
+
+    <path d="M 118 330 L 154 330" fill="none" stroke="#334155" stroke-width="1.3"/>
+    <circle cx="160" cy="330" r="5" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+    <path d="M 161 321 A 9 9 0 0 1 161 339" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <path d="M 170 330 L 212 330 M 224 330 L 252 330" fill="none" stroke="#334155" stroke-width="1.3"/>
+    <text x="162" y="314" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1E3A8A">IRtspStream</text>
+
+    <!-- Internal Ball-and-Socket Connectors -->
+    <path d="M 396 102 L 474 102" fill="none" stroke="#334155" stroke-width="1.3"/>
+    <path d="M 483 93 A 9 9 0 0 0 483 111" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <circle cx="484" cy="102" r="5" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.4"/>
+    <path d="M 489 102 L 567 102 L 567 156" fill="none" stroke="#334155" stroke-width="1.3"/>
+    <text x="484" y="88" text-anchor="middle" font-size="10" font-weight="600" fill="#1E3A8A">IOperatorAPI</text>
+
+    <path d="M 396 304 L 444 304 L 444 260" fill="none" stroke="#334155" stroke-width="1.3"/>
+    <path d="M 435 251 A 9 9 0 0 0 453 251" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <circle cx="444" cy="250" r="5" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.4"/>
+    <path d="M 444 245 L 444 200 L 494 200" fill="none" stroke="#334155" stroke-width="1.3"/>
+    <text x="392" y="254" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1E3A8A">IEventSync</text>
+    <text x="392" y="266" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1E3A8A">IConfigSync</text>
+
+    <path d="M 396 346 L 450 346" fill="none" stroke="#334155" stroke-width="1.3"/>
+    <path d="M 459 337 A 9 9 0 0 0 459 355" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <circle cx="460" cy="346" r="5" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
+    <path d="M 465 346 L 522 346" fill="none" stroke="#334155" stroke-width="1.3"/>
+    <text x="460" y="332" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1E3A8A">ILocalBuffer</text>
+
+    <path d="M 640 172 L 664 172 L 664 102 L 672 102" fill="none" stroke="#334155" stroke-width="1.3"/>
+    <circle cx="678" cy="102" r="5" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
+    <path d="M 683 102 L 698 102" fill="none" stroke="#334155" stroke-width="1.3"/>
+    <text x="646" y="88" text-anchor="middle" font-size="9" font-weight="600" fill="#475569">IEventPersistence</text>
+
+    <path d="M 640 228 L 664 228 L 664 298 L 672 298" fill="none" stroke="#334155" stroke-width="1.3"/>
+    <circle cx="678" cy="298" r="5" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
+    <path d="M 683 298 L 698 298" fill="none" stroke="#334155" stroke-width="1.3"/>
+    <text x="640" y="320" text-anchor="middle" font-size="9" font-weight="600" fill="#475569">ISnapshotPersistence</text>
+
+    <path d="M 640 200 L 788 200 M 800 200 L 826 200" fill="none" stroke="#334155" stroke-width="1.3"/>
+    <circle cx="832" cy="200" r="5" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.4"/>
+    <path d="M 833 191 A 9 9 0 0 1 833 209" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <path d="M 842 200 L 872 200" fill="none" stroke="#334155" stroke-width="1.3"/>
+    <text x="836" y="182" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1E3A8A">IStandardEvent</text>
+  </g>
+</svg>

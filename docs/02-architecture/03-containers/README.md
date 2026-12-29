@@ -1,8 +1,10 @@
-# Level 1: Container Diagrams (UML 2.5) — MVP
+# Level 1: Container Diagram (UML 2.5) — MVP
 
-> **Diagram Rebuild Status ([#123](https://github.com/AIU-SoftWave/graduation-draft/issues/123)):** Clean Draw.io UML 2.5 container diagram (`containers-mvp.drawio.svg`) covering the 4-container platform skeleton is scheduled for **Phase 2**. Legacy pre-ADR-001 PlantUML topology explorations (`cloud`, `edge`, `fog`, `gp1`) are preserved in Git history.
+**Diagram:** [`containers-mvp.drawio.svg`](./containers-mvp.drawio.svg) *(editable in VS Code Draw.io Integration; renders natively on GitHub)*
 
-The GP1 container layout instantiates the accepted Edge–Cloud split ([`ADR-001`](../../03-decisions/adr-001-deployment-topology.md)) on one workstation. The full-MVP topology notes below are retained as architectural context.
+![Level 1: Container Diagram — AI Safety & Surveillance Platform](./containers-mvp.drawio.svg)
+
+The canonical Level 1 container diagram models the 4-container GP1 platform skeleton (`web`, `backend`, `ai-detector`, `postgres`) plus private local stores (`Snapshots`, `Local Buffer`), instantiating the accepted Edge–Cloud split ([`ADR-001`](../../03-decisions/adr-001-deployment-topology.md)) on one workstation. The full-MVP topology notes below are retained as architectural context.
 
 **Source of truth:** [`docs/01-requirements/requirements.md`](../../01-requirements/requirements.md). MVP-only — no future elements are drawn. The full-MVP tier packages are logical deployment groupings; GP1 placement is locked in ADR-001. Zooms into the system shown in the [Level 0 System Context diagram](../02-system-context/README.md); Level 2 component internals are documented in [`../04-components/README.md`](../04-components/README.md). Full interface definitions live in [`../interfaces.md`](../interfaces.md).
 
@@ -24,7 +26,7 @@ The [accepted T4 contracts](https://github.com/AIU-SoftWave/graduation-draft/pul
 
 ## Notation
 
-Authored in **Draw.io UML 2.5 (`.drawio.svg`)** (scheduled in Phase 2 of [#123](https://github.com/AIU-SoftWave/graduation-draft/issues/123)):
+Authored in **Draw.io UML 2.5 (`.drawio.svg`)** ([`containers-mvp.drawio.svg`](./containers-mvp.drawio.svg)):
 
 - **`<<system>>` boundary component** wraps the system under design; actors and `<<external>>` systems sit outside.
 - **Boundary ports** appear as white/blue squares on the `<<system>>` boundary — every actor or external system crossing attaches to a port, and internal delegation wires connect each port to its owning container.
@@ -155,6 +157,6 @@ Authored in **Draw.io UML 2.5 (`.drawio.svg`)** (scheduled in Phase 2 of [#123](
 - Agentic AI assistant and its external LLM API (future scope).
 - Alert actions / action records (FR-13, MVP-C12), live & replay feeds (FR-10, MVP-C13), audit reports (FR-15), RBAC/audit log/redaction (FR-21–23, MVP-C14), demo replay (FR-24, Open #18), user-controlled service toggle (FR-20, Open #14).
 
-## Diagram Standard
+## Editing & Validation
 
-Authored in **Draw.io UML 2.5 (`.drawio.svg`)** in Phase 2 ([#123](https://github.com/AIU-SoftWave/graduation-draft/issues/123)) with native boundary ports, ball-and-socket lollipop/socket connectors, and strict 90° orthogonal routing.
+Edit [`containers-mvp.drawio.svg`](./containers-mvp.drawio.svg) directly in VS Code using **Draw.io Integration** with native boundary ports, ball-and-socket lollipop/socket connectors, and strict 90° orthogonal routing. Run `python3 .github/scripts/check-docs.py` before committing.

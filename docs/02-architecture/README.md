@@ -12,12 +12,12 @@ Clean, zero-clutter architecture diagrams for the **AI-Powered Industrial Safety
 | # | Folder / Doc | View | Tool | Status | Contents |
 |---|---|---|---|---|---|
 | — | [`interfaces.md`](./interfaces.md) | **UML Interface Catalog & Contract Spec** | Markdown | **Live** | Unified contracts, schemas, and traceability across all levels |
-| 01 | [`01-use-case/`](./01-use-case/README.md) | Use Case (Full MVP) | Draw.io (`.drawio.svg`) | Phase 2 ([#123](https://github.com/AIU-SoftWave/graduation-draft/issues/123)) | 2 MVP actors (`Supervisor`, `IT / Maintenance`) + external systems; `UC-M1`–`UC-M4` |
+| 01 | [`01-use-case/`](./01-use-case/README.md) | Use Case (Full MVP) | Draw.io (`.drawio.svg`) | **Live** ([`use-case-mvp.drawio.svg`](./01-use-case/use-case-mvp.drawio.svg)) | 2 MVP actors (`Supervisor`, `IT / Maintenance`) + external systems; `UC-M1`–`UC-M4` |
 | 02 | [`02-system-context/`](./02-system-context/README.md) | **Level 0 — System Context (UML 2.5)** | Draw.io (`.drawio.svg`) | **Live** ([`system-context.drawio.svg`](./02-system-context/system-context.drawio.svg)) | Single `<<system>>` box, 5 boundary ports & ball-and-socket lollipop/socket interfaces |
-| 03 | [`03-containers/`](./03-containers/README.md) | **Level 1 — Containers (UML 2.5)** | Draw.io (`.drawio.svg`) | Phase 2 ([#123](https://github.com/AIU-SoftWave/graduation-draft/issues/123)) | 4-container platform skeleton (`web`, `backend`, `ai-detector`, `postgres`) + private stores |
+| 03 | [`03-containers/`](./03-containers/README.md) | **Level 1 — Containers (UML 2.5)** | Draw.io (`.drawio.svg`) | **Live** ([`containers-mvp.drawio.svg`](./03-containers/containers-mvp.drawio.svg)) | 4-container platform skeleton (`web`, `backend`, `ai-detector`, `postgres`) + private stores |
 | 04 | [`04-components/`](./04-components/README.md) | **Level 2 — Components (UML 2.5)** | Draw.io (`.drawio.svg`) | JIT Sprint 2+ (`#106`, `#107`) | Implemented internal components only (GP1 Fire slice first; GP2 plugs in Access/Housekeeping) |
-| 05 | [`05-sequence/`](./05-sequence/README.md) | Sequence — Critical Path | PlantUML (`.puml`) | Phase 2 ([#123](https://github.com/AIU-SoftWave/graduation-draft/issues/123)) | Happy-path Fire alert flow with locked T0–T4 latency markers |
-| 06 | [`06-deployment/`](./06-deployment/README.md) | Deployment Topology | Draw.io (`.drawio.svg`) | Phase 2 ([#123](https://github.com/AIU-SoftWave/graduation-draft/issues/123)) | GP1 4-container Docker Compose topology (evolves to Edge–Cloud in GP2 per `ADR-001`) |
+| 05 | [`05-sequence/`](./05-sequence/README.md) | Sequence — Critical Path | PlantUML (`.puml`) | **Live** ([`critical-path.puml`](./05-sequence/critical-path.puml)) | Happy-path Fire alert flow with locked `T0`–`T4` latency markers |
+| 06 | [`06-deployment/`](./06-deployment/README.md) | Deployment Topology | Draw.io (`.drawio.svg`) | **Live** ([`deployment-gp1.drawio.svg`](./06-deployment/deployment-gp1.drawio.svg)) | GP1 4-container Docker Compose topology (evolves to Edge–Cloud in GP2 per `ADR-001`) |
 
 **Source of truth:** [`docs/01-requirements/requirements.md`](../01-requirements/requirements.md). Diagrams draw **MVP-only capabilities** — deferred capabilities are documented as text in each folder's `README.md`, never drawn.
 

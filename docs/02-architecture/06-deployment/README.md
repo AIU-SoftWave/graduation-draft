@@ -1,6 +1,8 @@
 # Deployment Topology (UML 2.5)
 
-> **Diagram Rebuild Status ([#123](https://github.com/AIU-SoftWave/graduation-draft/issues/123)):** Clean Draw.io UML 2.5 deployment diagram (`deployment-gp1.drawio.svg` for the locked 4-container Docker Compose stack) is scheduled for **Phase 2**. Legacy pre-ADR-001 PlantUML comparison topologies (`cloud`, `edge-cloud`, `fog`, `comparison`) are preserved in Git history.
+**Diagram:** [`deployment-gp1.drawio.svg`](./deployment-gp1.drawio.svg) *(editable in VS Code Draw.io Integration; renders natively on GitHub)*
+
+![GP1 Single-Host Deployment Diagram](./deployment-gp1.drawio.svg)
 
 [`ADR-001`](../../03-decisions/adr-001-deployment-topology.md) accepts **Edge–Cloud split** for the full MVP and instantiates **GP1** as a single-device 4-container Docker Compose stack. Trade-off context from the topology decision is retained below.
 
@@ -33,6 +35,6 @@ CPU-safe baseline; optional GPU override `infra/docker-compose.gpu.yml` for NVID
 | Operational complexity | Highest (many edge nodes) | Medium | Lowest |
 | Offline behaviour | Full (edge keeps working) | Full at site (fog keeps working) | None (loss of WAN stops alerts) |
 
-## Diagram Standard
+## Editing & Validation
 
-Authored in **Draw.io UML 2.5 (`.drawio.svg`)** in Phase 2 ([#123](https://github.com/AIU-SoftWave/graduation-draft/issues/123)) using formal 3D UML deployment nodes (`<<device>>`, `<<executionEnvironment>>`) with project-stereotyped `<<container>>` runtime units. Evolves from GP1 1-host Compose to GP2 Edge–Cloud split when distributed edge deployment lands.
+Edit [`deployment-gp1.drawio.svg`](./deployment-gp1.drawio.svg) directly in VS Code using **Draw.io Integration** with formal 3D UML deployment nodes (`<<device>>`, `<<executionEnvironment>>`) and project-stereotyped `<<container>>` runtime units. Evolves from GP1 1-host Compose to GP2 Edge–Cloud split when distributed edge deployment lands. Run `python3 .github/scripts/check-docs.py` before committing.

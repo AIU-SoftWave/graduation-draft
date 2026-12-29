@@ -27,7 +27,7 @@ The locked T4 OpenAPI ([`openapi-mvp.yaml`](./openapi-mvp.yaml)) and accepted AD
 All architecture diagrams in this repository follow a **Draw.io UML 2.5 + PlantUML Hybrid** standard (see [`docs/02-architecture/README.md`](./README.md) and [#123](https://github.com/AIU-SoftWave/graduation-draft/issues/123)) across three structural zoom levels:
 
 - **Level 0 — System Context (`02-system-context/system-context.drawio.svg`):** Platform as a single `<<system>>` box showing human actors, `<<external>>` systems, and five UML 2.5 boundary ports with ball-and-socket lollipop/socket interfaces.
-- **Level 1 — Container View (`03-containers/`):** Internal `<<service>>`, `<<webapp>>`, and `<<database>>` containers; [`ADR-001`](../03-decisions/adr-001-deployment-topology.md) locks **Edge–Cloud split** (`Open #8` closed), instantiated in GP1 as a single-device 4-container Docker Compose stack.
+- **Level 1 — Container View (`03-containers/containers-mvp.drawio.svg`):** Internal `<<service>>`, `<<webapp>>`, and `<<database>>` containers; [`ADR-001`](../03-decisions/adr-001-deployment-topology.md) locks **Edge–Cloud split** (`Open #8` closed), instantiated in GP1 as a single-device 4-container Docker Compose stack.
 - **Level 2 — Component Views (`04-components/`):** Internal `<<component>>` decompositions added just-in-time alongside Sprint 2+ code PRs (`#106`, `#107`).
 
 ### UML 2.x Notation Primitives
