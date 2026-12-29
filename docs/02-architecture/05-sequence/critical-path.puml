@@ -1,0 +1,42 @@
+@startuml
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName "Inter, Segoe UI, Arial, sans-serif"
+skinparam defaultFontSize 12
+skinparam backgroundColor #FFFFFF
+skinparam sequence {
+  ArrowColor #1E3A8A
+  ArrowThickness 1.4
+  LifeLineBorderColor #94A3B8
+  LifeLineBackgroundColor #DBEAFE
+  ParticipantBorderColor #1D4ED8
+  ParticipantBackgroundColor #EFF6FF
+  ParticipantFontColor #0F172A
+  ParticipantFontStyle bold
+  ParticipantPadding 18
+}
+
+participant "CCTV / .mp4" as cam #F8FAFC
+participant "AI Detector" as ai #EFF6FF
+participant "Backend API" as api #EFF6FF
+database "DB & Snapshots" as db #F1F5F9
+participant "Web UI" as ui #DBEAFE
+
+cam -> ai : 1. [T0] Read video frame (IRtspStream)
+activate ai
+ai -> ai : 2. [T1] YOLO detect + debounce\n    Capture 1 JPEG (<=1280x720)
+ai -> api : 3. [T2] POST /api/events (7-field JSON + JPEG)
+activate api
+api -> db : 4. Persist event + store 1 JPEG
+activate db
+db --> api : 5. Committed
+deactivate db
+api -> ui : 6. [T3] Push SSE alert (GET /api/events/stream)
+activate ui
+api --> ai : 7. 201 Created (idempotent)
+deactivate ai
+ui -> api : 8. GET /api/snapshots/{event_id}.jpg
+api --> ui : 9. [T4] Alert JPEG rendered (view-only)
+deactivate api
+deactivate ui
+@enduml
