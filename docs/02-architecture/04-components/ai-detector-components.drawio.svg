@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="980px" height="400px" viewBox="0 0 980 400" style="background-color: rgb(255, 255, 255);" content="&lt;mxfile host=&quot;app.diagrams.net&quot; modified=&quot;2026-12-29T20:45:00.000Z&quot; agent=&quot;AIU-SoftWave&quot; version=&quot;24.7.17&quot; type=&quot;device&quot;&gt;
+  &lt;diagram id=&quot;l2-ai-detector&quot; name=&quot;Level 2 - AI Detector Components&quot;&gt;
+    &lt;mxGraphModel dx=&quot;1040&quot; dy=&quot;620&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;980&quot; pageHeight=&quot;400&quot; background=&quot;#FFFFFF&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;
+      &lt;root&gt;
+        &lt;mxCell id=&quot;0&quot; /&gt;
+        &lt;mxCell id=&quot;1&quot; parent=&quot;0&quot; /&gt;
+
+        &lt;mxCell id=&quot;ai-cont&quot; value=&quot;&amp;lt;i&amp;gt;&amp;amp;laquo;container&amp;amp;raquo;&amp;lt;/i&amp;gt; &amp;lt;b&amp;gt;AI Detection Service (GP1 Fire Slice)&amp;lt;/b&amp;gt;&quot; style=&quot;html=1;dropTarget=0;whiteSpace=wrap;shape=component;align=left;verticalAlign=top;spacingLeft=12;spacingTop=8;fillColor=#F8FAFF;strokeColor=#1D4ED8;strokeWidth=1.8;fontColor=#0F172A;fontSize=12.5;rounded=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;136&quot; y=&quot;20&quot; width=&quot;708&quot; height=&quot;360&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Boundary Ports --&gt;
+        &lt;mxCell id=&quot;p-in-rtsp&quot; value=&quot;&quot; style=&quot;rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=1.6;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;130&quot; y=&quot;108&quot; width=&quot;12&quot; height=&quot;12&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;p-out-evt&quot; value=&quot;&quot; style=&quot;rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=1.6;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;838&quot; y=&quot;108&quot; width=&quot;12&quot; height=&quot;12&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;p-out-buf&quot; value=&quot;&quot; style=&quot;rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=1.6;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;838&quot; y=&quot;200&quot; width=&quot;12&quot; height=&quot;12&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;p-io-cfg&quot; value=&quot;&quot; style=&quot;rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=1.6;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;838&quot; y=&quot;294&quot; width=&quot;12&quot; height=&quot;12&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- 5 GP1 Components + 1 GP2 Slot --&gt;
+        &lt;mxCell id=&quot;c-ing&quot; value=&quot;&amp;lt;i&amp;gt;&amp;amp;laquo;component&amp;amp;raquo;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;Frame Ingestor&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;OpenCV / .mp4&quot; style=&quot;html=1;dropTarget=0;whiteSpace=wrap;shape=component;align=center;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=1.5;fontColor=#0F172A;fontSize=11.5;rounded=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;170&quot; y=&quot;78&quot; width=&quot;140&quot; height=&quot;72&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;c-det&quot; value=&quot;&amp;lt;i&amp;gt;&amp;amp;laquo;component&amp;amp;raquo;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;ONNX Detector&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;Fire &amp;amp;amp; Smoke Model&quot; style=&quot;html=1;dropTarget=0;whiteSpace=wrap;shape=component;align=center;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=1.5;fontColor=#0F172A;fontSize=11.5;rounded=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;392&quot; y=&quot;78&quot; width=&quot;142&quot; height=&quot;72&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;c-pub&quot; value=&quot;&amp;lt;i&amp;gt;&amp;amp;laquo;component&amp;amp;raquo;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;Event Publisher&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1 JPEG + Retry Sync&quot; style=&quot;html=1;dropTarget=0;whiteSpace=wrap;shape=component;align=center;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=1.5;fontColor=#0F172A;fontSize=11.5;rounded=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;646&quot; y=&quot;78&quot; width=&quot;154&quot; height=&quot;72&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;c-fire&quot; value=&quot;&amp;lt;i&amp;gt;&amp;amp;laquo;component&amp;amp;raquo;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;Fire Rule Engine&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;ROI + Debounce&quot; style=&quot;html=1;dropTarget=0;whiteSpace=wrap;shape=component;align=center;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=1.6;fontColor=#0F172A;fontSize=11.5;rounded=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;392&quot; y=&quot;218&quot; width=&quot;142&quot; height=&quot;72&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;c-gp2&quot; value=&quot;&amp;lt;i&amp;gt;&amp;amp;laquo;GP2 plugins&amp;amp;raquo;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;Access &amp;amp;amp; House-&amp;lt;br&amp;gt;keeping Rules&amp;lt;/b&amp;gt;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#F8FAFC;strokeColor=#94A3B8;strokeWidth=1.4;fontColor=#64748B;fontSize=11;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;170&quot; y=&quot;218&quot; width=&quot;140&quot; height=&quot;72&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;c-cfg&quot; value=&quot;&amp;lt;i&amp;gt;&amp;amp;laquo;component&amp;amp;raquo;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;Config Manager&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;Hot-Reload + Ref JPEG&quot; style=&quot;html=1;dropTarget=0;whiteSpace=wrap;shape=component;align=center;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=1.5;fontColor=#0F172A;fontSize=11.5;rounded=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;646&quot; y=&quot;264&quot; width=&quot;154&quot; height=&quot;72&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Connectors --&gt;
+        &lt;mxCell id=&quot;ea-1&quot; value=&quot;IFrameStream&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=halfCircle;endFill=0;endSize=8;strokeColor=#334155;fontColor=#1E3A8A;fontStyle=1;fontSize=9.5;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;c-ing&quot; target=&quot;c-det&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;ea-2&quot; value=&quot;IFireRule&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=halfCircle;endFill=0;endSize=8;strokeColor=#334155;fontColor=#1E3A8A;fontStyle=1;fontSize=9.5;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;c-det&quot; target=&quot;c-fire&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;ea-3&quot; value=&quot;IAlertEmit&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=halfCircle;endFill=0;endSize=8;strokeColor=#334155;fontColor=#1E3A8A;fontStyle=1;fontSize=9.5;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;c-fire&quot; target=&quot;c-pub&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;ea-4&quot; value=&quot;IRuleConfig&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=halfCircle;endFill=0;endSize=8;strokeColor=#334155;fontColor=#1E3A8A;fontStyle=1;fontSize=9.5;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;c-fire&quot; target=&quot;c-cfg&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+      &lt;/root&gt;
+    &lt;/mxGraphModel&gt;
+  &lt;/diagram&gt;
+&lt;/mxfile&gt;">
+  <rect width="980" height="400" fill="#FFFFFF"/>
+  <g style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;">
+    <rect x="136" y="20" width="708" height="360" rx="8" fill="#F8FAFF" stroke="#1D4ED8" stroke-width="1.8"/>
+    <g transform="translate(816,30)">
+      <rect x="4" y="0" width="14" height="17" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.2"/>
+      <rect x="0" y="3" width="7" height="3.5" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.2"/>
+      <rect x="0" y="10" width="7" height="3.5" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.2"/>
+    </g>
+    <text x="152" y="42" font-size="11.5" font-style="italic" fill="#1D4ED8">&#171;container&#187;</text>
+    <text x="234" y="42" font-size="13" font-weight="700" fill="#0F172A">AI Detection Service (GP1 Fire Slice)</text>
+
+    <!-- Boundary Ports matching L1 -->
+    <rect x="130" y="108" width="12" height="12" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.6"/>
+    <rect x="838" y="108" width="12" height="12" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.6"/>
+    <rect x="838" y="200" width="12" height="12" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.6"/>
+    <rect x="838" y="294" width="12" height="12" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.6"/>
+
+    <!-- Port Interface Stubs -->
+    <path d="M 48 114 L 130 114" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <path d="M 48 104 A 10 10 0 0 1 48 124" fill="none" stroke="#334155" stroke-width="1.5"/>
+    <text x="64" y="96" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1E3A8A">IRtspStream</text>
+
+    <path d="M 850 114 L 916 114" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <path d="M 926 104 A 10 10 0 0 0 926 124" fill="none" stroke="#334155" stroke-width="1.5"/>
+    <text x="908" y="96" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1E3A8A">IEventSync</text>
+
+    <path d="M 850 206 L 916 206" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <path d="M 926 196 A 10 10 0 0 0 926 216" fill="none" stroke="#334155" stroke-width="1.5"/>
+    <text x="908" y="188" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1E3A8A">ILocalBuffer</text>
+
+    <path d="M 850 300 L 914 300" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <circle cx="920" cy="300" r="6" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5"/>
+    <text x="908" y="282" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1E3A8A">IConfigSync</text>
+
+    <!-- 5 GP1 Components -->
+    <rect x="170" y="78" width="140" height="72" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5"/>
+    <text x="240" y="100" text-anchor="middle" font-size="9.5" font-style="italic" fill="#1E40AF">&#171;component&#187;</text>
+    <text x="240" y="119" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">Frame Ingestor</text>
+    <text x="240" y="136" text-anchor="middle" font-size="10" fill="#475569">OpenCV / .mp4</text>
+
+    <rect x="392" y="78" width="142" height="72" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5"/>
+    <text x="463" y="100" text-anchor="middle" font-size="9.5" font-style="italic" fill="#1E40AF">&#171;component&#187;</text>
+    <text x="463" y="119" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">ONNX Detector</text>
+    <text x="463" y="136" text-anchor="middle" font-size="10" fill="#475569">Fire &amp; Smoke Model</text>
+
+    <rect x="646" y="78" width="154" height="72" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5"/>
+    <text x="723" y="100" text-anchor="middle" font-size="9.5" font-style="italic" fill="#1E40AF">&#171;component&#187;</text>
+    <text x="723" y="119" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">Event Publisher</text>
+    <text x="723" y="136" text-anchor="middle" font-size="10" fill="#475569">1 JPEG + Retry Sync</text>
+
+    <rect x="392" y="218" width="142" height="72" rx="6" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.6"/>
+    <text x="463" y="240" text-anchor="middle" font-size="9.5" font-style="italic" fill="#1E40AF">&#171;component&#187;</text>
+    <text x="463" y="259" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">Fire Rule Engine</text>
+    <text x="463" y="276" text-anchor="middle" font-size="10" fill="#1E40AF">ROI + Debounce</text>
+
+    <rect x="170" y="218" width="140" height="72" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5 4"/>
+    <text x="240" y="240" text-anchor="middle" font-size="9.5" font-style="italic" fill="#64748B">&#171;GP2 plugins&#187;</text>
+    <text x="240" y="259" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748B">Access &amp; House-</text>
+    <text x="240" y="274" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748B">keeping Rules</text>
+
+    <rect x="646" y="264" width="154" height="72" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5"/>
+    <text x="723" y="286" text-anchor="middle" font-size="9.5" font-style="italic" fill="#1E40AF">&#171;component&#187;</text>
+    <text x="723" y="305" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">Config Manager</text>
+    <text x="723" y="322" text-anchor="middle" font-size="10" fill="#475569">Hot-Reload + Ref JPEG</text>
+
+    <!-- Orthogonal Ball-and-Socket Connectors -->
+    <path d="M 142 114 L 170 114" fill="none" stroke="#334155" stroke-width="1.4"/>
+
+    <path d="M 310 114 L 342 114" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <path d="M 351 105 A 9 9 0 0 0 351 123" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <circle cx="352" cy="114" r="5" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.4"/>
+    <path d="M 357 114 L 392 114" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <text x="352" y="99" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1E3A8A">IFrameStream</text>
+
+    <path d="M 463 150 L 463 176" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <path d="M 454 185 A 9 9 0 0 1 472 185" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <circle cx="463" cy="186" r="5" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.4"/>
+    <path d="M 463 191 L 463 218" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <text x="502" y="189" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1E3A8A">IFireRule</text>
+
+    <path d="M 534 242 L 588 242 L 588 114 L 646 114" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <circle cx="588" cy="176" r="5" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.4"/>
+    <path d="M 579 177 A 9 9 0 0 0 597 177" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <text x="588" y="102" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1E3A8A">IAlertEmit</text>
+
+    <path d="M 646 300 L 463 300 L 463 290" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <circle cx="574" cy="300" r="5" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.4"/>
+    <path d="M 573 291 A 9 9 0 0 0 573 309" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <text x="574" y="321" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1E3A8A">IRuleConfig</text>
+
+    <path d="M 800 114 L 838 114" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <path d="M 723 150 L 723 206 L 838 206" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <path d="M 800 300 L 838 300" fill="none" stroke="#334155" stroke-width="1.4"/>
+  </g>
+</svg>

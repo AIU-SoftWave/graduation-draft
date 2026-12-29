@@ -1,0 +1,41 @@
+name: Research / Experiment Task
+description: Time-boxed experiment or benchmark that answers one clear technical question.
+title: "[RESEARCH] "
+labels: ["type:research"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question to answer
+      description: 1-2 plain-English sentences stating the decision this experiment unlocks.
+      placeholder: Which ~10M Fire/Smoke model gives the best AP50-to-latency tradeoff at 640x640?
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Experiment setup
+      description: Datasets, models/configs compared, hardware, and metrics measured.
+      placeholder: |
+        - Dataset split from #98 (zero leakage)
+        - Metrics: Fire AP50, Recall, false positives/min, ONNX latency
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: Exact Markdown report path in docs/04-research/ (never commit weights or raw datasets).
+      placeholder: |
+        - Short report + comparison table in docs/04-research/01-fire-detection/...
+    validations:
+      required: true
+  - type: textarea
+    id: done_when
+    attributes:
+      label: Done when
+      value: |
+        - [ ] Reproducible scripts/notebooks committed (outputs stripped)
+        - [ ] Clear winner/recommendation documented and linked to target ADR or Epic
+    validations:
+      required: true

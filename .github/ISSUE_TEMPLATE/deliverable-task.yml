@@ -1,0 +1,32 @@
+name: Deliverable / Ops Task
+description: E2E verification, GP report section, presentation deck, or defense prep.
+title: "[REPORT|SLIDES|E2E|OPS] "
+labels: ["type:docs"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal & Due Date
+      description: What deliverable is produced and its hard deadline.
+      placeholder: Draft GP1 Report Sections 1-3 using merged repo diagrams and specs (Due Jan 14).
+    validations:
+      required: true
+  - type: textarea
+    id: checklist
+    attributes:
+      label: Checklist
+      description: Concrete deliverables to produce (remember: keep .docx/.pptx/.pdf on Team Drive, never in Git).
+      value: |
+        - [ ] Deliverable item 1
+        - [ ] Deliverable item 2
+    validations:
+      required: true
+  - type: textarea
+    id: done_when
+    attributes:
+      label: Done when
+      value: |
+        - [ ] Peer-reviewed by team and verified against merged repo artifacts
+        - [ ] `python3 .github/scripts/check-docs.py` passes cleanly
+    validations:
+      required: true

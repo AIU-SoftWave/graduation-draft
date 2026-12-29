@@ -1,0 +1,45 @@
+name: Coding Task (1-3 Days)
+description: One working, testable feature or infra slice (1 owner = 1 small PR).
+title: "[BE|AI|UI|INFRA] "
+labels: ["type:feat"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What to build
+      description: 2-3 plain-English sentences describing what works when this PR merges.
+      placeholder: Accept Fire alerts via POST /api/events, save 1 row in Postgres, and save 1 JPEG to local volume.
+    validations:
+      required: true
+  - type: textarea
+    id: contract
+    attributes:
+      label: Contract / Folder
+      description: Exact route(s) in docs/02-architecture/openapi-mvp.yaml, target folder, and Parent Epic (if any).
+      placeholder: |
+        - Contract: docs/02-architecture/openapi-mvp.yaml (POST /api/events)
+        - Folder: src/backend/
+        - Parent Epic: #107
+    validations:
+      required: true
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Don't build (Out of Scope)
+      description: 1-2 explicit scope limits so the PR stays small and respects MVP guardrails.
+      placeholder: |
+        - No MinIO or S3 client in GP1
+        - No login/RBAC or alert action buttons
+    validations:
+      required: false
+  - type: textarea
+    id: done_when
+    attributes:
+      label: Done when (3-5 testable checks)
+      description: Concrete behaviors, tests, or commands that prove this task is complete.
+      value: |
+        - [ ] Core behavior works locally and matches `openapi-mvp.yaml`
+        - [ ] Unit/integration tests pass in CI
+        - [ ] Hygiene checks (`check-docs.py`, `gitleaks`, linter) pass
+    validations:
+      required: true
