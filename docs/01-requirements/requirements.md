@@ -281,7 +281,7 @@ erDiagram
 
 | # | Topic | Active MVP Default |
 |---|---|---|
-| **10** | Recorded video ingestion | GP1: one local `.mp4` read directly for validation/demo (explicit `FR-01` exception). GP2: live RTSP/MediaMTX; file inputs remain offline validation tools, not viewer playback. |
+| **10** | Recorded video ingestion | Live RTSP for full MVP; **explicit GP1 exception (`ADR-001`):** `ai-detector` ingests 1 direct local `.mp4` file (`source_type: "mp4_file"`) in GP1, with live RTSP (`FR-01`) activated in GP2; file inputs remain offline validation tools, not viewer playback (`MVP-C13`). |
 | **11** | Alert filtering & search | Chronological list only; filtering/search post-MVP |
 | **12** | Floor-plan overlay | Tabular/chart zone risk view; floor-plan optional |
 | **13** | Event API versioning | Documented MVP payload fields; versioning post-MVP |

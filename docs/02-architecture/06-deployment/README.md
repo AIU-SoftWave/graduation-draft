@@ -1,6 +1,6 @@
 # Deployment Topologies
 
-GP1 single-device deployment plus the three original full-MVP deployment styles ([`docs/01-requirements/requirements.md`](../../01-requirements/requirements.md)). ADR-001 accepts Edge–Cloud split for the full MVP and instantiates GP1 on one device. The original cloud/fog diagrams are historical alternatives.
+GP1 single-device deployment plus the three original full-MVP deployment styles ([`docs/01-requirements/requirements.md`](../../01-requirements/requirements.md)). ADR-001 accepts Edge–Cloud split for the full MVP and instantiates GP1 on one device. The cloud and fog diagrams remain full-MVP / GP2 architectural references.
 
 | Style | Source | Rendered | Summary |
 |---|---|---|---|

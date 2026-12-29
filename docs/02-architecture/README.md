@@ -14,20 +14,20 @@ PlantUML diagram sets for the **AI-Powered Industrial Safety & Surveillance Syst
 | 03 | [`03-containers/`](./03-containers/README.md) | **Level 1 — Containers (UML 2.x)** | GP1 single-device view plus three full-MVP topology references: Edge/Cloud split, Cloud-based, and Fog; events DB, snapshot store, backend, and UIs wired via `-(0-` ball-and-socket connectors |
 | 04 | [`04-components/`](./04-components/README.md) | **Level 2 — Components (UML 2.x)** | Internal component decompositions of the Edge Node (`edge-node-components.puml`) and Central Backend API (`backend-api-components.puml`) |
 | 05 | [`05-sequence/`](./05-sequence/README.md) | Sequence — Critical Path | GP1 Fire alert: local video → detection → durable ingest → SSE → UI; locked T0–T4 latency markers |
-| 06 | [`06-deployment/`](./06-deployment/README.md) | Deployment Topologies | GP1 four-container deployment; accepted Edge–Cloud full-MVP reference and historical alternatives |
+| 06 | [`06-deployment/`](./06-deployment/README.md) | Deployment Topologies | GP1 four-container deployment; accepted Edge–Cloud full-MVP reference and cloud/fog alternatives |
 
 **Source of truth for the current set:** [`docs/01-requirements/requirements.md`](../01-requirements/requirements.md). The diagrams draw **MVP-only features** — deferred capabilities (assistant, alert actions, live/replay feeds, audit reports, RBAC, demo replay) are documented in each README as text, not drawn.
 
 ## GP1 Architecture — T4 Contract Lock
 
-T4 was accepted in [#119](https://github.com/AIU-SoftWave/graduation-draft/pull/119) ([#101](https://github.com/AIU-SoftWave/graduation-draft/issues/101)). The GP1 views follow the accepted T4 decisions and OpenAPI contract in #119. This issue branch intentionally retains the earlier local ADR-001/002/003/006 drafts; their Proposed/TBD headers are not an assertion that T4 is unaccepted upstream. The GP1 scope is Fire-only, one direct local RGB file and zone-only risk, with four Compose containers on one workstation. These are design artifacts, not an as-built or performance claim.
+T4 was accepted in [#119](https://github.com/AIU-SoftWave/graduation-draft/pull/119) ([#101](https://github.com/AIU-SoftWave/graduation-draft/issues/101)), locking [`ADR-001`](../03-decisions/adr-001-deployment-topology.md), [`ADR-002`](../03-decisions/adr-002-evidence-and-privacy.md), [`ADR-003`](../03-decisions/adr-003-config-and-shift-model.md), [`ADR-006`](../03-decisions/adr-006-tech-stack-and-latency.md), and [`openapi-mvp.yaml`](./openapi-mvp.yaml). The GP1 views follow those accepted T4 decisions and OpenAPI contract. The GP1 scope is Fire-only, one direct local RGB file and zone-only risk, with four Compose containers on one workstation. These are design artifacts, not an as-built or performance claim.
 
 - [L0 GP1 context](./02-system-context/system-context-gp1.puml), [PNG](./02-system-context/rendered/system-context-gp1.png), [SVG](./02-system-context/rendered/system-context-gp1.svg).
 - [L1 GP1 containers](./03-containers/container-gp1.puml), [PNG](./03-containers/rendered/container-gp1.png), [SVG](./03-containers/rendered/container-gp1.svg).
 - [GP1 critical path](./05-sequence/README.md) with T0–T4; E2E results belong to [#110](https://github.com/AIU-SoftWave/graduation-draft/issues/110).
 - [GP1 deployment](./06-deployment/deployment-gp1.puml), [PNG](./06-deployment/rendered/deployment-gp1.png), [SVG](./06-deployment/rendered/deployment-gp1.svg).
 
-The canonical L0/L1 boundary ports remain identical: `IAlertView`, `IRiskView`, `IPlatformConfig`, `IRtspStream` (logical name; direct file in GP1), `IStandardEvent`. The existing L2 decompositions are full-MVP references, not separate GP1 services; see the [L1 mapping](./03-containers/README.md#gp1-single-device-mapping) and [L2 mapping](./04-components/README.md#gp1-responsibility-mapping). Live RTSP, shift/crew risk and distributed local site operations remain GP2. The original topology comparison diagrams retain their historical scope; accepted T4 contracts are authoritative over earlier draft notes.
+The canonical L0/L1 boundary ports remain identical: `IAlertView`, `IRiskView`, `IPlatformConfig`, `IRtspStream` (logical name; direct file in GP1), `IStandardEvent`. The existing L2 decompositions are full-MVP references, not separate GP1 services; see the [L1 mapping](./03-containers/README.md#gp1-single-device-mapping) and [L2 mapping](./04-components/README.md#gp1-responsibility-mapping). Live RTSP, shift/crew risk and distributed local site operations remain GP2. The distributed topology diagrams remain full-MVP / GP2 references.
 
 ## Conventions & Rendering
 

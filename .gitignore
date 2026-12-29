@@ -27,6 +27,8 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+.coverage
+coverage.xml
 .mypy_cache/
 .ruff_cache/
 
@@ -37,7 +39,8 @@ build/
 .next/
 coverage/
 
-# Large media, datasets & model weights (store in shared Google Drive, never in Git)
+# Large media, datasets, local runtime mounts & model weights (store in shared Google Drive, never in Git)
+data/
 *.mp4
 *.avi
 *.mkv

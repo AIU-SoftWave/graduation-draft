@@ -54,7 +54,7 @@ ai --> weights : read only
 ai <--> api : Event POST / config pull and push
 web --> api : HTTP / SSE proxy
 browser --> web : local HTTP / SSE
-ext --> web : GET /api/events
+ext --> web : GET /api/events (via Nginx /api/* proxy)
 api --> pg : EF Core / Npgsql
 store --> jpeg : private local storage
 db --> pgvol : durable data

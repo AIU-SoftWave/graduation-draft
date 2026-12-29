@@ -1,0 +1,66 @@
+name: SonarQube Cloud
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  sonarcloud:
+    name: SonarQube Cloud Scan
+    runs-on: ubuntu-latest
+    # Runs only when SONAR_TOKEN is configured in Repository Secrets; never blocks fork PRs.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Check SONAR_TOKEN availability
+        id: check_token
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [ -z "$SONAR_TOKEN" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::SONAR_TOKEN secret is not set yet. Connect this repo at https://sonarcloud.io and add SONAR_TOKEN under Settings -> Secrets -> Actions to enable SonarQube Cloud scans."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Python for coverage
+        if: steps.check_token.outputs.configured == 'true'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - name: Set up uv
+        if: steps.check_token.outputs.configured == 'true'
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Run Python tests with coverage
+        if: steps.check_token.outputs.configured == 'true'
+        run: |
+          if [ -f "src/ai-detector/pyproject.toml" ] && [ -f "src/ai-detector/uv.lock" ] && [ -d "src/ai-detector/tests" ]; then
+            uv sync --directory src/ai-detector --locked --extra dev --no-install-project --no-build
+            PYTHONPATH=src/ai-detector/src uv run --project src/ai-detector --no-sync pytest \
+              src/ai-detector/tests \
+              --cov=src/ai-detector/src \
+              --cov-config=src/ai-detector/pyproject.toml \
+              --cov-report=xml:coverage.xml \
+              --cov-report=term-missing
+          else
+            echo "No locked Python project/tests found yet; skipping coverage generation."
+          fi
+
+      - name: Run SonarQube Cloud Scan
+        if: steps.check_token.outputs.configured == 'true'
+        uses: SonarSource/sonarqube-scan-action@fd88b7d7ccbaefd23d8f36f73b59db7a3d246602 # v6
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
