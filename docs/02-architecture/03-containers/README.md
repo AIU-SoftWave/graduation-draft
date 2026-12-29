@@ -1,13 +1,8 @@
-# Level 1: Container Diagrams (UML 2.x) — MVP
+# Level 1: Container Diagrams (UML 2.5) — MVP
 
-The GP1 diagram instantiates the accepted Edge–Cloud split on one workstation. The three original full-MVP designs below are retained as context; Edge–Cloud is accepted by ADR-001 and cloud/fog are comparison alternatives.
+> **Diagram Rebuild Status ([#123](https://github.com/AIU-SoftWave/graduation-draft/issues/123)):** Clean Draw.io UML 2.5 container diagram (`containers-mvp.drawio.svg`) covering the 4-container platform skeleton is scheduled for **Phase 2**. Legacy pre-ADR-001 PlantUML topology explorations (`cloud`, `edge`, `fog`, `gp1`) are preserved in Git history.
 
-| View | Source | Rendered | Tier split |
-|---|---|---|---|
-| GP1 (locked T4) | [`container-gp1.puml`](./container-gp1.puml) | [PNG](./rendered/container-gp1.png) · [SVG](./rendered/container-gp1.svg) | Four local Compose containers; logically separate stores |
-| Edge/cloud split | [`container-edge.puml`](./container-edge.puml) | [`rendered/container-edge.png`](./rendered/container-edge.png) (also SVG) | Edge node (detection, edge backend, local store, local UI) + central server (API, events DB, snapshot store, operator UI) |
-| Cloud-based | [`container-cloud.puml`](./container-cloud.puml) | [`rendered/container-cloud.png`](./rendered/container-cloud.png) (also SVG) | All containers in the cloud; cameras stream over the WAN |
-| Fog (edge / fog / cloud) | [`container-fog.puml`](./container-fog.puml) | [`rendered/container-fog.png`](./rendered/container-fog.png) (also SVG) | Edge capture agent + on-site fog node (detection, fog backend, store, site UI) + cloud (API, DBs, operator UI) |
+The GP1 container layout instantiates the accepted Edge–Cloud split ([`ADR-001`](../../03-decisions/adr-001-deployment-topology.md)) on one workstation. The full-MVP topology notes below are retained as architectural context.
 
 **Source of truth:** [`docs/01-requirements/requirements.md`](../../01-requirements/requirements.md). MVP-only — no future elements are drawn. The full-MVP tier packages are logical deployment groupings; GP1 placement is locked in ADR-001. Zooms into the system shown in the [Level 0 System Context diagram](../02-system-context/README.md); Level 2 component internals are documented in [`../04-components/README.md`](../04-components/README.md). Full interface definitions live in [`../interfaces.md`](../interfaces.md).
 
@@ -25,7 +20,7 @@ The [accepted T4 contracts](https://github.com/AIU-SoftWave/graduation-draft/pul
 | `web` | Nginx serves React/Vite/TypeScript/Tailwind and proxies `/api/*` including SSE; same-device browser | `IAlertView`, `IRiskView` (zone-only), `IPlatformConfig`, `IOperatorAPI` |
 | Optional external consumer | Read-only polling `GET /api/events`; seven-field JSON, no command or actuation | `IStandardEvent`, NFR-10, MVP-C03 |
 
-**L0 → L1 → L2 parity:** All five active [GP1 context ports](../02-system-context/system-context-gp1.puml) delegate to their L1 owners. `IRtspStream` retains its logical name for the local file; `IRiskView` is active for zone-only risk. `ILocalSiteOps` is GP2-only; there is no separate GP1 site UI. L2 full-MVP responsibility mapping is documented [here](../04-components/README.md#gp1-responsibility-mapping). GP1 co-locates the Fire rule and event sync worker within the AI service, not an extra edge backend. AI sends multipart `POST /api/events` with the seven-field event and one JPEG; new event returns 201 after acceptance/broadcast; duplicate returns 200 for the existing event. Recover only pending publications, using browser `event_id` deduplication and recent-list reconciliation as described in the [critical path](../05-sequence/README.md). `IConfigSync` pushes `POST /internal/config` and pulls `GET /api/config/runtime` on startup/reconnect. No direct AI-to-Postgres access.
+**L0 → L1 → L2 parity:** All five active [Level 0 context ports](../02-system-context/system-context.drawio.svg) delegate to their L1 owners. `IRtspStream` retains its logical name for the local file; `IRiskView` is active for zone-only risk. `ILocalSiteOps` is GP2-only; there is no separate GP1 site UI. L2 full-MVP responsibility mapping is documented [here](../04-components/README.md#gp1-responsibility-mapping). GP1 co-locates the Fire rule and event sync worker within the AI service, not an extra edge backend. AI sends multipart `POST /api/events` with the seven-field event and one JPEG; new event returns 201 after acceptance/broadcast; duplicate returns 200 for the existing event. Recover only pending publications, using browser `event_id` deduplication and recent-list reconciliation as described in the [critical path](../05-sequence/README.md). `IConfigSync` pushes `POST /internal/config` and pulls `GET /api/config/runtime` on startup/reconnect. No direct AI-to-Postgres access.
 
 ## Notation
 
@@ -160,11 +155,6 @@ Rendered in strict native **UML 2.x** (`skinparam componentStyle uml2`, PlantUML
 - Agentic AI assistant and its external LLM API (future scope).
 - Alert actions / action records (FR-13, MVP-C12), live & replay feeds (FR-10, MVP-C13), audit reports (FR-15), RBAC/audit log/redaction (FR-21–23, MVP-C14), demo replay (FR-24, Open #18), user-controlled service toggle (FR-20, Open #14).
 
-## Render
+## Diagram Standard
 
-Requires PlantUML `1.2023+` (for native `portin`/`portout` support):
-
-```bash
-plantuml -tpng -o rendered container-gp1.puml container-edge.puml container-cloud.puml container-fog.puml
-plantuml -tsvg -o rendered container-gp1.puml container-edge.puml container-cloud.puml container-fog.puml
-```
+Authored in **Draw.io UML 2.5 (`.drawio.svg`)** in Phase 2 ([#123](https://github.com/AIU-SoftWave/graduation-draft/issues/123)) with native boundary ports, ball-and-socket lollipop/socket connectors, and strict 90° orthogonal routing.

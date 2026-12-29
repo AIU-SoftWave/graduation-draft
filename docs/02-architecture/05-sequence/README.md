@@ -1,8 +1,8 @@
-# GP1 Critical Path — Fire Alert Sequence (UML 2.x)
+# GP1 Critical Path — Fire Alert Sequence (UML 2.5)
 
-Source: [`critical-path.puml`](./critical-path.puml) · [PNG](./rendered/critical-path.png) · [SVG](./rendered/critical-path.svg).
+> **Diagram Rebuild Status ([#123](https://github.com/AIU-SoftWave/graduation-draft/issues/123)):** Clean happy-path PlantUML sequence diagram (`critical-path.puml` + `rendered/*.{png,svg}`, styled to match the Draw.io `#1D4ED8` palette) is scheduled for **Phase 2**. The legacy multi-branch sequence diagram is preserved in Git history.
 
-The sequence follows the accepted T4 contract ([#119](https://github.com/AIU-SoftWave/graduation-draft/pull/119), ADR-006, ADR-002, ADR-003). The old distributed full-MVP sequence is retained in Git history. GP1 uses a direct authorized local video, one Fire rule, backend-owned persistence and same-device browser. It models intended behavior, not measured runtime results.
+The sequence follows the accepted T4 contract ([#119](https://github.com/AIU-SoftWave/graduation-draft/pull/119), ADR-006, ADR-002, ADR-003). GP1 uses a direct authorized local video, one Fire rule, backend-owned persistence and same-device browser. It models intended behavior, not measured runtime results.
 
 ## Timing Markers (ADR-006)
 

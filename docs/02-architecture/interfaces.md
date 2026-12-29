@@ -22,13 +22,13 @@
 
 The locked T4 OpenAPI ([`openapi-mvp.yaml`](./openapi-mvp.yaml)) and accepted ADRs ([`ADR-001`](../03-decisions/adr-001-deployment-topology.md), [`ADR-002`](../03-decisions/adr-002-evidence-and-privacy.md), [`ADR-003`](../03-decisions/adr-003-config-and-shift-model.md), [`ADR-006`](../03-decisions/adr-006-tech-stack-and-latency.md)) from [#119](https://github.com/AIU-SoftWave/graduation-draft/pull/119) govern the GP1 baseline alongside the [semester scope](../01-requirements/requirements.md#11-semester-delivery-scope), [L1 mapping](./03-containers/README.md#gp1-single-device-mapping), [critical path and publication recovery](./05-sequence/README.md), and camera schema below. The distributed topology descriptions remain full-MVP / GP2 references; GP1 uses direct-file input, zone-only risk, four containers, and read-only external event polling.
 
-## 1. Overview & UML 2.x Reading Guide
+## 1. Overview & UML 2.5 Reading Guide
 
-All architecture diagrams in this repository use native **UML 2.x** notation (`skinparam componentStyle uml2` in PlantUML `1.2023+`, tested on `1.2026.10`) across three structural zoom levels:
+All architecture diagrams in this repository follow a **Draw.io UML 2.5 + PlantUML Hybrid** standard (see [`docs/02-architecture/README.md`](./README.md) and [#123](https://github.com/AIU-SoftWave/graduation-draft/issues/123)) across three structural zoom levels:
 
-- **Level 0 — System Context (`02-system-context/`):** Platform as a single `<<system>>` box showing human actors, `<<external>>` systems, and system boundary interfaces.
-- **Level 1 — Container Views (`03-containers/`):** Internal `<<service>>`, `<<web app>>`, and `<<database>>` containers across candidate deployment topologies; [`ADR-001`](../03-decisions/adr-001-deployment-topology.md) locks **Edge–Cloud split** (`Open #8` closed), instantiated in GP1 as a single-device 4-container Docker Compose stack.
-- **Level 2 — Component Views (`04-components/`):** Internal `<<component>>` decomposition of the Edge Node (`edge-node-components.puml`) and Central Backend API (`backend-api-components.puml`).
+- **Level 0 — System Context (`02-system-context/system-context.drawio.svg`):** Platform as a single `<<system>>` box showing human actors, `<<external>>` systems, and five UML 2.5 boundary ports with ball-and-socket lollipop/socket interfaces.
+- **Level 1 — Container View (`03-containers/`):** Internal `<<service>>`, `<<webapp>>`, and `<<database>>` containers; [`ADR-001`](../03-decisions/adr-001-deployment-topology.md) locks **Edge–Cloud split** (`Open #8` closed), instantiated in GP1 as a single-device 4-container Docker Compose stack.
+- **Level 2 — Component Views (`04-components/`):** Internal `<<component>>` decompositions added just-in-time alongside Sprint 2+ code PRs (`#106`, `#107`).
 
 ### UML 2.x Notation Primitives
 
@@ -87,7 +87,7 @@ All architecture diagrams in this repository use native **UML 2.x** notation (`s
 
 ## 3. Section A — Level 0 & Level 1 System Boundary Interfaces
 
-Five interfaces cross the deployment-agnostic `<<system>>` boundary in Level 0 (`02-system-context/system-context.puml`) and reappear identically on the outer `<<system>>` boundary of Level 1 Container views (`03-containers/*.puml`); `ILocalSiteOps` appears additionally on the Level 1 boundary in the Edge/Cloud and Fog topologies as the on-site offline fallback specialization.
+Five interfaces cross the deployment-agnostic `<<system>>` boundary in Level 0 ([`02-system-context/system-context.drawio.svg`](./02-system-context/system-context.drawio.svg)) and reappear identically on the outer `<<system>>` boundary of the Level 1 Container view (`03-containers/`); `ILocalSiteOps` activates additionally on the Level 1 boundary in GP2 distributed Edge–Cloud deployment as the on-site offline fallback specialization.
 
 ### A.1 `IAlertView`
 - **Role:** Provided by Platform (`Operator Web UI`) → Required by `Supervisor` (`portin`).
@@ -154,7 +154,7 @@ Five interfaces cross the deployment-agnostic `<<system>>` boundary in Level 0 (
 
 ## 4. Section B — Level 1 Inter-Container Interfaces
 
-These eleven interfaces wire internal containers inside the Level 1 Container diagrams (`03-containers/container-edge.puml`, `03-containers/container-cloud.puml`, `03-containers/container-fog.puml`) and define the boundary contracts for Level 2 Component views.
+These eleven interfaces wire internal containers inside the Level 1 Container architecture (`03-containers/`) and define the boundary contracts for Level 2 Component views.
 
 ### B.1 `IFrameIngest`
 - **Provider:** `AI Detection Service` · **Consumer:** `Ingestion Gateway` (Cloud) or `Edge Capture Agent` (Fog).

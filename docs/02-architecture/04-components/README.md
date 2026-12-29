@@ -1,11 +1,6 @@
-# Level 2: Component Diagrams (UML 2.x) — MVP
+# Level 2: Component Diagrams (UML 2.5) — MVP
 
-Native UML 2.x internal component decompositions for the MVP runtime containers.
-
-| View | Level | Source | Rendered | Scope |
-|---|---|---|---|---|
-| Edge Node (AI Detection Service + Edge Backend) | Level 2 (Component) | [`edge-node-components.puml`](./edge-node-components.puml) | [`rendered/edge-node-components.png`](./rendered/edge-node-components.png) (also SVG) | Internal components of the on-site AI Detection Service and Edge Backend containers |
-| Central Backend API | Level 2 (Component) | [`backend-api-components.puml`](./backend-api-components.puml) | [`rendered/backend-api-components.png`](./rendered/backend-api-components.png) (also SVG) | Internal components of the central Backend API container |
+> **Diagram Rebuild Status ([#123](https://github.com/AIU-SoftWave/graduation-draft/issues/123)):** Level 2 component diagrams follow the **Just-In-Time (JIT)** rule — they are authored in Draw.io UML 2.5 (`.drawio.svg`) **inside the Sprint 2+ implementation PRs** (`#106` AI Fire Detection Service and `#107` Backend API) to reflect implemented reality only. Legacy speculative PlantUML drafts are preserved in Git history.
 
 **Source of truth:** [`docs/01-requirements/requirements.md`](../../01-requirements/requirements.md).  
 **Canonical interface contracts:** [`../interfaces.md`](../interfaces.md).  
@@ -13,7 +8,7 @@ Native UML 2.x internal component decompositions for the MVP runtime containers.
 
 ## GP1 Responsibility Mapping
 
-The existing Level 2 sources below decompose the full-MVP edge/central design, not four GP1 Docker containers. The [accepted T4 contracts](https://github.com/AIU-SoftWave/graduation-draft/pull/119) and [GP1 L1 view](../03-containers/container-gp1.puml) map those responsibilities as follows; earlier draft placement notes below are historical.
+The reference tables below summarize full-MVP component responsibilities across Edge and Central tiers. The [accepted T4 contracts](https://github.com/AIU-SoftWave/graduation-draft/pull/119) and [Level 1 container mapping](../03-containers/README.md#gp1-single-device-mapping) map those responsibilities onto the GP1 4-container stack:
 
 | GP1 interface | L2 responsibility / mapping |
 |---|---|
@@ -38,9 +33,9 @@ All diagrams in this directory use native UML 2.x PlantUML notation (`skinparam 
 
 ---
 
-## 1. Edge Node — `edge-node-components.puml` (Level 2)
+## 1. Edge Node / AI Detection Service Reference (Level 2)
 
-Zooms into the **AI Detection Service** and **Edge Backend** containers from the edge/cloud container view ([`../03-containers/container-edge.puml`](../03-containers/container-edge.puml)). Raw RTSP video stays on site; only structured events and single alert snapshots sync upstream.
+Zooms into the **AI Detection Service** (and GP2 **Edge Backend**) from the [Level 1 container view](../03-containers/README.md). Raw video stays on site; only structured events and single alert snapshots sync upstream.
 
 ### AI Detection Service Components
 
@@ -76,7 +71,7 @@ See [`../interfaces.md`](../interfaces.md) for full contract definitions.
 
 ---
 
-## 2. Central Backend API — `backend-api-components.puml` (Level 2)
+## 2. Central Backend API Reference (Level 2)
 
 Zooms into the central **Backend API** container shared across the edge/cloud, cloud, and fog container views. Edge/fog nodes never access central databases directly; all upstream event sync, downstream config push, operator queries, and external event feeds terminate here.
 
@@ -107,11 +102,6 @@ See [`../interfaces.md`](../interfaces.md) for full contract definitions.
 
 ---
 
-## Render
+## Diagram Standard
 
-Requires PlantUML `1.2023+` (e.g., `~/.local/bin/plantuml` `1.2026+`) for native UML 2.x `portin` / `portout` support.
-
-```bash
-plantuml -tpng -o rendered edge-node-components.puml backend-api-components.puml
-plantuml -tsvg -o rendered edge-node-components.puml backend-api-components.puml
-```
+Authored just-in-time in **Draw.io UML 2.5 (`.drawio.svg`)** alongside implementation PRs (`#106`, `#107`, and GP2 service epics) using native boundary ports and ball-and-socket connectors.

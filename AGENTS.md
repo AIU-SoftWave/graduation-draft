@@ -35,7 +35,7 @@ If a request conflicts with `docs/01-requirements/requirements.md`, flag the con
 | Path | Owns | Convention |
 |---|---|---|
 | [`docs/01-requirements/`](./docs/01-requirements/README.md) | Living MVP spec (`requirements.md`) & factory tour checklist | No version stamps (`v2.1`) or manual changelogs — Git tracks history |
-| [`docs/02-architecture/`](./docs/02-architecture/README.md) | UML 2.x diagrams (`01-use-case/` → `06-deployment/`) + `interfaces.md` | `.puml` + `rendered/*.png` & `*.svg` + `README.md` |
+| [`docs/02-architecture/`](./docs/02-architecture/README.md) | UML 2.5 diagrams (`01-use-case/` → `06-deployment/`) + `interfaces.md` | Draw.io `.drawio.svg` (structural) + PlantUML `.puml` + `rendered/*` (behavioral/data) + `README.md` |
 | [`docs/03-decisions/`](./docs/03-decisions/README.md) | Architecture & scope ADRs (`adr-001`–`adr-006`) | `adr-NNN-short-kebab.md` using `TEMPLATE.md` |
 | [`docs/04-research/`](./docs/04-research/README.md) | Time-boxed technical spikes (`01-fire-detection/` → `05-datasets-and-validation/`) | Study docs using `TEMPLATE.md`; datasets linked on Drive |
 | [`docs/05-team-and-workflow/`](./docs/05-team-and-workflow/README.md) | 6-engineer (`3 AI + 3 Software`, flexible) 2-team playbook & roster | Lowercase `kebab-case` `.md` |
@@ -53,17 +53,19 @@ If a request conflicts with `docs/01-requirements/requirements.md`, flag the con
 
 ---
 
-## 5. UML 2.x Diagrams (`docs/02-architecture/`) — Just-In-Time Rule
+## 5. UML 2.5 Diagrams (`docs/02-architecture/`) — Hybrid & Just-In-Time Rule
 
 1. Follow [`.agents/skills/uml-architecture-diagrams/SKILL.md`](./.agents/skills/uml-architecture-diagrams/SKILL.md).
-2. **Just-In-Time cadence:** Update high-level views (`01-use-case`, `02-system-context`, `06-deployment`, `03-containers`, `05-sequence`, `interfaces.md`) in `M1`; update Level 2 Components (`04-components/`) and selective Level 3 Class diagrams in `M2`/`M3` **in the same PR as the code**. Never create UML diagrams for trivial user stories.
-3. Use native UML 2.x syntax (`skinparam componentStyle uml2`, `portin`/`portout`, `-(0-` ball-and-socket) — zero C4-PlantUML macros.
-4. Render with PlantUML `1.2023+`:
-   ```bash
-   plantuml -tpng -o rendered <file>.puml
-   plantuml -tsvg -o rendered <file>.puml
-   ```
-5. Keep `rendered/*.png`, `rendered/*.svg`, folder `README.md`, and `interfaces.md` in sync.
+2. **Tool Split (Unified `#1D4ED8` / `#EFF6FF` Palette):**
+   - **Draw.io UML 2.5 (`.drawio.svg` with embedded `<mxfile>` XML):** Structural 2D views where boundary ports, lollipop (`O`) & socket (`(`) notation, and strict 90° orthogonal routing matter (`01-use-case`, `02-system-context`, `03-containers`, `04-components`, `06-deployment`).
+   - **PlantUML (`.puml` + `rendered/*.{png,svg}`):** Behavioral & data views where text-as-code shines (`05-sequence`, ERD, selective State Machine / Class diagrams). Render with PlantUML `1.2023+`:
+     ```bash
+     plantuml -tpng -o rendered <file>.puml
+     plantuml -tsvg -o rendered <file>.puml
+     ```
+3. **Zero-Clutter Standard:** Keep diagrams strictly visual — **no yellow sticky notes, no legend tables, and no FR-ID essays inside diagrams**. Put boundary rules, GP1 vs. GP2 notes, and requirement traceability in each folder's `README.md` and [`interfaces.md`](./docs/02-architecture/interfaces.md).
+4. **Agile "Stable Top, Evolving Bottom" Cadence:** Maintain **one canonical diagram per level** (full MVP boundary at L0/Use Case; 4-container skeleton at L1). Add Level 2 Components (`04-components/`), ERD, and selective State/Class diagrams **just-in-time inside the same PR as the code** — never create diagrams per trivial user story.
+5. Keep `.drawio.svg` files, PlantUML `rendered/*.{png,svg}`, folder `README.md`, and `interfaces.md` in sync.
 
 ---
 

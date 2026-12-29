@@ -1,14 +1,8 @@
-# Deployment Topologies
+# Deployment Topology (UML 2.5)
 
-GP1 single-device deployment plus the three original full-MVP deployment styles ([`docs/01-requirements/requirements.md`](../../01-requirements/requirements.md)). ADR-001 accepts Edge–Cloud split for the full MVP and instantiates GP1 on one device. The cloud and fog diagrams remain full-MVP / GP2 architectural references.
+> **Diagram Rebuild Status ([#123](https://github.com/AIU-SoftWave/graduation-draft/issues/123)):** Clean Draw.io UML 2.5 deployment diagram (`deployment-gp1.drawio.svg` for the locked 4-container Docker Compose stack) is scheduled for **Phase 2**. Legacy pre-ADR-001 PlantUML comparison topologies (`cloud`, `edge-cloud`, `fog`, `comparison`) are preserved in Git history.
 
-| Style | Source | Rendered | Summary |
-|---|---|---|---|
-| GP1 (locked T4) | [`deployment-gp1.puml`](./deployment-gp1.puml) | [PNG](./rendered/deployment-gp1.png) · [SVG](./rendered/deployment-gp1.svg) | One workstation with four Compose containers; private local storage |
-| Edge–cloud (reference) | [`deployment-edge-cloud.puml`](./deployment-edge-cloud.puml) | [`rendered/deployment-edge-cloud.png`](./rendered/deployment-edge-cloud.png) (also SVG) | Detection and rules run on edge nodes at the site; only events and evidence refs go to the cloud. Lowest bandwidth, most on-site compute. |
-| Cloud-based | [`deployment-cloud.puml`](./deployment-cloud.puml) | [`rendered/deployment-cloud.png`](./rendered/deployment-cloud.png) (also SVG) | All processing in the cloud; cameras stream over the WAN. Simplest to operate, highest bandwidth, most sensitive to alert latency. |
-| Fog computing | [`deployment-fog.puml`](./deployment-fog.puml) | [`rendered/deployment-fog.png`](./rendered/deployment-fog.png) (also SVG) | Three tiers: edge boxes gate on scene change, the on-site fog node runs detection + rules, the cloud stores and presents. Middle ground on bandwidth and complexity. |
-| One-glance comparison (slide) | [`deployment-comparison.puml`](./deployment-comparison.puml) | [`rendered/deployment-comparison.png`](./rendered/deployment-comparison.png) (also SVG) | Each style as a self-contained card: verdict badge (recommended / fallback / rejected), mini topology, pros/cons footer. Intended for the midterm design slide. |
+[`ADR-001`](../../03-decisions/adr-001-deployment-topology.md) accepts **Edge–Cloud split** for the full MVP and instantiates **GP1** as a single-device 4-container Docker Compose stack. Trade-off context from the topology decision is retained below.
 
 ## GP1 Single-Device Deployment
 
@@ -39,9 +33,6 @@ CPU-safe baseline; optional GPU override `infra/docker-compose.gpu.yml` for NVID
 | Operational complexity | Highest (many edge nodes) | Medium | Lowest |
 | Offline behaviour | Full (edge keeps working) | Full at site (fog keeps working) | None (loss of WAN stops alerts) |
 
-## Render
+## Diagram Standard
 
-```bash
-plantuml -tpng -o rendered deployment-gp1.puml deployment-edge-cloud.puml deployment-cloud.puml deployment-fog.puml deployment-comparison.puml
-plantuml -tsvg -o rendered deployment-gp1.puml deployment-edge-cloud.puml deployment-cloud.puml deployment-fog.puml deployment-comparison.puml
-```
+Authored in **Draw.io UML 2.5 (`.drawio.svg`)** in Phase 2 ([#123](https://github.com/AIU-SoftWave/graduation-draft/issues/123)) using formal 3D UML deployment nodes (`<<device>>`, `<<executionEnvironment>>`, `<<container>>`). Evolves from GP1 1-host Compose to GP2 Edge–Cloud split when distributed edge deployment lands.

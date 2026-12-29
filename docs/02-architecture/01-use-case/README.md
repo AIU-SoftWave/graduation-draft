@@ -1,6 +1,6 @@
 # Use Case Diagram — MVP
 
-Source: [`use-case-mvp.puml`](./use-case-mvp.puml) · Rendered: [`rendered/use-case-mvp.png`](./rendered/use-case-mvp.png) (also SVG)
+> **Diagram Rebuild Status ([#123](https://github.com/AIU-SoftWave/graduation-draft/issues/123)):** Clean Draw.io UML 2.5 diagram (`use-case-mvp.drawio.svg`) is scheduled for **Phase 2**. Legacy PlantUML source is preserved in Git history.
 
 **Source of truth:** [`docs/01-requirements/requirements.md`](../../01-requirements/requirements.md). The diagram shows **MVP-only features** — no dashed future elements. Deferred capabilities are listed at the bottom of this page, in text only.
 
@@ -108,9 +108,6 @@ The BRD-v1.3-based version of this diagram (13 use cases, 7 actors) is recoverab
 | Service enable/disable toggle (FR-20) | Open item #14 default: all four configured, no end-user toggle | Owner/Admin use case |
 | Missing PPE, work at height, machine proximity (FR-03/05/06) | Replaced by the MVP service set (Q-02) | Service rule sets |
 
-## Render
+## Diagram Standard
 
-```bash
-plantuml -tpng -o rendered use-case-mvp.puml
-plantuml -tsvg -o rendered use-case-mvp.puml
-```
+Authored in **Draw.io UML 2.5 (`.drawio.svg`)** in Phase 2 ([#123](https://github.com/AIU-SoftWave/graduation-draft/issues/123)) using the shared `#1D4ED8` / `#EFF6FF` palette and zero-clutter rules.
