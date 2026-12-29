@@ -16,7 +16,7 @@ Produce clean, publication-grade UML 2.5 architecture diagrams using a **Hybrid 
   - `01-use-case/` (Use Case — full MVP)
   - `02-system-context/` (Level 0 — System Context, full MVP boundary)
   - `03-containers/` (Level 1 — Containers, 4-container platform skeleton)
-  - `04-components/` (Level 2 — Components, JIT inside feature PRs only)
+  - `04-components/` (Level 2 — Components, clean 5-box blueprints before Sprint coding, updated in place as-built)
   - `06-deployment/` (Deployment — 3D UML nodes, active topology only)
 - **PlantUML (`.puml` + `rendered/*.{png,svg}`):** Use for 1D/behavioral/data views where text-as-code auto-layout excels:
   - `05-sequence/` (Happy-path critical sequence; keep retry/failure flows separate)
@@ -41,7 +41,7 @@ Produce clean, publication-grade UML 2.5 architecture diagrams using a **Hybrid 
    - **Provided interface (lollipop `O`):** attached to the provider.
    - **Required interface (socket `(`):** attached to the consumer.
    - **Ball-and-socket assembly connector:** socket `(` faces the requiring side, ball `O` faces the providing side.
-3. **Agile JIT cadence ("Stable Top, Evolving Bottom"):** Level 0 & Use Case model the full MVP boundary; Level 2 Components, ERD, and selective State/Class diagrams model **implemented reality only** and are updated in the same PR as the code. Never create diagrams per trivial user story.
+3. **Agile cadence ("Stable Top, Evolving Bottom"):** Level 0 & Use Case model the full MVP boundary; clean 5-box Level 2 Component blueprints are drafted right before Sprint coding once contracts lock and updated in place as-built; ERD and selective State/Class diagrams are authored **with or after real code**. Never create diagrams per trivial user story.
 
 ## Validation & Rendering
 

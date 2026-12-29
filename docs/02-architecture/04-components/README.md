@@ -1,10 +1,23 @@
-# Level 2: Component Diagrams (UML 2.5) — MVP
+# Level 2: Component Diagrams (UML 2.5) — GP1 Blueprints
 
-> **Diagram Rebuild Status ([#123](https://github.com/AIU-SoftWave/graduation-draft/issues/123)):** Level 2 component diagrams follow the **Just-In-Time (JIT)** rule — they are authored in Draw.io UML 2.5 (`.drawio.svg`) **inside the Sprint 2+ implementation PRs** (`#106` AI Fire Detection Service and `#107` Backend API) to reflect implemented reality only. Legacy speculative PlantUML drafts are preserved in Git history.
+Clean 5-box Draw.io UML 2.5 component blueprints for the two GP1 runtime services, mapped 1-to-1 to Sprint 2 tasks under [`#106`](https://github.com/AIU-SoftWave/graduation-draft/issues/106) and [`#107`](https://github.com/AIU-SoftWave/graduation-draft/issues/107). Update these diagrams in place inside `#129` / `#132` if any internal module shifts during implementation.
+
+| Container | Diagram (`.drawio.svg`) | Parent Epic & Tasks |
+|---|---|---|
+| **AI Detection Service** (`src/ai-detector/`) | [`ai-detector-components.drawio.svg`](./ai-detector-components.drawio.svg) | `#106` (`#100`, `#99`, `#130`–`#132`) |
+| **Backend API** (`src/backend/`, ASP.NET Core) | [`backend-api-components.drawio.svg`](./backend-api-components.drawio.svg) | `#107` (`#126`–`#129`) |
+
+### AI Detection Service (GP1 Fire Vertical Slice)
+
+![Level 2: AI Detection Service Components](./ai-detector-components.drawio.svg)
+
+### Backend API (ASP.NET Core — GP1)
+
+![Level 2: Backend API Components](./backend-api-components.drawio.svg)
 
 **Source of truth:** [`docs/01-requirements/requirements.md`](../../01-requirements/requirements.md).  
 **Canonical interface contracts:** [`../interfaces.md`](../interfaces.md).  
-**Parent container views:** [`../03-containers/README.md`](../03-containers/README.md).
+**Parent container view:** [`../03-containers/README.md`](../03-containers/README.md).
 
 ## GP1 Responsibility Mapping
 
@@ -24,7 +37,7 @@ The detector, Fire Rule Set and Event Sync Worker are responsibilities within `a
 
 ## UML 2.5 Notation
 
-Diagrams in this directory follow the **Draw.io UML 2.5 (`.drawio.svg`)** standard (added JIT alongside `#106`/`#107` code PRs):
+Diagrams in this directory follow the **Draw.io UML 2.5 (`.drawio.svg`)** standard — drafted as clean 5-box blueprints right before Sprint coding (once contracts are locked) and updated in place as-built inside `#129` / `#132` (and GP2 service epics):
 
 - **Boundary ports:** Every interface crossing a `<<container>>` boundary attaches to a white/blue port square on the container border.
 - **Assembly connectors:** Ball-and-socket lollipop (`O`) / socket (`(`) connectors with the socket on the requiring consumer and the lollipop on the providing service or store, using strict 90° orthogonal routing.
@@ -104,4 +117,4 @@ See [`../interfaces.md`](../interfaces.md) for full contract definitions.
 
 ## Diagram Standard
 
-Authored just-in-time in **Draw.io UML 2.5 (`.drawio.svg`)** alongside implementation PRs (`#106`, `#107`, and GP2 service epics) using native boundary ports and ball-and-socket connectors.
+Authored in **Draw.io UML 2.5 (`.drawio.svg`)** as concise 5-box pre-Sprint blueprints once contracts lock, then kept in sync as-built inside implementation PRs (`#129`, `#132`, and GP2 service epics) using native boundary ports and ball-and-socket connectors.
