@@ -50,16 +50,18 @@ class DetrFireDetector(FireDetector):
         """Validate COCO-only provenance before loading a Hugging Face D-FINE checkpoint."""
         validate_checkpoint_provenance(checkpoint_ref)
         try:
-            from transformers import DFineForObjectDetection
+            from transformers import AutoImageProcessor, DFineForObjectDetection
         except ImportError as exc:
             raise ImportError(
                 "transformers is required for DetrFireDetector.from_pretrained(). "
                 "Install with `uv sync --extra research`."
             ) from exc
+        image_processor = AutoImageProcessor.from_pretrained(str(checkpoint_ref))
         model = DFineForObjectDetection.from_pretrained(str(checkpoint_ref))
         return cls(
             model,
             checkpoint_ref=checkpoint_ref,
+            image_processor=image_processor,
             class_names=class_names,
             name=name,
             device=device,
@@ -72,6 +74,7 @@ class DetrFireDetector(FireDetector):
         model: Any,
         *,
         checkpoint_ref: str | Path,
+        image_processor: Any | None = None,
         class_names: dict[int, str] | None = None,
         name: str = "deim-d-fine-s",
         device: str = "cuda:0",
@@ -94,6 +97,7 @@ class DetrFireDetector(FireDetector):
         self._device = torch.device(device if use_cuda else "cpu")
         self._half = bool(half and use_cuda)
         self._input_size = input_size
+        self._image_processor = image_processor
 
         self._model = model.to(self._device).eval()
         if self._half:
@@ -133,26 +137,52 @@ class DetrFireDetector(FireDetector):
             raise ValueError(f"Expected BGR frame with shape (H, W, 3), got {frame.shape}")
 
         orig_h, orig_w = frame.shape[:2]
-        resized = cv2.resize(
-            frame,
-            (self._input_size[1], self._input_size[0]),
-            interpolation=cv2.INTER_LINEAR,
-        )
-        rgb = cv2.cvtColor(resized, cv2.COLOR_BGR2RGB)
-        tensor = (
-            self._torch.from_numpy(np.ascontiguousarray(rgb.transpose(2, 0, 1)))
-            .unsqueeze(0)
-            .to(self._device, dtype=self._torch.float16 if self._half else self._torch.float32)
-            / 255.0
-        )
-        orig_sizes = self._torch.tensor(
-            [[orig_w, orig_h]], device=self._device, dtype=self._torch.int64
-        )
+        if self._image_processor is not None:
+            rgb_full = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+            raw_inputs = self._image_processor(images=rgb_full, return_tensors="pt")
+            model_inputs: dict[str, Any] = {}
+            for key, value in raw_inputs.items():
+                if hasattr(value, "to"):
+                    if self._half and getattr(value, "is_floating_point", lambda: False)():
+                        model_inputs[key] = value.to(self._device, dtype=self._torch.float16)
+                    else:
+                        model_inputs[key] = value.to(self._device)
+                else:
+                    model_inputs[key] = value
 
-        with self._torch.inference_mode():
-            outputs = self._model(tensor, orig_sizes)
+            target_sizes = self._torch.tensor(
+                [[orig_h, orig_w]], device=self._device, dtype=self._torch.int64
+            )
+            with self._torch.inference_mode():
+                outputs = self._model(**model_inputs)
+            processed = self._image_processor.post_process_object_detection(
+                outputs, target_sizes=target_sizes, threshold=conf_threshold
+            )[0]
+            labels = processed["labels"]
+            boxes = processed["boxes"]
+            scores = processed["scores"]
+        else:
+            resized = cv2.resize(
+                frame,
+                (self._input_size[1], self._input_size[0]),
+                interpolation=cv2.INTER_LINEAR,
+            )
+            rgb = cv2.cvtColor(resized, cv2.COLOR_BGR2RGB)
+            tensor = (
+                self._torch.from_numpy(np.ascontiguousarray(rgb.transpose(2, 0, 1)))
+                .unsqueeze(0)
+                .to(self._device, dtype=self._torch.float16 if self._half else self._torch.float32)
+                / 255.0
+            )
+            orig_sizes = self._torch.tensor(
+                [[orig_w, orig_h]], device=self._device, dtype=self._torch.int64
+            )
 
-        labels, boxes, scores = outputs
+            with self._torch.inference_mode():
+                outputs = self._model(tensor, orig_sizes)
+
+            labels, boxes, scores = outputs
+
         labels_np = labels.detach().cpu().numpy().reshape(-1)
         boxes_np = boxes.detach().cpu().numpy().reshape(-1, 4)
         scores_np = scores.detach().cpu().numpy().reshape(-1)

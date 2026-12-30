@@ -198,6 +198,53 @@ def test_onnx_e2e_xyxy_fp16_input(tmp_path: Path) -> None:
     assert dets[0].class_name == "fire"
     assert dets[0].bbox_xyxy == pytest.approx((10.0, 12.0, 40.0, 50.0), abs=1e-3)
 
+    # Verify class_remap applies to e2e_xyxy outputs too.
+    with OnnxFireDetector(
+        model_path,
+        input_size=(64, 64),
+        prefer_cuda=False,
+        class_names={0: "smoke", 1: "fire"},
+        class_remap={0: 1, 1: 0},
+    ) as remapped_e2e:
+        r_dets = remapped_e2e.predict(frame, conf_threshold=0.25)
+    assert len(r_dets) == 1
+    assert r_dets[0].class_id == 1
+    assert r_dets[0].class_name == "smoke"
+
+
+def test_onnx_yolo_raw_many_to_one_remap_nms(tmp_path: Path) -> None:
+    # Two identical boxes with distinct raw classes (0 and 1) both mapped to class 0 must NMS to 1.
+    raw = np.array(
+        [
+            [
+                [32.0, 32.0],
+                [32.0, 32.0],
+                [24.0, 24.0],
+                [24.0, 24.0],
+                [0.92, 0.05],
+                [0.05, 0.85],
+            ]
+        ],
+        dtype=np.float32,
+    )
+    model_path = _write_constant_onnx(
+        tmp_path / "yolo_many_to_one.onnx",
+        input_elem_type=TensorProto.FLOAT,
+        output_arrays={"output0": raw},
+    )
+    frame = np.zeros((64, 64, 3), dtype=np.uint8)
+    with OnnxFireDetector(
+        model_path,
+        input_size=(64, 64),
+        prefer_cuda=False,
+        class_names={0: "fire", 1: "fire"},
+        class_remap={0: 0, 1: 0},
+    ) as detector:
+        dets = detector.predict(frame, conf_threshold=0.5)
+    assert len(dets) == 1
+    assert dets[0].class_id == 0
+    assert dets[0].confidence == pytest.approx(0.92, abs=1e-4)
+
 
 def test_onnx_detr_outputs(tmp_path: Path) -> None:
     orig_sizes_input = helper.make_tensor_value_info("orig_target_sizes", TensorProto.INT64, [1, 2])
@@ -219,6 +266,19 @@ def test_onnx_detr_outputs(tmp_path: Path) -> None:
     assert len(dets) == 1
     assert dets[0].class_name == "fire"
     assert dets[0].bbox_xyxy == pytest.approx((5.0, 10.0, 60.0, 70.0), abs=1e-3)
+
+    # Verify class_remap applies to detr outputs too.
+    with OnnxFireDetector(
+        model_path,
+        input_size=(64, 64),
+        prefer_cuda=False,
+        class_names={0: "smoke", 1: "fire"},
+        class_remap={0: 1, 1: 0},
+    ) as remapped_detr:
+        r_dets = remapped_detr.predict(frame, conf_threshold=0.5)
+    assert len(r_dets) == 1
+    assert r_dets[0].class_id == 1
+    assert r_dets[0].class_name == "smoke"
 
 
 def test_detr_provenance_rejects_obj365_and_obj2coco() -> None:
@@ -404,6 +464,63 @@ def test_mocked_ultralytics_and_detr_wrappers_and_benchmark_cli(
     assert len(d_dets) == 1 and d_dets[0].class_name == "fire"
     with pytest.raises(ValueError, match="Expected BGR frame"):
         d_det.predict(np.zeros((64, 64), dtype=np.uint8))  # type: ignore[arg-type]
+
+    # Verify Hugging Face DFineForObjectDetection + AutoImageProcessor path via from_pretrained().
+    class _FakeHFDetrModel:
+        config = types.SimpleNamespace(id2label={0: "fire", 1: "smoke"})
+
+        @classmethod
+        def from_pretrained(cls, _ref: str) -> _FakeHFDetrModel:
+            return cls()
+
+        def to(self, _d: object) -> _FakeHFDetrModel:
+            return self
+
+        def eval(self) -> _FakeHFDetrModel:
+            return self
+
+        def __call__(self, *, pixel_values: object) -> dict[str, object]:
+            assert pixel_values is not None
+            return {"logits": "ok"}
+
+    class _FakeHFProcessor:
+        @classmethod
+        def from_pretrained(cls, _ref: str) -> _FakeHFProcessor:
+            return cls()
+
+        def __call__(self, *, images: object, return_tensors: str) -> dict[str, _FakeTensor]:
+            assert return_tensors == "pt"
+            return {"pixel_values": _FakeTensor(np.zeros((1, 3, 64, 64), dtype=np.float32))}
+
+        def post_process_object_detection(
+            self,
+            outputs: object,
+            *,
+            target_sizes: _FakeTensor,
+            threshold: float,
+        ) -> list[dict[str, _FakeTensor]]:
+            assert isinstance(outputs, dict)
+            assert target_sizes.numpy().tolist() == [[64, 64]]
+            assert threshold == pytest.approx(0.5)
+            return [
+                {
+                    "labels": _FakeTensor(np.array([0], dtype=np.int64)),
+                    "boxes": _FakeTensor(np.array([[4.0, 6.0, 32.0, 40.0]], dtype=np.float32)),
+                    "scores": _FakeTensor(np.array([0.87], dtype=np.float32)),
+                }
+            ]
+
+    fake_transformers = types.ModuleType("transformers")
+    fake_transformers.AutoImageProcessor = _FakeHFProcessor  # type: ignore[attr-defined]
+    fake_transformers.DFineForObjectDetection = _FakeHFDetrModel  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "transformers", fake_transformers)
+
+    hf_det = DetrFireDetector.from_pretrained("ustc-community/dfine-small-coco", device="cpu")
+    hf_dets = hf_det.predict(frame, conf_threshold=0.5)
+    assert len(hf_dets) == 1
+    assert hf_dets[0].class_id == 0
+    assert hf_dets[0].class_name == "fire"
+    assert hf_dets[0].bbox_xyxy == pytest.approx((4.0, 6.0, 32.0, 40.0), abs=1e-4)
 
     assert isinstance(detect_gpu_label(), str)
     assert _build_detector(tmp_path / "fake.pt", "pytorch_cpu", 64).metadata.device == "cpu"

@@ -96,7 +96,9 @@ class OnnxFireDetector(FireDetector):
         self._class_remap: dict[int, int] = dict(class_remap) if class_remap else {}
 
         self._session, active_device = self._create_session(ort, prefer_cuda=prefer_cuda)
-        self._class_names = self._resolve_class_names(class_names)
+        raw_class_names = self._resolve_class_names(class_names)
+        self._raw_num_classes = len(raw_class_names)
+        self._class_names = raw_class_names
         if self._class_remap:
             remapped_names = {self._class_remap.get(k, k): v for k, v in self._class_names.items()}
             self._class_names = remapped_names
@@ -250,7 +252,7 @@ class OnnxFireDetector(FireDetector):
         if preds.ndim == 3:
             preds = preds[0]
         # Ultralytics default export is (4 + num_classes, num_boxes); transpose to (N, 4 + C).
-        expected_channels = 4 + len(self._class_names)
+        expected_channels = 4 + self._raw_num_classes
         if preds.shape[1] != expected_channels and (
             preds.shape[0] == expected_channels or preds.shape[0] < preds.shape[1]
         ):
@@ -270,6 +272,11 @@ class OnnxFireDetector(FireDetector):
 
         boxes_xywh = boxes_xywh[keep]
         class_ids = class_ids[keep]
+        if self._class_remap:
+            class_ids = np.array(
+                [self._class_remap.get(int(cid), int(cid)) for cid in class_ids],
+                dtype=np.int64,
+            )
         confidences = confidences[keep]
 
         # Convert center-xywh in letterboxed space -> original pixel xyxy.
@@ -291,8 +298,7 @@ class OnnxFireDetector(FireDetector):
 
         detections: list[Detection] = []
         for idx in np.asarray(indices).reshape(-1):
-            raw_cls_id = int(class_ids[idx])
-            cls_id = self._class_remap.get(raw_cls_id, raw_cls_id)
+            cls_id = int(class_ids[idx])
             conf = float(np.clip(confidences[idx], 0.0, 1.0))
             box = _clip_box(x1[idx], y1[idx], x2[idx], y2[idx], orig_w, orig_h)
             detections.append(
@@ -325,7 +331,8 @@ class OnnxFireDetector(FireDetector):
             conf = float(row[4])
             if conf < conf_threshold:
                 continue
-            cls_id = int(round(float(row[5])))
+            raw_cls_id = int(round(float(row[5])))
+            cls_id = self._class_remap.get(raw_cls_id, raw_cls_id)
             x1 = (float(row[0]) - pad_w) / scale
             y1 = (float(row[1]) - pad_h) / scale
             x2 = (float(row[2]) - pad_w) / scale
@@ -358,7 +365,8 @@ class OnnxFireDetector(FireDetector):
             conf = float(score_raw)
             if conf < conf_threshold:
                 continue
-            cls_id = int(cls_raw)
+            raw_cls_id = int(cls_raw)
+            cls_id = self._class_remap.get(raw_cls_id, raw_cls_id)
             box = _clip_box(
                 float(box_raw[0]),
                 float(box_raw[1]),

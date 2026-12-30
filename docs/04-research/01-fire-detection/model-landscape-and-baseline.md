@@ -66,7 +66,7 @@ Raw JSON: [`pretrained-baseline-metrics.json`](../../../experiments/fire-detecti
 ## 6. Failure Modes & Limitations
 
 - **High false-alarm rate on unseen negative videos (`113.5 FA/cam/hr` even with `3-of-5` debounce):** Off-the-shelf `yolov8n` fires frequently on bright lights, reflections, clouds/fog, and warm-colored surfaces.
-- **Weak small-flame localization (`Fire AP@50:95 = 39.0%`):** Raising confidence to `0.50` to suppress false positives cuts small-fire recall from `64.5%` down to `36.0%`.
+- **Weak small-flame localization (`Fire AP@50:95 = 38.5%`):** Raising confidence to `0.50` to suppress false positives cuts small-fire recall from `65.0%` down to `35.8%`.
 - **Reversed class IDs in community checkpoint:** `rabahdev/fire-smoke-yolov8n` outputs `{0: smoke, 1: fire}`; always apply the manifest class mapping.
 
 ## 7. Recommendation & Next Action
