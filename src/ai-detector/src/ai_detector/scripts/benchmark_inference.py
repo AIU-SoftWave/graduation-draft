@@ -194,6 +194,14 @@ def _build_detector(model_path: Path, backend: BackendChoice, imgsz: int) -> Fir
     return UltralyticsFireDetector(model_path, device="cpu", half=False, input_size=size)
 
 
+def _resolve_cli_path(path: Path) -> Path:
+    base = Path.cwd().resolve()
+    resolved = path.resolve()
+    if not resolved.is_relative_to(base):
+        raise ValueError(f"CLI path must stay within working directory {base}: {path}")
+    return resolved
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Benchmark FireDetector latency and VRAM/RAM.")
     parser.add_argument("--model", type=Path, required=True, help="Path to .onnx or .pt weights.")
@@ -213,7 +221,9 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    with _build_detector(args.model, args.backend, args.imgsz) as detector:
+    model_path = _resolve_cli_path(args.model)
+    csv_path = _resolve_cli_path(args.csv)
+    with _build_detector(model_path, args.backend, args.imgsz) as detector:
         row = benchmark_detector(
             detector,
             model_name=args.name,
@@ -221,7 +231,7 @@ def main() -> None:
             warmup_runs=args.warmup,
             timed_runs=args.runs,
         )
-    append_benchmark_csv(args.csv, row)
+    append_benchmark_csv(csv_path, row)
     print(
         f"{row.model_name} [{row.backend} | {row.device_label}]: "
         f"p50={row.p50_ms:.2f}ms p95={row.p95_ms:.2f}ms "
