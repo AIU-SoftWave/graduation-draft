@@ -30,7 +30,42 @@ def validate_checkpoint_provenance(checkpoint_ref: str | Path) -> None:
 
 
 class DetrFireDetector(FireDetector):
-    """Research wrapper for PyTorch D-FINE / DEIM-D-FINE-S models implementing FireDetector."""
+    """Research wrapper for PyTorch D-FINE / DEIM-D-FINE-S models implementing FireDetector.
+
+    Prefer :meth:`from_pretrained` so checkpoint provenance is validated before loading weights.
+    Direct ``__init__`` is reserved for research wrappers and unit tests with pre-built modules.
+    """
+
+    @classmethod
+    def from_pretrained(
+        cls,
+        checkpoint_ref: str | Path,
+        *,
+        name: str = "deim-d-fine-s",
+        device: str = "cuda:0",
+        half: bool = True,
+        input_size: tuple[int, int] = (640, 640),
+        class_names: dict[int, str] | None = None,
+    ) -> DetrFireDetector:
+        """Validate COCO-only provenance before loading a Hugging Face D-FINE checkpoint."""
+        validate_checkpoint_provenance(checkpoint_ref)
+        try:
+            from transformers import DFineForObjectDetection
+        except ImportError as exc:
+            raise ImportError(
+                "transformers is required for DetrFireDetector.from_pretrained(). "
+                "Install with `uv sync --extra research`."
+            ) from exc
+        model = DFineForObjectDetection.from_pretrained(str(checkpoint_ref))
+        return cls(
+            model,
+            checkpoint_ref=checkpoint_ref,
+            class_names=class_names,
+            name=name,
+            device=device,
+            half=half,
+            input_size=input_size,
+        )
 
     def __init__(
         self,

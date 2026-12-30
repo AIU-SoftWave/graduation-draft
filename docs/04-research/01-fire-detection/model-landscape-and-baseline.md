@@ -23,7 +23,7 @@ All detectors implement [`FireDetector`](../../../src/ai-detector/src/ai_detecto
 ## 4. Test Setup
 
 - **Hardware profiled:** NVIDIA GeForce RTX 3060 Laptop GPU (`6 GB VRAM`, compute capability `8.6`, WSL2 Linux), `1280×720` BGR frames resized to `640×640`. *(RTX 4060 `sm_89` rows can be appended directly via [`benchmark_inference.py`](../../../src/ai-detector/src/ai_detector/scripts/benchmark_inference.py).)*
-- **Zero-shot image eval:** `2,987` frozen leakage-free D-Fire test images (`seed=42`, `0` cross-split leaks).
+- **Zero-shot image eval:** `3,229` frozen leakage-free D-Fire test images (`seed=42`, `aof_block_size=500`, `max_hamming=3`, `0` cross-split leaks).
 - **Zero-shot video eval:** `49` FIRESENSE videos (`24` positive fire/smoke, `25` negative / `14.8 min` negative footage, sampled at `5 FPS`).
 
 ## 5. Quantitative Results
@@ -49,10 +49,10 @@ Raw JSON: [`pretrained-baseline-metrics.json`](../../../experiments/fire-detecti
 
 | Evaluation Slice | Precision | Recall | F1 | `mAP@50` | `mAP@50:95` | Small-Obj (`<1%`) Recall | Notes |
 |---|---:|---:|---:|---:|---:|---:|---|
-| **D-Fire Frozen Test (`conf>=0.25`) — Overall** | 77.7% | 77.6% | 77.6% | **81.2%** | 50.3% | 64.1% | `2,987` images (`76 img/s` E2E) |
-| **D-Fire Frozen Test (`conf>=0.25`) — Fire** | 71.1% | 71.3% | 71.2% | 73.5% | **39.0%** | 64.5% | Drops to **36.0%** at `conf>=0.50` |
-| **D-Fire Frozen Test (`conf>=0.25`) — Smoke** | 87.4% | 86.5% | 86.9% | 89.0% | 61.6% | 59.8% | Stronger than flame on D-Fire |
-| **D-Fire Negative Images (`1,135` frames)** | — | — | — | — | — | — | `25/1,135` (**2.2%**) triggered FP @ `conf>=0.25` |
+| **D-Fire Frozen Test (`conf>=0.25`) — Overall** | 78.1% | 77.6% | 77.9% | **81.6%** | 50.2% | 64.9% | `3,229` images (`76 img/s` E2E) |
+| **D-Fire Frozen Test (`conf>=0.25`) — Fire** | 71.6% | 71.4% | 71.5% | 73.7% | **38.5%** | 65.0% | Drops to **35.8%** at `conf>=0.50` |
+| **D-Fire Frozen Test (`conf>=0.25`) — Smoke** | 87.7% | 86.4% | 87.1% | 89.5% | 62.0% | 63.2% | Stronger than flame on D-Fire |
+| **D-Fire Negative Images (`1,159` frames)** | — | — | — | — | — | — | `25/1,159` (**2.16%**) triggered FP @ `conf>=0.25` |
 
 ### 5.3 FIRESENSE Unseen Video Evaluation (`49` Clips, `5 FPS`, `conf>=0.25`)
 

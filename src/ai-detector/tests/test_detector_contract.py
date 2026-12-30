@@ -253,6 +253,14 @@ def test_onnx_embedded_names_metadata_and_benchmark_helper(tmp_path: Path) -> No
     onnx.save(model, str(model_path))
 
     frame = np.zeros((64, 64, 3), dtype=np.uint8)
+    with OnnxFireDetector(
+        model_path, input_size=(64, 64), prefer_cuda=False, class_remap={0: 1, 1: 0}
+    ) as remapped:
+        r_dets = remapped.predict(frame, conf_threshold=0.5)
+        assert len(r_dets) == 1
+        assert r_dets[0].class_id == 1
+        assert r_dets[0].class_name == "smoke"
+
     with OnnxFireDetector(model_path, input_size=(64, 64), prefer_cuda=False) as detector:
         assert detector.metadata.class_names[0] == "smoke"
         assert detector.metadata.class_names[1] == "fire"

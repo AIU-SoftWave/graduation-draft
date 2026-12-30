@@ -1,6 +1,7 @@
 # Model Provenance & Export Manifest — GP1 Fire Detection (#99)
 # Heavy weight files (.pt, .pth, .onnx) are NEVER committed to Git.
-# Store exported weights in Google Drive and record exact URL + SHA-256 here.
+# Host exported fire/smoke ONNX weights on Hugging Face (AIU-SoftWave/fire-smoke-detectors)
+# and record exact URLs + SHA-256 digests here.
 
 policy:
   canonical_classes:

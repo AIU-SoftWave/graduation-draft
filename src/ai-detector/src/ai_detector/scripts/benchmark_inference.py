@@ -107,6 +107,27 @@ def _sync_cuda_if_available() -> None:
         pass
 
 
+def _query_torch_peak_vram_mb() -> float:
+    try:
+        import torch
+
+        if torch.cuda.is_available():
+            return float(torch.cuda.max_memory_allocated()) / (1024.0 * 1024.0)
+    except ImportError:
+        pass
+    return 0.0
+
+
+def _reset_torch_peak_vram() -> None:
+    try:
+        import torch
+
+        if torch.cuda.is_available():
+            torch.cuda.reset_peak_memory_stats()
+    except ImportError:
+        pass
+
+
 def benchmark_detector(
     detector: FireDetector,
     *,
@@ -116,7 +137,12 @@ def benchmark_detector(
     timed_runs: int = 100,
     frame_shape: tuple[int, int] = (720, 1280),
 ) -> BenchmarkRow:
-    """Run deterministic latency & memory profiling on a loaded FireDetector."""
+    """Run deterministic latency & high-water memory profiling on a loaded FireDetector.
+
+    Records ``peak_vram_mb`` as the maximum of PyTorch's CUDA allocator high-water mark
+    (when active) and in-loop ``nvidia-smi`` GPU memory samples, and ``peak_rss_mb``
+    from ``psutil`` process RSS sampled across every timed iteration.
+    """
     rng = np.random.default_rng(42)
     frame = rng.integers(0, 256, size=(frame_shape[0], frame_shape[1], 3), dtype=np.uint8)
     process = psutil.Process()
@@ -125,6 +151,7 @@ def benchmark_detector(
     detector.warmup(runs=warmup_runs)
     if is_cuda:
         _sync_cuda_if_available()
+        _reset_torch_peak_vram()
 
     latencies_ms: list[float] = []
     peak_rss_bytes = process.memory_info().rss
@@ -144,7 +171,7 @@ def benchmark_detector(
             peak_vram_mb = max(peak_vram_mb, _query_nvidia_vram_mb())
 
     if is_cuda:
-        peak_vram_mb = max(peak_vram_mb, _query_nvidia_vram_mb())
+        peak_vram_mb = max(peak_vram_mb, _query_nvidia_vram_mb(), _query_torch_peak_vram_mb())
 
     arr = np.asarray(latencies_ms, dtype=np.float64)
     p50_ms = float(np.percentile(arr, 50))

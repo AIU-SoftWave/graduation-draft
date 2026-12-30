@@ -73,6 +73,7 @@ class OnnxFireDetector(FireDetector):
         name: str | None = None,
         input_size: tuple[int, int] = (640, 640),
         class_names: dict[int, str] | None = None,
+        class_remap: dict[int, int] | None = None,
         iou_threshold: float = 0.45,
         prefer_cuda: bool = True,
         output_format: OutputFormat = "auto",
@@ -92,9 +93,13 @@ class OnnxFireDetector(FireDetector):
         self._input_size = input_size
         self._iou_threshold = iou_threshold
         self._output_format: OutputFormat = output_format
+        self._class_remap: dict[int, int] = dict(class_remap) if class_remap else {}
 
         self._session, active_device = self._create_session(ort, prefer_cuda=prefer_cuda)
         self._class_names = self._resolve_class_names(class_names)
+        if self._class_remap:
+            remapped_names = {self._class_remap.get(k, k): v for k, v in self._class_names.items()}
+            self._class_names = remapped_names
         input_meta = self._session.get_inputs()[0]
         self._input_name: str = input_meta.name
         self._input_dtype = np.float16 if input_meta.type == "tensor(float16)" else np.float32
@@ -246,8 +251,8 @@ class OnnxFireDetector(FireDetector):
             preds = preds[0]
         # Ultralytics default export is (4 + num_classes, num_boxes); transpose to (N, 4 + C).
         expected_channels = 4 + len(self._class_names)
-        if preds.shape[0] < preds.shape[1] or (
-            preds.shape[0] == expected_channels and preds.shape[1] != expected_channels
+        if preds.shape[1] != expected_channels and (
+            preds.shape[0] == expected_channels or preds.shape[0] < preds.shape[1]
         ):
             preds = preds.T
 
@@ -286,7 +291,8 @@ class OnnxFireDetector(FireDetector):
 
         detections: list[Detection] = []
         for idx in np.asarray(indices).reshape(-1):
-            cls_id = int(class_ids[idx])
+            raw_cls_id = int(class_ids[idx])
+            cls_id = self._class_remap.get(raw_cls_id, raw_cls_id)
             conf = float(np.clip(confidences[idx], 0.0, 1.0))
             box = _clip_box(x1[idx], y1[idx], x2[idx], y2[idx], orig_w, orig_h)
             detections.append(
