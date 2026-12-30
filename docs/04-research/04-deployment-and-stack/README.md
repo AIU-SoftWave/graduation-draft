@@ -12,3 +12,4 @@
 
 ## Studies in This Folder
 - [`tech-stack-spike.md`](./tech-stack-spike.md) — GP1 tech stack, Hybrid Docker Compose packaging, SSE delivery, and `p95 ≤ 5 s` latency budget spike (feeds `ADR-001`, `ADR-002`, `ADR-006`).
+- [`single-feed-video-ingestion.md`](./single-feed-video-ingestion.md) — GP1 direct `.mp4` single-feed ingestion abstraction, real-time pacing vs. FIFO buffer latency profile, and GP2 `RtspFrameSource` migration path (`#100`).

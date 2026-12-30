@@ -36,6 +36,11 @@ ignore = [
     "S105", # allow dummy secret strings in test fixtures
     "S106", # allow dummy password args in test fixtures
 ]
+"**/tests/**" = [
+    "S101", # allow pytest assert statements in service subpackages (e.g. src/ai-detector/tests/)
+    "S105", # allow dummy secret strings in test fixtures
+    "S106", # allow dummy password args in test fixtures
+]
 
 [format]
 quote-style = "double"
