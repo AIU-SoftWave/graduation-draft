@@ -6,14 +6,13 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from numpy.typing import NDArray
-
 from ai_detector.detector.base import (
     CANONICAL_CLASS_NAMES,
     Detection,
     IObjectDetector,
     ModelMetadata,
 )
+from numpy.typing import NDArray
 
 
 class UltralyticsDetector(IObjectDetector):

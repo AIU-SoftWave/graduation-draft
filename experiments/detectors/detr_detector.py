@@ -7,13 +7,12 @@ from typing import Any
 
 import cv2
 import numpy as np
-from numpy.typing import NDArray
-
 from ai_detector.detector.base import (
     Detection,
     IObjectDetector,
     ModelMetadata,
 )
+from numpy.typing import NDArray
 
 FORBIDDEN_PROVENANCE_TOKENS: tuple[str, ...] = ("obj365", "obj2coco")
 

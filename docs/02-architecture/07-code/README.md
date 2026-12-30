@@ -17,9 +17,9 @@ Source: [`ai-detector/object-detector.puml`](./ai-detector/object-detector.puml)
 | Role | Implemented Class / DTO | Source File |
 |---|---|---|
 | Provided contract & DTOs (`IObjectDetector`) | `IObjectDetector` (`ABC`), `Detection`, `ModelMetadata` | [`base.py`](../../../src/ai-detector/src/ai_detector/detector/base.py) |
-| Production ONNX Runtime adapter | `OnnxDetector` (CUDA FP16 + CPU fallback, `yolo_raw` / `e2e_xyxy` / `detr`) | [`onnx_detector.py`](../../../src/ai-detector/src/ai_detector/detector/onnx_detector.py) |
-| Research / export adapter (YOLO) | `UltralyticsDetector` | [`ultralytics_detector.py`](../../../src/ai-detector/src/ai_detector/detector/ultralytics_detector.py) |
-| Research adapter (DEIM-D-FINE-S) | `DetrDetector`, `validate_checkpoint_provenance()` | [`detr_detector.py`](../../../src/ai-detector/src/ai_detector/detector/detr_detector.py) |
+| Production ONNX Runtime adapter (multi-model config-driven) | `OnnxDetector` (CUDA FP16 + CPU fallback, `yolo_raw` / `e2e_xyxy` / `detr`) | [`onnx_detector.py`](../../../src/ai-detector/src/ai_detector/detector/onnx_detector.py) |
+
+> Research-only PyTorch/Transformers wrappers (`UltralyticsDetector`, `DetrDetector`) live under [`experiments/detectors/`](../../../experiments/detectors/__init__.py) and are excluded from production runtime.
 
 ### Frame Ingestor (`src/ai-detector/src/ai_detector/ingest/`)
 

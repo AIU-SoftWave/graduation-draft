@@ -10,10 +10,11 @@ import onnx
 import pytest
 import yaml
 from ai_detector.detector.base import CANONICAL_CLASS_NAMES, Detection
-from ai_detector.detector.detr_detector import validate_checkpoint_provenance
 from ai_detector.detector.onnx_detector import OnnxDetector
 from ai_detector.ingest.frame_source import FramePacket
 from onnx import TensorProto, helper, numpy_helper
+
+from experiments.detectors.detr_detector import validate_checkpoint_provenance
 
 
 def _write_constant_onnx(
@@ -282,7 +283,7 @@ def test_onnx_detr_outputs(tmp_path: Path) -> None:
 
 
 def test_detr_provenance_rejects_obj365_and_obj2coco() -> None:
-    from ai_detector.detector.detr_detector import DetrDetector
+    from experiments.detectors.detr_detector import DetrDetector
 
     validate_checkpoint_provenance("dfine_s_coco.pth")
     with pytest.raises(ValueError, match="obj365"):
@@ -367,9 +368,10 @@ def test_mocked_ultralytics_and_detr_wrappers_and_benchmark_cli(
     import sys
     import types
 
-    from ai_detector.detector.detr_detector import DetrDetector
-    from ai_detector.detector.ultralytics_detector import UltralyticsDetector
     from ai_detector.scripts.benchmark_inference import _build_detector, detect_gpu_label
+
+    from experiments.detectors.detr_detector import DetrDetector
+    from experiments.detectors.ultralytics_detector import UltralyticsDetector
 
     class _FakeTensor:
         def __init__(self, arr: np.ndarray) -> None:

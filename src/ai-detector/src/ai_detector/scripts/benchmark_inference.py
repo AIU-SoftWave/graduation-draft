@@ -17,7 +17,6 @@ import psutil
 
 from ai_detector.detector.base import IObjectDetector
 from ai_detector.detector.onnx_detector import OnnxDetector
-from ai_detector.detector.ultralytics_detector import UltralyticsDetector
 
 BackendChoice = Literal["onnx_cuda", "onnx_cpu", "pytorch_fp16", "pytorch_cpu"]
 
@@ -216,6 +215,8 @@ def _build_detector(model_path: Path, backend: BackendChoice, imgsz: int) -> IOb
         return OnnxDetector(model_path, input_size=size, prefer_cuda=True)
     if backend == "onnx_cpu":
         return OnnxDetector(model_path, input_size=size, prefer_cuda=False)
+    from experiments.detectors.ultralytics_detector import UltralyticsDetector
+
     if backend == "pytorch_fp16":
         return UltralyticsDetector(model_path, device="cuda:0", half=True, input_size=size)
     return UltralyticsDetector(model_path, device="cpu", half=False, input_size=size)

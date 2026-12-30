@@ -17,7 +17,7 @@
 
 All detectors implement [`IObjectDetector`](../../../src/ai-detector/src/ai_detector/detector/base.py) (`predict(frame)` / `predict_packet(FramePacket)` → `list[Detection]`):
 - **Production runtime:** [`OnnxDetector`](../../../src/ai-detector/src/ai_detector/detector/onnx_detector.py) (`onnxruntime-gpu` `CUDAExecutionProvider` FP16 + automatic `CPUExecutionProvider` fallback; per-class `NMSBoxesBatched` so overlapping fire & smoke never suppress each other; zero AGPL-3.0 runtime coupling).
-- **Research/export wrappers:** [`UltralyticsDetector`](../../../src/ai-detector/src/ai_detector/detector/ultralytics_detector.py) (`yolov8n`, `yolo11s`, `yolo26s`) and [`DetrDetector`](../../../src/ai-detector/src/ai_detector/detector/detr_detector.py) (`DEIM-D-FINE-S`, strictly COCO-only Apache-2.0 `ustc-community/dfine-small-coco`, rejecting any `*_obj365` / `*_obj2coco` checkpoints).
+- **Research/export wrappers:** [`UltralyticsDetector`](../../../experiments/detectors/ultralytics_detector.py) (`yolov8n`, `yolo11s`, `yolo26s`) and [`DetrDetector`](../../../experiments/detectors/detr_detector.py) (`DEIM-D-FINE-S`, strictly COCO-only Apache-2.0 `ustc-community/dfine-small-coco`, rejecting any `*_obj365` / `*_obj2coco` checkpoints).
 - **Provenance & SHA-256 manifest:** [`models.yaml`](../../../experiments/fire-detection/manifests/models.yaml).
 
 ## 4. Test Setup

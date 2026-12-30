@@ -45,7 +45,7 @@ Shown inside [`containers-mvp.drawio.svg`](./03-containers/containers-mvp.drawio
 | Interface | Consumer → Provider | Role |
 |---|---|---|
 | `IFrameStream` | `Pipeline Runner` → `Frame Ingestor` | Yields decoded `FramePacket` + `T0` timestamp and static reference JPEGs (`VideoFileSource` in GP1, RTSP in GP2) |
-| `IObjectDetector` | `Pipeline Runner` → `Object Detector` | Pluggable object detection contract (`OnnxDetector`, `UltralyticsDetector`, `DetrDetector` → `list[Detection]`) |
+| `IObjectDetector` | `Pipeline Runner` → `Object Detector` | Pluggable object detection contract (`OnnxDetector` loading configured `.onnx` models → `list[Detection]`) |
 | `IRuleEvaluator` | `Pipeline Runner` → `Rules Engine` | Generalized plug-in rule interface (`FireRule` in GP1: ROI polygon, `smoke_policy`, `N-of-M` debounce & cooldown; GP2 adds `AccessRule`, `HousekeepingRule`) |
 | `IAlertEmit` | `Pipeline Runner` → `Event Publisher` | Passes confirmed hazard + 1 annotated JPEG to SQLite retry buffer & `IEventSync` |
 | `IRuleConfig` | `Pipeline Runner` → `Config Manager` | Thread-safe in-memory camera/ROI/rule lookup reloaded on `IConfigSync` |
