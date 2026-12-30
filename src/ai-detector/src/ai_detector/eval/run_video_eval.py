@@ -38,15 +38,26 @@ def evaluate_video_results_json(results_json: Path) -> dict:
     return compute_video_metrics(clips)
 
 
+def _resolve_cli_path(path: Path) -> Path:
+    base = Path.cwd().resolve()
+    resolved = path.resolve()
+    if not resolved.is_relative_to(base):
+        raise ValueError(f"CLI path must stay within working directory {base}: {path}")
+    return resolved
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run video-level TTFA and FA/cam/hr evaluation.")
     parser.add_argument("--results-json", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
 
-    summary = evaluate_video_results_json(args.results_json)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    results_json = _resolve_cli_path(args.results_json)
+    out_path = _resolve_cli_path(args.out)
+
+    summary = evaluate_video_results_json(results_json)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(json.dumps(summary, indent=2))
 
 

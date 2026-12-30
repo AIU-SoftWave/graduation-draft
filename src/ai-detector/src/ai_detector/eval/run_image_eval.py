@@ -54,6 +54,14 @@ def evaluate_predictions_json(
     return compute_image_metrics(samples, conf_threshold=conf_threshold)
 
 
+def _resolve_cli_path(path: Path) -> Path:
+    base = Path.cwd().resolve()
+    resolved = path.resolve()
+    if not resolved.is_relative_to(base):
+        raise ValueError(f"CLI path must stay within working directory {base}: {path}")
+    return resolved
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run canonical image fire/smoke evaluation.")
     parser.add_argument("--labels-dir", type=Path, required=True)
@@ -63,14 +71,18 @@ def main() -> None:
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
 
+    labels_dir = _resolve_cli_path(args.labels_dir)
+    predictions_json = _resolve_cli_path(args.predictions_json)
+    out_path = _resolve_cli_path(args.out)
+
     summary = evaluate_predictions_json(
-        args.labels_dir,
-        args.predictions_json,
+        labels_dir,
+        predictions_json,
         conf_threshold=args.conf,
         dfire_remap=not args.no_dfire_remap,
     )
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(json.dumps(summary, indent=2))
 
 
