@@ -2,31 +2,28 @@
 
 [← Team Hub](./README.md) | [Team Playbook](./team-playbook.md)
 
-Team composition: **6 Engineers split into 2 flexible teams (`3 AI + 3 Software`)** — everyone has a primary track and can cross over whenever Fire validation or Software integration needs an extra hand.
-
-> **Status:** Primary team assignments and lightweight hats remain flexible (`TBD`) and can be updated anytime via PR as engineers pick up M1/M2 issues.
+Team composition: **6 Engineers split into 2 flexible teams (`3 Software + 3 AI / AI-Service`)** — everyone has a primary track and can cross over whenever Fire validation or integration needs an extra hand.
 
 ## Members
 
-| Engineer (GitHub Handle) | Primary Team (`AI` / `Software` — Flexible) | Lightweight Hat | Primary Focus (Sprint 0–1) |
+| Engineer (GitHub Handle) | Primary Team | Role / Hat | Primary Focus |
 |---|---|---|---|
-| `@AbooSalh` | `Flexible — TBD` | `TBD` | `TBD` |
-| `@adhamashraf7788` | `Flexible — TBD` | `TBD` | `TBD` |
-| `@Omaral-Mukhtar` | `Flexible — TBD` | `TBD` | `TBD` |
-| `@AboFekry` | `Flexible — TBD` | `TBD` | `TBD` |
-| `@Mostafa-abozead` | `Flexible — TBD` | `TBD` | `TBD` |
-| `@muhammedhanii` | `Flexible — TBD` | `TBD` | `TBD` |
+| `@AbooSalh` | **Software Team** | **Software Lead / Tech Lead** | Architecture, Infra (`compose.yaml`), Backend API Core & CI |
+| `@adhamashraf7788` | **AI Team** | **AI Lead** | Model Benchmarks, Datasets, ONNX Adapters & Eval |
+| `@Mostafa-abozead` | **Software Team** | Software Engineer | Backend API & React Web UI |
+| `@muhammedhanii` | **Software Team** | Software Engineer | Focused UI Views, Docs, Report Drafting & Governance |
+| `@Omaral-Mukhtar` | **AI / Software Bridge** | AI Service Engineer | Video Ingestion, Fire Rules, Retry Buffer & Container Wiring |
+| `@AboFekry` | **AI Team** | AI Engineer | Dataset Research, Debounce/Smoke Tuning & AI Pipeline |
 
 ## Team Summary
 
 | Team | Size | Members | Repo Areas Owned |
 |---|---|---|---|
-| **AI Team (`squad:ai`)** | 3 *(flexible)* | `TBD`, `TBD`, `TBD` | `docs/04-research/01..03,05`, upcoming RTSP/YOLO/ByteTrack & Fire/Access/Housekeeping rules service |
-| **Software Team (`squad:software`)** | 3 *(flexible)* | `TBD`, `TBD`, `TBD` | `docs/04-research/04`, `docs/06-runbooks/`, upcoming Backend API/DB/MinIO/Edge infra, Operator Web UI & E2E tests |
+| **Software Team (`squad:software`)** | 3 | `@AbooSalh` *(Lead)*, `@Mostafa-abozead`, `@muhammedhanii` | `compose.yaml`, `infra/`, `src/backend/`, `src/web/`, `docs/06-runbooks/` |
+| **AI + AI Service (`squad:ai`)** | 3 | `@adhamashraf7788` *(Lead)*, `@AboFekry`, `@Omaral-Mukhtar` *(Bridge)* | `src/ai-detector/`, `docs/04-research/`, `notebooks/` |
 
-## Lightweight Hats
+## Leads & Auto-Reviewers
 
-- **Tech Lead / System Integrator:** `TBD`
-- **Product / Factory Liaison:** `TBD`
-
-*Once filled in, uncomment and update [`.github/CODEOWNERS`](../../.github/CODEOWNERS) so GitHub auto-requests the right team on every PR.*
+- **Software Lead / Tech Lead:** `@AbooSalh`
+- **AI Lead:** `@adhamashraf7788`
+- **PR Auto-Reviewers:** Configured in [`.github/CODEOWNERS`](../../.github/CODEOWNERS).

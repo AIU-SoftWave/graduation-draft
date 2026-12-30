@@ -1,9 +1,21 @@
-# Code Ownership (AIU-SoftWave)
-# Uncomment and assign the 2 teams (AI + Software) + Tech Lead / Factory Liaison once docs/05-team-and-workflow/roster.md handles are locked.
+# Code Ownership & Auto-Reviewers (AIU-SoftWave)
+# GitHub automatically requests review from the owners listed below (skipping the PR author).
 
-# Default reviewers for governance & requirements
-# /docs/01-requirements/   @<factory-liaison> @<tech-lead>
-# /docs/02-architecture/   @<tech-lead>
-# /docs/03-decisions/      @<tech-lead>
-# /docs/04-research/       @<ai-team-1> @<ai-team-2> @<ai-team-3>
-# /.github/                @<tech-lead> @<software-team-1>
+# Governance, Requirements, Architecture, ADRs & CI (Software Lead + AI Lead)
+/docs/01-requirements/   @AbooSalh @adhamashraf7788
+/docs/02-architecture/   @AbooSalh @adhamashraf7788
+/docs/03-decisions/      @AbooSalh @adhamashraf7788
+/docs/05-team-and-workflow/ @AbooSalh @adhamashraf7788
+/.github/                @AbooSalh @adhamashraf7788
+
+# Software Stack: Backend API, Web UI, Docker Compose & Runbooks
+/compose.yaml            @AbooSalh @Mostafa-abozead
+/infra/                  @AbooSalh @Mostafa-abozead
+/src/backend/            @AbooSalh @Mostafa-abozead
+/src/web/                @AbooSalh @Mostafa-abozead @muhammedhanii
+/docs/06-runbooks/       @AbooSalh @Mostafa-abozead
+
+# AI Stack: Fire Detection Service, Benchmarks & Technical Research
+/src/ai-detector/        @adhamashraf7788 @AboFekry @Omaral-Mukhtar
+/docs/04-research/       @adhamashraf7788 @AboFekry @Omaral-Mukhtar
+/notebooks/              @adhamashraf7788 @AboFekry @Omaral-Mukhtar
