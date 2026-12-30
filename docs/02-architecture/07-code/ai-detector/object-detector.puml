@@ -1,0 +1,104 @@
+@startuml object-detector
+
+!define INTERFACE_COLOR #E8F5E9
+!define SERVICE_COLOR #F3E5F5
+!define ENTITY_COLOR #E3F2FD
+!define ADAPTER_COLOR #FFE0B2
+!define EXTERNAL_COLOR #ECEFF1
+
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam classAttributeIconSize 0
+skinparam nodesep 35
+skinparam ranksep 45
+skinparam class {
+    BackgroundColor<<interface>> INTERFACE_COLOR
+    BackgroundColor<<service>> SERVICE_COLOR
+    BackgroundColor<<entity>> ENTITY_COLOR
+    BackgroundColor<<adapter>> ADAPTER_COLOR
+    BackgroundColor<<external>> EXTERNAL_COLOR
+}
+
+package "Object Detector Component" {
+
+    ' Provided Main Contract (base.py)
+    abstract class IObjectDetector <<interface>> {
+        +{abstract} metadata: ModelMetadata
+        +{abstract} predict(frame: NDArray, conf_threshold: float): List<Detection>
+        +predict_packet(packet: FramePacket, conf_threshold: float): List<Detection>
+        +warmup(runs: int): None
+        +close(): None
+    }
+
+    ' Owned Data Contracts (base.py)
+    class ModelMetadata <<entity>> {
+        +name: str
+        +backend: str
+        +device: str
+        +input_size: Tuple<int, int>
+        +class_names: Mapping<int, str>
+    }
+
+    class Detection <<entity>> {
+        +class_id: int
+        +class_name: str
+        +confidence: float
+        +bbox_xyxy: Tuple<float, float, float, float>
+    }
+
+    ' ==================== ADAPTER PATTERN ====================
+    package "Detector Runtime Adapters" {
+
+        class OnnxDetector <<adapter>> {
+            -session: InferenceSession
+            -output_format: OutputFormat
+            -class_remap: Dict<int, int>
+            -iou_threshold: float
+            +predict(frame: NDArray, conf_threshold: float): List<Detection>
+            -_preprocess(frame): NDArray
+            -_postprocess(outputs): List<Detection>
+        }
+
+        class UltralyticsDetector <<adapter>> {
+            -model: YOLO
+            -device: str
+            -half: bool
+            +predict(frame: NDArray, conf_threshold: float): List<Detection>
+        }
+
+        class DetrDetector <<adapter>> {
+            -model: DFineModel
+            -image_processor: AutoImageProcessor
+            +{static} from_pretrained(checkpoint_ref): DetrDetector
+            +{static} validate_checkpoint_provenance(ref): None
+            +predict(frame: NDArray, conf_threshold: float): List<Detection>
+        }
+
+        ' Third-Party Inference Runtimes
+        class "ort.InferenceSession" as InferenceSession <<external>> {
+            +run(output_names, input_feed): List<NDArray>
+        }
+
+        class "ultralytics.YOLO" as YOLO <<external>> {
+            +predict(source, conf, imgsz, device, half): Results
+        }
+
+        class "DFineForObjectDetection" as DFineModel <<external>> {
+            +from_pretrained(checkpoint_ref): DFineModel
+            +forward(pixel_values): Outputs
+        }
+
+        IObjectDetector <|-- OnnxDetector : implements
+        IObjectDetector <|-- UltralyticsDetector : implements
+        IObjectDetector <|-- DetrDetector : implements
+
+        OnnxDetector --> InferenceSession : wraps
+        UltralyticsDetector --> YOLO : wraps
+        DetrDetector --> DFineModel : wraps
+    }
+
+    IObjectDetector ..> ModelMetadata : exposes
+    IObjectDetector ..> Detection : produces
+}
+
+@enduml

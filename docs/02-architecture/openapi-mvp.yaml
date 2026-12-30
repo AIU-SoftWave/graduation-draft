@@ -424,7 +424,7 @@ paths:
     post:
       tags: [IT Configuration (IPlatformConfig)]
       operationId: createRule
-      summary: Create a detection rule (`IFireRule` in GP1) and push config to AI service
+      summary: Create a detection rule (`IRuleEvaluator` / `FireRule` in GP1) and push config to AI service
       requestBody:
         required: true
         content:

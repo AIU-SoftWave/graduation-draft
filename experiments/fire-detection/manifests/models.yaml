@@ -11,7 +11,7 @@ policy:
     - obj365
     - obj2coco
   notes: >-
-    Production inference uses ONNX Runtime (MIT) via OnnxFireDetector to avoid
+    Production inference uses ONNX Runtime (MIT) via OnnxDetector to avoid
     AGPL-3.0 runtime coupling and RTX 3060 (sm_86) vs RTX 4060 (sm_89) TensorRT
     engine incompatibility. DEIM-D-FINE-S is restricted strictly to COCO-only
     Apache-2.0 checkpoints.

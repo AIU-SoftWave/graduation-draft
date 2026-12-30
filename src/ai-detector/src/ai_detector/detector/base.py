@@ -1,4 +1,4 @@
-"""Canonical FireDetector interface and Detection contract."""
+"""Canonical IObjectDetector interface and Detection contract."""
 
 from __future__ import annotations
 
@@ -56,8 +56,8 @@ class ModelMetadata:
         object.__setattr__(self, "class_names", MappingProxyType(dict(self.class_names)))
 
 
-class FireDetector(ABC):
-    """Unified detector contract for ONNX production and PyTorch research wrappers."""
+class IObjectDetector(ABC):
+    """Unified object detector contract for ONNX production and PyTorch research wrappers."""
 
     @property
     @abstractmethod
@@ -92,7 +92,7 @@ class FireDetector(ABC):
     def close(self) -> None:  # noqa: B027
         """Release any underlying runtime resources."""
 
-    def __enter__(self) -> FireDetector:
+    def __enter__(self) -> IObjectDetector:
         return self
 
     def __exit__(

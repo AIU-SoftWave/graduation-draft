@@ -18,9 +18,9 @@ How should GP1 ingest a single camera feed from local `.mp4` files so that:
 
 ## 3. Architecture & Options Evaluated
 
-### 3.1 Clean `FrameSource` Abstraction (`src/ai-detector/` per `ADR-006 §2.3`)
+### 3.1 Clean `IFrameStream` Abstraction (`src/ai-detector/` per `ADR-006 §2.3`)
 
-All downstream AI components consume only [`FrameSource`](../../../src/ai-detector/src/ai_detector/ingest/frame_source.py), [`FramePacket`](../../../src/ai-detector/src/ai_detector/ingest/frame_source.py), and [`SourceHealth`](../../../src/ai-detector/src/ai_detector/ingest/health.py):
+All downstream AI components consume only [`IFrameStream`](../../../src/ai-detector/src/ai_detector/ingest/frame_source.py), [`FramePacket`](../../../src/ai-detector/src/ai_detector/ingest/frame_source.py), and [`SourceHealth`](../../../src/ai-detector/src/ai_detector/ingest/health.py):
 
 - **`FramePacket(frame, timestamp_utc, frame_idx, source_id)`** — immutable-contract packet carrying read-only BGR uint8 frame, timezone-aware UTC timestamp, zero-based monotonic frame index, and camera/source ID (plus monotonic `capture_perf_s` for sub-millisecond latency profiling).
 - **`SourceState`** (`connecting`, `online`, `offline`, `failed`) and **`SourceHealth`** — thread-safe connectivity and throughput/drop/loop counters matching `Camera.status` in [`openapi-mvp.yaml`](../../02-architecture/openapi-mvp.yaml) verbatim (`FR-01.3`).
@@ -75,9 +75,9 @@ All downstream AI components consume only [`FrameSource`](../../../src/ai-detect
 
 ## 7. Recommendation & GP2 `RtspFrameSource` Migration Path
 
-- **Recommendation (Go):** Adopt `FrameSource` + `VideoFileSource` (offline + single-slot `realtime_loop` modes) under `src/ai-detector/` for all GP1 benchmarks (`T1`/`T8`) and the Sprint 2 Fire Detection service (`#106`).
+- **Recommendation (Go):** Adopt `IFrameStream` + `VideoFileSource` (offline + single-slot `realtime_loop` modes) under `src/ai-detector/` for all GP1 benchmarks (`T1`/`T8`) and the Sprint 2 Fire Detection service (`#106`).
 - **GP2 Drop-In Plan (`RtspFrameSource`):**
-  1. Subclass `FrameSource` in `src/ai-detector/src/ai_detector/ingest/rtsp_source.py` emitting the exact same `FramePacket` and `SourceHealth` types.
+  1. Subclass `IFrameStream` in `src/ai-detector/src/ai_detector/ingest/rtsp_source.py` emitting the exact same `FramePacket` and `SourceHealth` types.
   2. Configure FFmpeg/OpenCV with TCP RTSP transport (`rtsp_transport;tcp`) over MediaMTX or factory NVR sub-streams (`IRtspStream`, `FR-01`).
   3. Reuse the single-slot latest-frame dropper and add bounded exponential-backoff reconnection mapping directly onto `SourceState` (`connecting → online → offline → failed`).
   4. Verify downstream AI services (`YOLO + ByteTrack + Rules`) require **zero code edits** when switching `VideoFileSource` → `RtspFrameSource` via config.

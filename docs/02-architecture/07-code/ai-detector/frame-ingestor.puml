@@ -1,0 +1,122 @@
+@startuml frame-ingestor
+
+!define INTERFACE_COLOR #E8F5E9
+!define SERVICE_COLOR #F3E5F5
+!define ENTITY_COLOR #E3F2FD
+!define ENUM_COLOR #E0F7FA
+!define ADAPTER_COLOR #FFE0B2
+!define EXTERNAL_COLOR #ECEFF1
+
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam classAttributeIconSize 0
+skinparam nodesep 35
+skinparam ranksep 45
+skinparam class {
+    BackgroundColor<<interface>> INTERFACE_COLOR
+    BackgroundColor<<service>> SERVICE_COLOR
+    BackgroundColor<<entity>> ENTITY_COLOR
+    BackgroundColor<<enum>> ENUM_COLOR
+    BackgroundColor<<adapter>> ADAPTER_COLOR
+    BackgroundColor<<external>> EXTERNAL_COLOR
+}
+
+' External consumed boundary interface (no body)
+interface IRtspStream <<interface>>
+
+package "Frame Ingestor Component" {
+
+    ' Provided Main Contract (frame_source.py)
+    abstract class IFrameStream <<interface>> {
+        +{abstract} source_id: str
+        +{abstract} open(): None
+        +{abstract} close(): None
+        +{abstract} read(timeout_s: float): FramePacket | None
+        +{abstract} capture_reference_jpeg(max_width, max_height, quality): bytes
+        +{abstract} health(): SourceHealth
+        +frames(timeout_s: float): Iterator<FramePacket>
+    }
+
+    ' Owned Data Contracts & Enums
+    class FramePacket <<entity>> {
+        +frame: NDArray[uint8]
+        +timestamp_utc: datetime
+        +frame_idx: int
+        +source_id: str
+        +capture_perf_s: float
+    }
+
+    class SourceHealth <<entity>> {
+        +source_id: str
+        +state: SourceState
+        +last_frame_utc: datetime | None
+        +frames_read: int
+        +frames_dropped: int
+        +loop_count: int
+        +effective_fps: float
+        +last_error: str | None
+        +to_dict(): Dict<str, Any>
+    }
+
+    enum SourceState <<enum>> {
+        CONNECTING
+        ONLINE
+        OFFLINE
+        FAILED
+    }
+
+    enum IngestMode <<enum>> {
+        OFFLINE
+        REALTIME_LOOP
+    }
+
+    ' Supporting Service (health.py)
+    class HealthTracker <<service>> {
+        -state: SourceState
+        -frames_read: int
+        -frames_dropped: int
+        -loop_count: int
+        +set_state(state: SourceState, error: str): None
+        +record_frame(timestamp_utc: datetime, effective_fps: float): None
+        +record_drop(count: int): None
+        +record_loop(): int
+        +snapshot(): SourceHealth
+    }
+
+    ' ==================== ADAPTER PATTERN ====================
+    package "Stream Source Adapters" {
+
+        class VideoFileSource <<adapter>> {
+            -video_path: Path
+            -mode: IngestMode
+            -target_fps: float
+            -health: HealthTracker
+            -cap: VideoCapture
+            +open(): None
+            +close(): None
+            +read(timeout_s: float): FramePacket | None
+            +capture_reference_jpeg(max_width, max_height, quality): bytes
+            +health(): SourceHealth
+        }
+
+        class "cv2.VideoCapture" as VideoCapture <<external>> {
+            +isOpened(): bool
+            +read(): Tuple<bool, NDArray>
+            +release(): None
+        }
+
+        IFrameStream <|-- VideoFileSource : implements
+        VideoFileSource --> VideoCapture : wraps
+    }
+
+    IFrameStream ..> FramePacket : yields
+    IFrameStream ..> SourceHealth : reports
+    VideoFileSource --> IngestMode : uses
+    VideoFileSource --> HealthTracker : tracks via
+    HealthTracker ..> SourceHealth : creates
+    HealthTracker --> SourceState : tracks
+}
+
+IFrameStream --> IRtspStream : consumes
+
+@enduml

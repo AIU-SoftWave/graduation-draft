@@ -11,12 +11,12 @@ from numpy.typing import NDArray
 from ai_detector.detector.base import (
     CANONICAL_CLASS_NAMES,
     Detection,
-    FireDetector,
+    IObjectDetector,
     ModelMetadata,
 )
 
 
-class UltralyticsFireDetector(FireDetector):
+class UltralyticsDetector(IObjectDetector):
     """Thin research wrapper for YOLOv8 / YOLO11 / YOLO26 PyTorch inference & ONNX export."""
 
     def __init__(
@@ -34,7 +34,7 @@ class UltralyticsFireDetector(FireDetector):
             from ultralytics import YOLO
         except ImportError as exc:
             raise ImportError(
-                "ultralytics and torch are required for UltralyticsFireDetector. "
+                "ultralytics and torch are required for UltralyticsDetector. "
                 "Install with `uv sync --extra research`."
             ) from exc
 

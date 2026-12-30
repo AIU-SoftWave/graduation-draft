@@ -7,7 +7,7 @@
 ## Key Questions to Answer
 1. Validate polygon ROI (`Shapely`/`PolygonZone`) + `ByteTrack` track-persistence dwell filter on entry-point and restricted-zone footage (`Open #1`).
 2. Evaluate false triggers from partial occlusion, shadows, or workers passing just outside a boundary line (foot-point vs. bounding-box center).
-3. Define the exact JSON parameters needed in `IRuleConfig` (`IAccessRule`) so IT can configure zones without code changes (`BR-07`, `FR-19`).
+3. Define the exact JSON parameters needed in `IRuleConfig` (`AccessRule` implementing `IRuleEvaluator`) so IT can configure zones without code changes (`BR-07`, `FR-19`).
 
 ## Studies in This Folder
 *(Add study files here using [`../TEMPLATE.md`](../TEMPLATE.md).)*
