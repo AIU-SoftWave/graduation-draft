@@ -7,11 +7,13 @@
 !define ADAPTER_COLOR #FFE0B2
 !define EXTERNAL_COLOR #ECEFF1
 
+top to bottom direction
 skinparam shadowing false
 skinparam roundcorner 6
 skinparam classAttributeIconSize 0
-skinparam nodesep 35
+skinparam nodesep 45
 skinparam ranksep 45
+skinparam packagePadding 14
 skinparam class {
     BackgroundColor<<interface>> INTERFACE_COLOR
     BackgroundColor<<service>> SERVICE_COLOR
@@ -21,7 +23,7 @@ skinparam class {
     BackgroundColor<<external>> EXTERNAL_COLOR
 }
 
-' External consumed boundary interface (no body)
+' External consumed boundary interface (no body — placed at top)
 interface IRtspStream <<interface>>
 
 package "Frame Ingestor Component" {
@@ -37,50 +39,13 @@ package "Frame Ingestor Component" {
         +frames(timeout_s: float): Iterator<FramePacket>
     }
 
-    ' Owned Data Contracts & Enums
+    ' Owned Data Contract (frame_source.py)
     class FramePacket <<entity>> {
         +frame: NDArray[uint8]
         +timestamp_utc: datetime
         +frame_idx: int
         +source_id: str
         +capture_perf_s: float
-    }
-
-    class SourceHealth <<entity>> {
-        +source_id: str
-        +state: SourceState
-        +last_frame_utc: datetime | None
-        +frames_read: int
-        +frames_dropped: int
-        +loop_count: int
-        +effective_fps: float
-        +last_error: str | None
-        +to_dict(): Dict<str, Any>
-    }
-
-    enum SourceState <<enum>> {
-        CONNECTING
-        ONLINE
-        OFFLINE
-        FAILED
-    }
-
-    enum IngestMode <<enum>> {
-        OFFLINE
-        REALTIME_LOOP
-    }
-
-    ' Supporting Service (health.py)
-    class HealthTracker <<service>> {
-        -state: SourceState
-        -frames_read: int
-        -frames_dropped: int
-        -loop_count: int
-        +set_state(state: SourceState, error: str): None
-        +record_frame(timestamp_utc: datetime, effective_fps: float): None
-        +record_drop(count: int): None
-        +record_loop(): int
-        +snapshot(): SourceHealth
     }
 
     ' ==================== ADAPTER PATTERN ====================
@@ -99,24 +64,67 @@ package "Frame Ingestor Component" {
             +health(): SourceHealth
         }
 
+        enum IngestMode <<enum>> {
+            OFFLINE
+            REALTIME_LOOP
+        }
+
         class "cv2.VideoCapture" as VideoCapture <<external>> {
             +isOpened(): bool
             +read(): Tuple<bool, NDArray>
             +release(): None
         }
 
-        IFrameStream <|-- VideoFileSource : implements
-        VideoFileSource --> VideoCapture : wraps
+        VideoFileSource -down-> IngestMode : uses
+        VideoFileSource -down-> VideoCapture : wraps
     }
 
-    IFrameStream ..> FramePacket : yields
-    IFrameStream ..> SourceHealth : reports
-    VideoFileSource --> IngestMode : uses
-    VideoFileSource --> HealthTracker : tracks via
-    HealthTracker ..> SourceHealth : creates
-    HealthTracker --> SourceState : tracks
+    ' Health Tracking (health.py)
+    package "Source Health Tracking" {
+
+        class HealthTracker <<service>> {
+            -state: SourceState
+            -frames_read: int
+            -frames_dropped: int
+            -loop_count: int
+            +set_state(state: SourceState, error: str): None
+            +record_frame(timestamp_utc: datetime, effective_fps: float): None
+            +record_drop(count: int): None
+            +record_loop(): int
+            +snapshot(): SourceHealth
+        }
+
+        class SourceHealth <<entity>> {
+            +source_id: str
+            +state: SourceState
+            +last_frame_utc: datetime | None
+            +frames_read: int
+            +frames_dropped: int
+            +loop_count: int
+            +effective_fps: float
+            +last_error: str | None
+            +to_dict(): Dict<str, Any>
+        }
+
+        enum SourceState <<enum>> {
+            CONNECTING
+            ONLINE
+            OFFLINE
+            FAILED
+        }
+
+        HealthTracker -right..> SourceHealth : creates
+        HealthTracker -down-> SourceState : tracks
+        SourceHealth -down-> SourceState : state
+    }
+
+    ' Main Component Relationships
+    IFrameStream -down..> FramePacket : yields
+    IFrameStream <|-down- VideoFileSource : implements
+    IFrameStream -down..> SourceHealth : reports
+    VideoFileSource -right-> HealthTracker : tracks via
 }
 
-IFrameStream --> IRtspStream : consumes
+IFrameStream -up-> IRtspStream : consumes
 
 @enduml
