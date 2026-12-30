@@ -1,0 +1,70 @@
+# Fire & Smoke Dataset Provenance Manifest — Issue #98
+# Raw datasets and video archives are NEVER committed to Git (stored in data/datasets/ and Team Drive).
+
+policy:
+  canonical_classes:
+    0: fire
+    1: smoke
+  seed: 42
+  split_manifest: experiments/fire-detection/manifests/d-fire-split-manifest.csv
+
+datasets:
+  - id: d-fire
+    role: primary-image-train-val-test
+    source_url: https://github.com/gaia-solutions-on-demand/DFireDataset
+    mirror_url: https://huggingface.co/datasets/Stevebirth/fire-ulm-dfire
+    archive_file: dfire_yolo_20261016.zip
+    archive_sha256: a128a072a0b17dc538c4c6660053fa37a5c29bbf6aef1c3b93885127adf51663
+    drive_url: TBD
+    license: CC0-1.0
+    total_images: 21527
+    native_classes:
+      0: smoke
+      1: fire
+    canonical_remap:
+      0: 1
+      1: 0
+    frozen_split_counts:
+      train: 15741
+      val: 2799
+      test: 2987
+    leakage_audit_status: passed-zero-cross-split-leaks
+
+  - id: firesense
+    role: zero-shot-video-eval-suite
+    source_url: https://zenodo.org/records/836749
+    doi: 10.5281/zenodo.836749
+    archives:
+      - file: fire_videos.1406.zip
+        url: https://zenodo.org/records/836749/files/fire_videos.1406.zip?download=1
+      - file: smoke_videos.1407.zip
+        url: https://zenodo.org/records/836749/files/smoke_videos.1407.zip?download=1
+    drive_url: TBD
+    license: Research / FP7-ENV-244088 (Zenodo open access)
+    total_clips: 49
+    breakdown:
+      fire_positive: 11
+      fire_negative: 16
+      smoke_positive: 13
+      smoke_negative: 9
+    status: downloaded-local-verified
+
+  - id: fasdd-cv
+    role: planned-generalization-slice
+    source_url: https://www.scidb.cn/en/detail?dataSetId=ce979873d082454b94c51ab77d346489
+    drive_url: TBD
+    license: CC-BY-4.0
+    target_slice_images: "3000-5000 (indoor/CCTV stratified)"
+    status: planned-for-issue-104
+
+  - id: industrial-hard-negatives
+    role: planned-factory-confounder-pack
+    drive_url: TBD
+    target_duration_min: 60
+    confounder_tags:
+      - welding-sparks
+      - orange-hi-vis-vests
+      - warehouse-glare
+      - steam-and-dust
+      - idle-indoor-cctv
+    status: pending-curated-drive-upload

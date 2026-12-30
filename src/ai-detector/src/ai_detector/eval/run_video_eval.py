@@ -1,0 +1,44 @@
+"""CLI runner for video-level TTFA and FA/cam/hr evaluation."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from ai_detector.eval.metrics import compute_video_metrics
+from ai_detector.eval.schema import VideoClipResult
+
+
+def evaluate_video_results_json(results_json: Path) -> dict:
+    """Compute aggregate video metrics from a per-clip results JSON file."""
+    raw = json.loads(results_json.read_text(encoding="utf-8"))
+    clips = [
+        VideoClipResult(
+            clip_id=str(c["clip_id"]),
+            has_fire=bool(c["has_fire"]),
+            duration_s=float(c["duration_s"]),
+            fire_onset_s=float(c["fire_onset_s"]) if c.get("fire_onset_s") is not None else None,
+            first_alert_s=float(c["first_alert_s"]) if c.get("first_alert_s") is not None else None,
+            alert_count=int(c.get("alert_count", 0)),
+            confounder_tags=tuple(str(t) for t in c.get("confounder_tags", [])),
+        )
+        for c in raw["clips"]
+    ]
+    return compute_video_metrics(clips)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Run video-level TTFA and FA/cam/hr evaluation.")
+    parser.add_argument("--results-json", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+
+    summary = evaluate_video_results_json(args.results_json)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    print(json.dumps(summary, indent=2))
+
+
+if __name__ == "__main__":
+    main()

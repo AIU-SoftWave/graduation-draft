@@ -10,4 +10,5 @@
 3. What precision, recall, and max false alerts/camera/hour thresholds (`Open #3`, `NFR-02`, `NFR-03`) should we commit to in [`adr-004`](../../03-decisions/adr-004-fire-detection-baseline.md)?
 
 ## Studies in This Folder
-*(Add study files here using [`../TEMPLATE.md`](../TEMPLATE.md).)*
+- [Fire & Smoke Dataset Research Report](./fire-smoke-dataset-research-report.md) (`#98`)
+- [Fire & Smoke Datasets, Leakage Audit & Evaluation Protocol](./datasets-and-eval-protocol.md) (`#98`)
