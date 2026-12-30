@@ -42,8 +42,8 @@ Every `.drawio.svg` file must be valid SVG XML embedding an escaped `<mxfile>` i
 | Human Actor | `shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=1.6;fontColor=#0F172A;fontStyle=1;` |
 | Boundary Port (`12×12` square) | `rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=1.6;` |
 | Provided Lollipop (`14×14` circle) | `ellipse;whiteSpace=wrap;html=1;aspect=fixed;labelBackgroundColor=none;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=1.6;fontColor=#1E3A8A;fontStyle=1;fontSize=11;` |
-| Required Socket edge (`consumer -> lollipop`) | `edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=halfCircle;endFill=0;endSize=10;strokeColor=#334155;strokeWidth=1.5;` |
-| Provided Lollipop stem (`lollipop -> port`) | `edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;strokeColor=#334155;strokeWidth=1.5;` |
+| Required Socket wrapping lollipop (`source=consumer`, `target=lollipop`) | `edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=halfCircle;endFill=0;endSize=10;strokeColor=#334155;strokeWidth=1.5;` |
+| Provided Lollipop stem (`source=lollipop`, `target=port`) | `edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;strokeColor=#334155;strokeWidth=1.5;` |
 
 ### Layout Rules
 - **Strict 90° orthogonal routing** (`edgeStyle=orthogonalEdgeStyle;rounded=0`).

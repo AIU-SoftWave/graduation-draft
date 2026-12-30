@@ -15,7 +15,7 @@ hide circle
 hide methods
 
 entity "cameras" as cameras {
-  * camera_id : uuid <<PK>>
+  * camera_id : text <<PK>>
   --
   * name : text
   * source_uri : text
@@ -23,9 +23,9 @@ entity "cameras" as cameras {
 }
 
 entity "zones" as zones {
-  * zone_id : uuid <<PK>>
+  * zone_id : text <<PK>>
   --
-  * camera_id : uuid <<FK>>
+  * camera_id : text <<FK>>
   * name : text
   * roi_polygon : jsonb
 }
@@ -35,8 +35,8 @@ entity "safety_events" as events {
   --
   * event_type : text
   * timestamp_utc : timestamptz
-  * camera_id : uuid <<FK>>
-  * zone_id : uuid <<FK>>
+  * camera_id : text <<FK>>
+  * zone_id : text <<FK>>
   * source : text
   * snapshot_ref : text
 }

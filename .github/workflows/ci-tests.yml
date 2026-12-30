@@ -76,7 +76,7 @@ jobs:
         run: |
           if [ -f "src/web/package.json" ]; then
             cd src/web
-            npm ci
+            npm ci --ignore-scripts
             npm run --if-present typecheck
             npm run --if-present lint
             npm run --if-present test -- --run

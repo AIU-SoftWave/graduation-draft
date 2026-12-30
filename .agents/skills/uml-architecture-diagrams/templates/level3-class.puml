@@ -23,29 +23,40 @@ skinparam interface {
 }
 hide empty members
 
-interface IFireDetector <<provided>> {
-  +detect(frame): list[Detection]
+abstract class FrameSource <<provided>> {
+  +read(timeout_s: float | None = None): FramePacket | None
+  +capture_reference_jpeg(): bytes
+  +health(): SourceHealth
+}
+
+class FramePacket {
+  +frame: NDArray[uint8]
+  +timestamp_utc: datetime
+  +frame_idx: int
+  +source_id: str
+}
+
+abstract class FireDetector <<provided>> {
+  +predict(frame, conf_threshold: float = 0.25): list[Detection]
+  +predict_packet(packet: FramePacket, conf_threshold: float = 0.25): list[Detection]
 }
 
 class OnnxFireDetector <<component>> {
   -session: InferenceSession
-  -conf_threshold: float
+  -metadata: ModelMetadata
   --
-  +detect(frame): list[Detection]
-}
-
-interface IFrameSource <<required>> {
-  +read(): FramePacket
-  +capture_reference_jpeg(): bytes
+  +predict(frame, conf_threshold: float = 0.25): list[Detection]
 }
 
 class Detection {
-  +label: str
+  +class_id: int
+  +class_name: str
   +confidence: float
   +bbox_xyxy: tuple[float, float, float, float]
 }
 
-IFireDetector <|.. OnnxFireDetector
-OnnxFireDetector --> IFrameSource
-OnnxFireDetector ..> Detection : produces
+FrameSource ..> FramePacket : yields
+FireDetector <|-- OnnxFireDetector
+FireDetector ..> FramePacket : reads
+FireDetector ..> Detection : produces
 @enduml

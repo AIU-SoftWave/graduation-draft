@@ -22,20 +22,22 @@ participant "Backend API" as api #EFF6FF
 database "Storage" as db #F1F5F9
 participant "Web UI" as ui #DBEAFE
 
-src -> prod : 1. [T0] Input event / frame
+src -> prod : 1. [T0] Read video frame
 activate prod
-prod -> api : 2. [T1] POST /api/events
+prod -> prod : 2. [T1] Detect + debounce + 1 JPEG
+prod -> api : 3. [T2] POST /api/events (7-field JSON + JPEG)
 activate api
-api -> db : 3. Persist atomically
+api -> db : 4. Persist event + store 1 JPEG
 activate db
-db --> api : 4. Committed
+db --> api : 5. Committed
 deactivate db
-api -> ui : 5. [T2] Push real-time update (SSE)
+api -> ui : 6. [T3] Push real-time update (SSE)
 activate ui
-api --> prod : 6. 201 Created
+api --> prod : 7. 201 Created
 deactivate prod
-ui --> api : 7. Fetch evidence artifact
-api --> ui : 8. [T3] Render view-only alert
+ui -> api : 8. GET /api/snapshots/{event_id}.jpg
+api --> ui : 9. JPEG evidence
 deactivate api
+ui -> ui : 10. [T4] Render view-only alert
 deactivate ui
 @enduml

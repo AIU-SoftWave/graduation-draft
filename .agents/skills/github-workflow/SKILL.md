@@ -60,10 +60,10 @@ gh api -X POST "repos/AIU-SoftWave/graduation-draft/issues/<TARGET>/dependencies
 1. Run local quality & hygiene checks first:
    ```bash
    python3 .github/scripts/check-docs.py
-   gitleaks detect --source . --no-git --verbose --redact
+   gitleaks detect --source . --verbose --redact
    ruff check . && ruff format --check .
    ```
-2. Push your issue branch (`<type>/<issue-id>-<short-kebab>`) and create the PR (`.github/CODEOWNERS` auto-requests squad reviewers; open WIP PRs as `--draft` so **Cubic** only reviews when ready):
+2. Push your issue branch (`<type>/<issue-id>-<short-kebab>`) and create the PR (`.github/CODEOWNERS` auto-requests squad reviewers for mapped paths; request a reviewer manually for unmapped paths such as `.agents/`. Open WIP PRs as `--draft` so **Cubic** only reviews when ready):
    ```bash
    git push -u origin <branch>
    gh pr create --base main --head <branch> --title "<type>(<scope>): <summary>" --body "Closes #<issue>"
