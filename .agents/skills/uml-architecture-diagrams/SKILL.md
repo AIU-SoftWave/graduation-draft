@@ -51,4 +51,5 @@ Produce clean, publication-grade UML 2.5 architecture diagrams using a **Hybrid 
   plantuml -tpng -o rendered <file>.puml
   plantuml -tsvg -o rendered <file>.puml
   ```
-- Always run `python3 .github/scripts/check-docs.py` and visually inspect every created or modified diagram before opening a PR. Consult [uml-notation-cheatsheet.md](./references/uml-notation-cheatsheet.md) for PlantUML syntax details.
+- Always run `python3 .github/scripts/check-docs.py` and visually inspect every created or modified diagram before opening a PR.
+- Consult [uml-notation-cheatsheet.md](./references/uml-notation-cheatsheet.md) for Draw.io `.drawio.svg` XML/style tokens and PlantUML syntax, and start behavioral/data diagrams from `./templates/` (`sequence-critical-path.puml`, `erd-schema.puml`, `state-machine.puml`, `level3-class.puml`).

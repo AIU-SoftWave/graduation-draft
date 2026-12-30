@@ -1,0 +1,87 @@
+name: CI Tests
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  ai-detector:
+    name: AI Detector (pytest)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Install dependencies and run pytest
+        run: |
+          uv sync --directory src/ai-detector --locked --extra dev --no-install-project --no-build
+          PYTHONPATH=src/ai-detector/src uv run --project src/ai-detector --no-sync pytest src/ai-detector/tests -v
+
+  backend:
+    name: Backend (.NET 10 Build & Test)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore and build backend API
+        run: dotnet build src/backend/SafetyPlatform.Api.csproj --configuration Release
+
+      - name: Run backend tests (if test projects exist)
+        run: |
+          mapfile -t test_projects < <(find src/backend tests -type f -name '*Test*.csproj' 2>/dev/null || true)
+          if [ "${#test_projects[@]}" -eq 0 ]; then
+            echo "No .NET test projects found yet; skipping dotnet test."
+          else
+            for proj in "${test_projects[@]}"; do
+              echo "Testing $proj..."
+              dotnet test "$proj" --configuration Release
+            done
+          fi
+
+  web:
+    name: Web UI (Build & Checks)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+
+      - name: Run Web UI checks or verify static stub
+        run: |
+          if [ -f "src/web/package.json" ]; then
+            cd src/web
+            npm ci
+            npm run --if-present typecheck
+            npm run --if-present lint
+            npm run --if-present test -- --run
+            npm run --if-present build
+          else
+            test -f src/web/index.html && test -f src/web/nginx.conf
+            echo "OK: Static web stub verified (full React/Vite checks activate once src/web/package.json lands)."
+          fi

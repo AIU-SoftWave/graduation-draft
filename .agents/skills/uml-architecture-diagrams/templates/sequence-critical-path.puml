@@ -1,0 +1,41 @@
+@startuml
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName "Inter, Segoe UI, Arial, sans-serif"
+skinparam defaultFontSize 12
+skinparam backgroundColor #FFFFFF
+skinparam sequence {
+  ArrowColor #1E3A8A
+  ArrowThickness 1.4
+  LifeLineBorderColor #94A3B8
+  LifeLineBackgroundColor #DBEAFE
+  ParticipantBorderColor #1D4ED8
+  ParticipantBackgroundColor #EFF6FF
+  ParticipantFontColor #0F172A
+  ParticipantFontStyle bold
+  ParticipantPadding 18
+}
+
+participant "External Source" as src #F8FAFC
+participant "Producer Service" as prod #EFF6FF
+participant "Backend API" as api #EFF6FF
+database "Storage" as db #F1F5F9
+participant "Web UI" as ui #DBEAFE
+
+src -> prod : 1. [T0] Input event / frame
+activate prod
+prod -> api : 2. [T1] POST /api/events
+activate api
+api -> db : 3. Persist atomically
+activate db
+db --> api : 4. Committed
+deactivate db
+api -> ui : 5. [T2] Push real-time update (SSE)
+activate ui
+api --> prod : 6. 201 Created
+deactivate prod
+ui --> api : 7. Fetch evidence artifact
+api --> ui : 8. [T3] Render view-only alert
+deactivate api
+deactivate ui
+@enduml
