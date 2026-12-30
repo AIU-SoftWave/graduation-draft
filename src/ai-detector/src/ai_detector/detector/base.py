@@ -11,7 +11,7 @@ from types import MappingProxyType, TracebackType
 import numpy as np
 from numpy.typing import NDArray
 
-from ai_detector.ingest.frame_source import FramePacket
+from ai_detector.ingest.frame_stream import FramePacket
 
 CANONICAL_CLASS_NAMES: dict[int, str] = {
     0: "fire",

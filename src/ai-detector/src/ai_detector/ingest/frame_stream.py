@@ -1,11 +1,11 @@
-"""Canonical FrameSource abstraction and FramePacket contract for AI ingestion.
+"""Canonical IFrameStream abstraction and FramePacket contract for AI ingestion.
 
 GP2 RtspFrameSource Design Note
 -------------------------------
 GP1 uses direct ``.mp4`` playback via :class:`ai_detector.ingest.video_file_source.VideoFileSource`
 (both deterministic offline mode for T1/T8 benchmarks and real-time FPS-paced looping mode
 for live-like single-device demonstrations). Live RTSP / MediaMTX ingestion is deferred to
-GP2, where ``RtspFrameSource(FrameSource)`` will drop in behind this exact interface with
+GP2, where ``RtspFrameSource(IFrameStream)`` will drop in behind this exact interface with
 **zero changes** to downstream YOLO detection, ByteTrack tracking, temporal debounce rules,
 snapshot persistence, or event synchronization:
 
@@ -75,7 +75,7 @@ class FramePacket:
             raise ValueError("source_id must be a non-empty string")
 
 
-class FrameSource(ABC):
+class IFrameStream(ABC):
     """Abstract base class for video/camera frame ingestion sources (FR-01)."""
 
     @property
@@ -116,7 +116,7 @@ class FrameSource(ABC):
                 break
             yield packet
 
-    def __enter__(self) -> FrameSource:
+    def __enter__(self) -> IFrameStream:
         self.open()
         return self
 

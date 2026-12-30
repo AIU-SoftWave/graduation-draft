@@ -12,7 +12,7 @@ import yaml
 from ai_detector.detector.base import CANONICAL_CLASS_NAMES, Detection
 from ai_detector.detector.detr_detector import validate_checkpoint_provenance
 from ai_detector.detector.onnx_detector import OnnxFireDetector
-from ai_detector.ingest.frame_source import FramePacket
+from ai_detector.ingest.frame_stream import FramePacket
 from onnx import TensorProto, helper, numpy_helper
 
 

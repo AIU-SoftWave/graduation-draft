@@ -15,14 +15,14 @@ import numpy as np
 import pytest
 from ai_detector.ingest import (
     FramePacket,
-    FrameSource,
+    IFrameStream,
     IngestMode,
     SourceHealth,
     SourceState,
     VideoFileSource,
     encode_reference_jpeg,
 )
-from ai_detector.ingest import frame_source as frame_source_module
+from ai_detector.ingest import frame_stream as frame_stream_module
 from ai_detector.ingest import video_file_source as video_file_source_module
 
 
@@ -105,7 +105,7 @@ def test_health_states_and_serialization() -> None:
 
 
 def test_gp2_rtsp_design_note_documented() -> None:
-    doc = frame_source_module.__doc__ or ""
+    doc = frame_stream_module.__doc__ or ""
     assert "RtspFrameSource" in doc
     assert "GP2" in doc
 
@@ -135,7 +135,7 @@ def test_offline_mode_deterministic_indices_and_timestamps(tmp_path: Path) -> No
             mode=IngestMode.OFFLINE,
             base_timestamp_utc=base_ts,
         )
-        assert isinstance(src, FrameSource)
+        assert isinstance(src, IFrameStream)
         assert src.health().state is SourceState.OFFLINE
         with src:
             assert src.health().state is SourceState.ONLINE
@@ -536,7 +536,9 @@ def test_encode_reference_jpeg_validation() -> None:
         inspect.signature(VideoFileSource.capture_reference_jpeg).parameters["quality"].default
         == 80
     )
-    assert inspect.signature(FrameSource.capture_reference_jpeg).parameters["quality"].default == 80
+    assert (
+        inspect.signature(IFrameStream.capture_reference_jpeg).parameters["quality"].default == 80
+    )
 
     empty = np.array([], dtype=np.uint8)
     with pytest.raises(ValueError, match="non-empty"):

@@ -1,4 +1,4 @@
-"""Direct .mp4 FrameSource implementation with offline and real-time looping modes."""
+"""Direct .mp4 IFrameStream implementation with offline and real-time looping modes."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ import cv2
 import numpy as np
 from numpy.typing import NDArray
 
-from ai_detector.ingest.frame_source import FramePacket, FrameSource
+from ai_detector.ingest.frame_stream import FramePacket, IFrameStream
 from ai_detector.ingest.health import HealthTracker, SourceHealth, SourceState
 
 DEFAULT_OFFLINE_BASE_UTC = datetime(2026, 1, 1, 0, 0, 0, tzinfo=UTC)
@@ -65,8 +65,8 @@ def encode_reference_jpeg(
     return encoded.tobytes()
 
 
-class VideoFileSource(FrameSource):
-    """Single-camera .mp4 FrameSource supporting offline evaluation and real-time looping.
+class VideoFileSource(IFrameStream):
+    """Single-camera .mp4 IFrameStream supporting offline evaluation and real-time looping.
 
     Modes:
         - ``IngestMode.OFFLINE``: Synchronous, deterministic sequential decode for T1/T8
