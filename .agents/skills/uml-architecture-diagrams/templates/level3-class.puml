@@ -1,75 +1,62 @@
 @startuml
 top to bottom direction
 skinparam shadowing false
-skinparam defaultFontName Segoe UI
+skinparam roundcorner 6
+skinparam defaultFontName "Inter, Segoe UI, Arial, sans-serif"
+skinparam defaultFontSize 12
 skinparam backgroundColor #FFFFFF
 skinparam classAttributeIconSize 0
-skinparam classFontSize 12
 skinparam nodesep 35
-skinparam ranksep 55
-skinparam ArrowColor #444444
+skinparam ranksep 50
+skinparam ArrowColor #334155
 skinparam class {
   BackgroundColor #FFFFFF
-  BorderColor #555555
-  BackgroundColor<<component>> #D5EFE0
-  BorderColor<<component>> #2E8B57
+  BorderColor #475569
+  FontColor #0F172A
+  BackgroundColor<<component>> #EFF6FF
+  BorderColor<<component>> #1D4ED8
 }
 skinparam interface {
   BackgroundColor #FFFFFF
-  BorderColor #555555
+  BorderColor #1D4ED8
+  FontColor #0F172A
 }
 hide empty members
 
-title Level 3: Code - Class Diagram (<Service Name>)
-
-interface IOrder <<provided>> {
-  +PlaceOrder(customerId, items): Order
-  +CancelOrder(orderId): void
+abstract class FrameSource <<provided>> {
+  +read(timeout_s: float | None = None): FramePacket | None
+  +capture_reference_jpeg(): bytes
+  +health(): SourceHealth
 }
 
-class OrderService <<component>> {
-  -repository: IOrderRepository
-  -paymentClient: IPaymentClient
+class FramePacket {
+  +frame: NDArray[uint8]
+  +timestamp_utc: datetime
+  +frame_idx: int
+  +source_id: str
+}
+
+abstract class FireDetector <<provided>> {
+  +predict(frame, conf_threshold: float = 0.25): list[Detection]
+  +predict_packet(packet: FramePacket, conf_threshold: float = 0.25): list[Detection]
+}
+
+class OnnxFireDetector <<component>> {
+  -session: InferenceSession
+  -metadata: ModelMetadata
   --
-  +PlaceOrder(customerId, items): Order
-  +CancelOrder(orderId): void
+  +predict(frame, conf_threshold: float = 0.25): list[Detection]
 }
 
-interface IPaymentClient <<required - Payment Gateway>> {
-  +Charge(orderId, amount): Receipt
-  +Refund(orderId): void
+class Detection {
+  +class_id: int
+  +class_name: str
+  +confidence: float
+  +bbox_xyxy: tuple[float, float, float, float]
 }
 
-interface IOrderRepository <<required - Database>> {
-  +Save(order): void
-  +FindById(orderId): Order
-}
-
-class Order {
-  -id: String
-  -customerId: String
-  -status: String
-  --
-  +Cancel(): void
-}
-
-class OrderItem {
-  -productId: String
-  -quantity: int
-  -unitPrice: decimal
-}
-
-IOrder <|.. OrderService
-OrderService --> IPaymentClient
-OrderService --> IOrderRepository
-IOrderRepository "1" -- "0..*" Order : stores
-Order *-- "1..*" OrderItem
-
-legend right
-  |<#D5EFE0>   | Class of a component |
-  |<#FFFFFF>   | Interface / domain class |
-  | Solid arrow | Uses (required interface / class) |
-  | Dotted arrow, hollow head | Implements (provided interface) |
-  | Filled diamond | Composition |
-endlegend
+FrameSource ..> FramePacket : yields
+FireDetector <|-- OnnxFireDetector
+FireDetector ..> FramePacket : reads
+FireDetector ..> Detection : produces
 @enduml

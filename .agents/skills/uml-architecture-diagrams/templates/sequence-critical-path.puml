@@ -1,0 +1,44 @@
+@startuml
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName "Inter, Segoe UI, Arial, sans-serif"
+skinparam defaultFontSize 12
+skinparam backgroundColor #FFFFFF
+skinparam sequence {
+  ArrowColor #1E3A8A
+  ArrowThickness 1.4
+  LifeLineBorderColor #94A3B8
+  LifeLineBackgroundColor #DBEAFE
+  ParticipantBorderColor #1D4ED8
+  ParticipantBackgroundColor #EFF6FF
+  ParticipantFontColor #0F172A
+  ParticipantFontStyle bold
+  ParticipantPadding 18
+}
+
+participant "External Source" as src #F8FAFC
+participant "Producer Service" as prod #EFF6FF
+participant "Backend API" as api #EFF6FF
+database "Storage" as db #F1F5F9
+participant "Web UI" as ui #DBEAFE
+
+activate prod
+prod -> src : 1. [T0] Read video frame
+src --> prod : Frame
+prod -> prod : 2. [T1] Detect + debounce + 1 JPEG
+prod -> api : 3. [T2] POST /api/events (7-field JSON + JPEG)
+activate api
+api -> db : 4. Persist event + store 1 JPEG
+activate db
+db --> api : 5. Committed
+deactivate db
+api -> ui : 6. [T3] Push real-time update (SSE)
+activate ui
+api --> prod : 7. 201 Created
+deactivate prod
+ui -> api : 8. GET /api/snapshots/{event_id}.jpg
+api --> ui : 9. JPEG evidence
+deactivate api
+ui -> ui : 10. [T4] Render view-only alert
+deactivate ui
+@enduml

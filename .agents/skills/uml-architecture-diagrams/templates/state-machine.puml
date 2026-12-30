@@ -1,0 +1,22 @@
+@startuml
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName "Inter, Segoe UI, Arial, sans-serif"
+skinparam defaultFontSize 12
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #1E3A8A
+skinparam state {
+  BackgroundColor #EFF6FF
+  BorderColor #1D4ED8
+  FontColor #0F172A
+  StartColor #1D4ED8
+  EndColor #1D4ED8
+}
+
+[*] --> Idle
+Idle --> Debouncing : detection >= conf_min
+Debouncing --> Idle : window expired (< N of M)
+Debouncing --> AlertEmitted : N of M frames matched
+AlertEmitted --> Cooldown : snapshot stored & queued
+Cooldown --> Idle : cooldown_sec elapsed
+@enduml
