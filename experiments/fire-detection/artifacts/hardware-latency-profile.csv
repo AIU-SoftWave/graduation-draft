@@ -1,0 +1,13 @@
+model_name,backend,device_label,input_size,warmup_runs,timed_runs,p50_ms,p95_ms,mean_fps,peak_vram_mb,peak_rss_mb
+fire-smoke-yolov8n,pytorch_fp16,"NVIDIA GeForce RTX 3060 Laptop GPU, 8.6",640x640,10,50,7.341,9.412,128.16,741.0,1719.3
+fire-smoke-yolov8n,onnx_cuda_fp16,"NVIDIA GeForce RTX 3060 Laptop GPU, 8.6",640x640,10,50,9.421,13.135,100.01,869.0,2177.7
+fire-smoke-yolov8n,onnx_cpu_fp32,CPU (x86_64),640x640,3,20,31.044,33.435,31.79,0.0,2215.3
+yolo11s,pytorch_fp16,"NVIDIA GeForce RTX 3060 Laptop GPU, 8.6",640x640,10,50,8.549,22.436,100.25,841.0,2247.0
+yolo11s,onnx_cuda_fp16,"NVIDIA GeForce RTX 3060 Laptop GPU, 8.6",640x640,10,50,16.819,18.395,59.21,1033.0,2299.0
+yolo11s,onnx_cpu_fp32,CPU (x86_64),640x640,3,20,78.172,81.054,12.78,0.0,2447.9
+yolo26s,pytorch_fp16,"NVIDIA GeForce RTX 3060 Laptop GPU, 8.6",640x640,10,50,11.155,26.188,76.18,849.0,2321.1
+yolo26s,onnx_cuda_fp16,"NVIDIA GeForce RTX 3060 Laptop GPU, 8.6",640x640,10,50,16.492,18.043,59.38,1039.0,2325.2
+yolo26s,onnx_cpu_fp32,CPU (x86_64),640x640,3,20,69.177,71.656,14.42,0.0,2455.5
+deim-d-fine-s,pytorch_fp16,"NVIDIA GeForce RTX 3060 Laptop GPU, 8.6",640x640,10,50,28.397,36.765,33.79,855.0,2649.6
+deim-d-fine-s,onnx_cuda_fp16,"NVIDIA GeForce RTX 3060 Laptop GPU, 8.6",640x640,10,50,27.77,57.447,32.51,1047.0,2857.9
+deim-d-fine-s,onnx_cpu_fp32,CPU (x86_64),640x640,3,20,120.282,125.963,8.42,0.0,3008.9
