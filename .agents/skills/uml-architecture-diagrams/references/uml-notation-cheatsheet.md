@@ -64,7 +64,7 @@ Use for `05-code/`, `06-data-model/`, `08-sequence/`, and selective State Machin
 
 ### Level 3 Class Diagram Standard (`05-code/<container>/<component>.puml`)
 
-Canonical reference examples: `docs/02-architecture/05-code/ai-detector/frame-ingestor.puml` and `object-detector.puml`.
+Canonical reference example: `docs/02-architecture/05-code/ai-detector/frame-ingestor.puml`.
 
 #### Stereotype Color Palette (`!define`)
 | Stereotype | Macro | Fill Color | Used For |
