@@ -19,7 +19,7 @@ Reference for the **Draw.io UML 2.5 + PlantUML Hybrid** standard enforced by [`c
 
 ## 2. Draw.io UML 2.5 (`.drawio.svg`) — Structural Views
 
-Use for `01-use-case/`, `02-system-context/`, `03-containers/`, `04-components/`, and `06-deployment/`.
+Use for `01-use-case/`, `02-system-context/`, `03-containers/`, `04-components/`, and `07-deployment/`.
 
 ### Required File Envelope
 Every `.drawio.svg` file must be valid SVG XML embedding an escaped `<mxfile>` in the root `<svg content="...">` attribute so GitHub renders it natively and VS Code (*Draw.io Integration*) opens it for editing:
@@ -54,7 +54,7 @@ Every `.drawio.svg` file must be valid SVG XML embedding an escaped `<mxfile>` i
 
 ## 3. PlantUML (`.puml`) — Behavioral & Data Views
 
-Use for `05-sequence/`, ERD, selective State Machine, and selective Level 3 Class diagrams (requires PlantUML `1.2023+`, tested on `1.2026.10`).
+Use for `08-sequence/`, ERD, selective State Machine, and selective Level 3 Class diagrams (requires PlantUML `1.2023+`, tested on `1.2026.10`).
 
 ### Starter Templates (`./templates/`)
 - Sequence (happy-path critical path): [`sequence-critical-path.puml`](../templates/sequence-critical-path.puml)

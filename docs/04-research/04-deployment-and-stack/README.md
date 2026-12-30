@@ -7,7 +7,7 @@
 ## Key Questions to Answer
 1. **Deployment Topology (`Open #8` → `adr-001`):** Benchmark available pilot/lab hardware (commodity PC/GPU) for Edge–Cloud split vs. single-box on-premise vs. Fog.
 2. **Camera Capacity (`Open #9`):** Measure max concurrent 1080p RTSP streams at target FPS on available hardware.
-3. **Tech Stack & Latency (`Open #2` → `adr-006`):** Lock Edge/Backend framework, Events DB, Snapshot Store, Operator Web UI stack, and verify `p95 ≤ 5 s` budget across `05-sequence/critical-path.puml`.
+3. **Tech Stack & Latency (`Open #2` → `adr-006`):** Lock Edge/Backend framework, Events DB, Snapshot Store, Operator Web UI stack, and verify `p95 ≤ 5 s` budget across `08-sequence/critical-path.puml`.
 4. **Code Repository Strategy (`adr-006`):** Decide whether Implementation Round 1 code lives in a **monorepo inside `graduation-draft`** or in a **separate `AIU-SoftWave` code repository**.
 
 ## Studies in This Folder

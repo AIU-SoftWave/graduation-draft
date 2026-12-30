@@ -40,7 +40,7 @@ Only living engineering artifacts live in Git. Start at [`docs/README.md`](./doc
 | # | Path | Contents |
 |---|---|---|
 | **01** | [`docs/01-requirements/`](./docs/01-requirements/README.md) | Living MVP specification (`requirements.md`), [ethics & licensing analysis](./docs/01-requirements/ethics-and-licensing-analysis.md) & [`factory-tour-checklist.md`](./docs/01-requirements/factory-tour-checklist.md) |
-| **02** | [`docs/02-architecture/`](./docs/02-architecture/README.md) | UML 2.x diagrams (`01-use-case` → `06-deployment`) & canonical [`interfaces.md`](./docs/02-architecture/interfaces.md) |
+| **02** | [`docs/02-architecture/`](./docs/02-architecture/README.md) | UML 2.x diagrams (`01-use-case` → `08-sequence`) & canonical [`interfaces.md`](./docs/02-architecture/interfaces.md) |
 | **03** | [`docs/03-decisions/`](./docs/03-decisions/README.md) | Architecture & Scope Decision Records (`ADR-001`–`ADR-006`) |
 | **04** | [`docs/04-research/`](./docs/04-research/README.md) | Technical R&D spikes (Fire, Access, Housekeeping, Stack/Edge, Datasets) |
 | **05** | [`docs/05-team-and-workflow/`](./docs/05-team-and-workflow/README.md) | 2-team playbook (`3 AI + 3 Software`, flexible), lightweight hats, and team roster |
