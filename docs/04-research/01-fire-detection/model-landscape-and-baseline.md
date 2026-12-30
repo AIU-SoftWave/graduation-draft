@@ -4,7 +4,7 @@
 
 ## 1. Research Question
 
-1. Can a unified, MIT-licensed **ONNX Runtime** `FireDetector` adapter run our Day-1 pretrained baseline (`rabahdev/fire-smoke-yolov8n`) and all three fine-tuning candidates (`YOLO11s`, `YOLO26s`, `DEIM-D-FINE-S` COCO-only) cleanly at `640×640` on team laptops (**RTX 3060** `sm_86` / **RTX 4060** `sm_89`) + CPU fallback within the `p95 <= 5 s` latency budget?
+1. Can a unified, MIT-licensed **ONNX Runtime** `IObjectDetector` adapter run our Day-1 pretrained baseline (`rabahdev/fire-smoke-yolov8n`) and all three fine-tuning candidates (`YOLO11s`, `YOLO26s`, `DEIM-D-FINE-S` COCO-only) cleanly at `640×640` on team laptops (**RTX 3060** `sm_86` / **RTX 4060** `sm_89`) + CPU fallback within the `p95 <= 5 s` latency budget?
 2. How well does `rabahdev/fire-smoke-yolov8n` perform **zero-shot** on the leakage-free D-Fire test split and FIRESENSE videos, and does it justify fine-tuning in `#104`?
 
 ## 2. Linked Requirements & Open Items
@@ -15,9 +15,9 @@
 
 ## 3. Architecture & Models Evaluated
 
-All detectors implement [`FireDetector`](../../../src/ai-detector/src/ai_detector/detector/base.py) (`predict(frame)` / `predict_packet(FramePacket)` → `list[Detection]`):
-- **Production runtime:** [`OnnxFireDetector`](../../../src/ai-detector/src/ai_detector/detector/onnx_detector.py) (`onnxruntime-gpu` `CUDAExecutionProvider` FP16 + automatic `CPUExecutionProvider` fallback; per-class `NMSBoxesBatched` so overlapping fire & smoke never suppress each other; zero AGPL-3.0 runtime coupling).
-- **Research/export wrappers:** [`UltralyticsFireDetector`](../../../src/ai-detector/src/ai_detector/detector/ultralytics_detector.py) (`yolov8n`, `yolo11s`, `yolo26s`) and [`DetrFireDetector`](../../../src/ai-detector/src/ai_detector/detector/detr_detector.py) (`DEIM-D-FINE-S`, strictly COCO-only Apache-2.0 `ustc-community/dfine-small-coco`, rejecting any `*_obj365` / `*_obj2coco` checkpoints).
+All detectors implement [`IObjectDetector`](../../../src/ai-detector/src/ai_detector/detector/base.py) (`predict(frame)` / `predict_packet(FramePacket)` → `list[Detection]`):
+- **Production runtime:** [`OnnxDetector`](../../../src/ai-detector/src/ai_detector/detector/onnx_detector.py) (`onnxruntime-gpu` `CUDAExecutionProvider` FP16 + automatic `CPUExecutionProvider` fallback; per-class `NMSBoxesBatched` so overlapping fire & smoke never suppress each other; zero AGPL-3.0 runtime coupling).
+- **Research/export wrappers:** [`UltralyticsDetector`](../../../experiments/detectors/ultralytics_detector.py) (`yolov8n`, `yolo11s`, `yolo26s`) and [`DetrDetector`](../../../experiments/detectors/detr_detector.py) (`DEIM-D-FINE-S`, strictly COCO-only Apache-2.0 `ustc-community/dfine-small-coco`, rejecting any `*_obj365` / `*_obj2coco` checkpoints).
 - **Provenance & SHA-256 manifest:** [`models.yaml`](../../../experiments/fire-detection/manifests/models.yaml).
 
 ## 4. Test Setup
@@ -71,6 +71,6 @@ Raw JSON: [`pretrained-baseline-metrics.json`](../../../experiments/fire-detecti
 
 ## 7. Recommendation & Next Action
 
-1. **Unblock Sprint 2 E2E (`#106`) immediately** with `fire-smoke-yolov8n-640-fp16.onnx` via `OnnxFireDetector` (`100 FPS` CUDA / `32 FPS` CPU, `< 1 GB` VRAM).
+1. **Unblock Sprint 2 E2E (`#106`) immediately** with `fire-smoke-yolov8n-640-fp16.onnx` via `OnnxDetector` (`100 FPS` CUDA / `32 FPS` CPU, `< 1 GB` VRAM).
 2. **Proceed with controlled fine-tuning (`#104`)** of `YOLO11s`, `YOLO26s`, and `DEIM-D-FINE-S` on the leakage-free D-Fire split (`#98`) to close the small-fire recall gap and reduce false alarms on unseen footage.
 3. **Tune temporal debounce & smoke policy (`#105`)** on top of the fine-tuned winner before locking final thresholds in [`ADR-004`](../../03-decisions/adr-004-fire-detection-baseline.md).

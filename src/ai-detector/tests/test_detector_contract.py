@@ -1,4 +1,4 @@
-"""Contract tests for FireDetector interface, OnnxFireDetector, and model manifest."""
+"""Contract tests for IObjectDetector interface, OnnxDetector, and model manifest."""
 
 from __future__ import annotations
 
@@ -10,10 +10,11 @@ import onnx
 import pytest
 import yaml
 from ai_detector.detector.base import CANONICAL_CLASS_NAMES, Detection
-from ai_detector.detector.detr_detector import validate_checkpoint_provenance
-from ai_detector.detector.onnx_detector import OnnxFireDetector
+from ai_detector.detector.onnx_detector import OnnxDetector
 from ai_detector.ingest.frame_stream import FramePacket
 from onnx import TensorProto, helper, numpy_helper
+
+from experiments.detectors.detr_detector import validate_checkpoint_provenance
 
 
 def _write_constant_onnx(
@@ -124,7 +125,7 @@ def test_onnx_yolo_raw_and_frame_packet(tmp_path: Path) -> None:
         source_id="cam-01",
     )
 
-    with OnnxFireDetector(
+    with OnnxDetector(
         model_path,
         input_size=(64, 64),
         prefer_cuda=False,
@@ -167,7 +168,7 @@ def test_onnx_yolo_raw_per_class_nms_keeps_overlapping_fire_and_smoke(tmp_path: 
     )
 
     frame = np.zeros((64, 64, 3), dtype=np.uint8)
-    with OnnxFireDetector(
+    with OnnxDetector(
         model_path,
         input_size=(64, 64),
         prefer_cuda=False,
@@ -191,7 +192,7 @@ def test_onnx_e2e_xyxy_fp16_input(tmp_path: Path) -> None:
     )
 
     frame = np.zeros((64, 64, 3), dtype=np.uint8)
-    with OnnxFireDetector(model_path, input_size=(64, 64), prefer_cuda=False) as detector:
+    with OnnxDetector(model_path, input_size=(64, 64), prefer_cuda=False) as detector:
         dets = detector.predict(frame, conf_threshold=0.25)
 
     assert len(dets) == 1
@@ -199,7 +200,7 @@ def test_onnx_e2e_xyxy_fp16_input(tmp_path: Path) -> None:
     assert dets[0].bbox_xyxy == pytest.approx((10.0, 12.0, 40.0, 50.0), abs=1e-3)
 
     # Verify class_remap applies to e2e_xyxy outputs too.
-    with OnnxFireDetector(
+    with OnnxDetector(
         model_path,
         input_size=(64, 64),
         prefer_cuda=False,
@@ -233,7 +234,7 @@ def test_onnx_yolo_raw_many_to_one_remap_nms(tmp_path: Path) -> None:
         output_arrays={"output0": raw},
     )
     frame = np.zeros((64, 64, 3), dtype=np.uint8)
-    with OnnxFireDetector(
+    with OnnxDetector(
         model_path,
         input_size=(64, 64),
         prefer_cuda=False,
@@ -260,7 +261,7 @@ def test_onnx_detr_outputs(tmp_path: Path) -> None:
     )
 
     frame = np.zeros((100, 100, 3), dtype=np.uint8)
-    with OnnxFireDetector(model_path, input_size=(64, 64), prefer_cuda=False) as detector:
+    with OnnxDetector(model_path, input_size=(64, 64), prefer_cuda=False) as detector:
         dets = detector.predict(frame, conf_threshold=0.5)
 
     assert len(dets) == 1
@@ -268,7 +269,7 @@ def test_onnx_detr_outputs(tmp_path: Path) -> None:
     assert dets[0].bbox_xyxy == pytest.approx((5.0, 10.0, 60.0, 70.0), abs=1e-3)
 
     # Verify class_remap applies to detr outputs too.
-    with OnnxFireDetector(
+    with OnnxDetector(
         model_path,
         input_size=(64, 64),
         prefer_cuda=False,
@@ -282,7 +283,7 @@ def test_onnx_detr_outputs(tmp_path: Path) -> None:
 
 
 def test_detr_provenance_rejects_obj365_and_obj2coco() -> None:
-    from ai_detector.detector.detr_detector import DetrFireDetector
+    from experiments.detectors.detr_detector import DetrDetector
 
     validate_checkpoint_provenance("dfine_s_coco.pth")
     with pytest.raises(ValueError, match="obj365"):
@@ -290,7 +291,7 @@ def test_detr_provenance_rejects_obj365_and_obj2coco() -> None:
     with pytest.raises(ValueError, match="obj2coco"):
         validate_checkpoint_provenance("https://example.com/dfine_s_obj2coco.pth")
     with pytest.raises(ValueError, match="checkpoint_ref is required"):
-        DetrFireDetector(object(), checkpoint_ref="", class_names={0: "fire"})
+        DetrDetector(object(), checkpoint_ref="", class_names={0: "fire"})
 
 
 def test_onnx_embedded_names_metadata_and_benchmark_helper(tmp_path: Path) -> None:
@@ -313,7 +314,7 @@ def test_onnx_embedded_names_metadata_and_benchmark_helper(tmp_path: Path) -> No
     onnx.save(model, str(model_path))
 
     frame = np.zeros((64, 64, 3), dtype=np.uint8)
-    with OnnxFireDetector(
+    with OnnxDetector(
         model_path, input_size=(64, 64), prefer_cuda=False, class_remap={0: 1, 1: 0}
     ) as remapped:
         r_dets = remapped.predict(frame, conf_threshold=0.5)
@@ -321,7 +322,7 @@ def test_onnx_embedded_names_metadata_and_benchmark_helper(tmp_path: Path) -> No
         assert r_dets[0].class_id == 1
         assert r_dets[0].class_name == "smoke"
 
-    with OnnxFireDetector(model_path, input_size=(64, 64), prefer_cuda=False) as detector:
+    with OnnxDetector(model_path, input_size=(64, 64), prefer_cuda=False) as detector:
         assert detector.metadata.class_names[0] == "smoke"
         assert detector.metadata.class_names[1] == "fire"
         assert "CPUExecutionProvider" in detector.providers
@@ -346,7 +347,7 @@ def test_onnx_embedded_names_metadata_and_benchmark_helper(tmp_path: Path) -> No
 
 def test_onnx_missing_model_and_bad_frame_shape(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError):
-        OnnxFireDetector(tmp_path / "missing.onnx", prefer_cuda=False)
+        OnnxDetector(tmp_path / "missing.onnx", prefer_cuda=False)
 
     raw = np.zeros((1, 6, 1), dtype=np.float32)
     model_path = _write_constant_onnx(
@@ -354,7 +355,7 @@ def test_onnx_missing_model_and_bad_frame_shape(tmp_path: Path) -> None:
         input_elem_type=TensorProto.FLOAT,
         output_arrays={"output0": raw},
     )
-    with OnnxFireDetector(model_path, input_size=(64, 64), prefer_cuda=False) as detector:
+    with OnnxDetector(model_path, input_size=(64, 64), prefer_cuda=False) as detector:
         with pytest.raises(ValueError, match="Expected BGR frame"):
             detector.predict(np.zeros((64, 64), dtype=np.uint8))  # type: ignore[arg-type]
         with pytest.raises(ValueError, match="runs must be >= 1"):
@@ -367,9 +368,10 @@ def test_mocked_ultralytics_and_detr_wrappers_and_benchmark_cli(
     import sys
     import types
 
-    from ai_detector.detector.detr_detector import DetrFireDetector
-    from ai_detector.detector.ultralytics_detector import UltralyticsFireDetector
     from ai_detector.scripts.benchmark_inference import _build_detector, detect_gpu_label
+
+    from experiments.detectors.detr_detector import DetrDetector
+    from experiments.detectors.ultralytics_detector import UltralyticsDetector
 
     class _FakeTensor:
         def __init__(self, arr: np.ndarray) -> None:
@@ -436,7 +438,7 @@ def test_mocked_ultralytics_and_detr_wrappers_and_benchmark_cli(
     monkeypatch.setitem(sys.modules, "ultralytics", fake_ultralytics)
 
     frame = np.zeros((64, 64, 3), dtype=np.uint8)
-    u_det = UltralyticsFireDetector(tmp_path / "fake.pt", device="cpu", half=False)
+    u_det = UltralyticsDetector(tmp_path / "fake.pt", device="cpu", half=False)
     assert u_det.metadata.backend == "ultralytics"
     u_dets = u_det.predict(frame, conf_threshold=0.5)
     assert len(u_dets) == 1 and u_dets[0].class_name == "fire"
@@ -458,7 +460,7 @@ def test_mocked_ultralytics_and_detr_wrappers_and_benchmark_cli(
                 _FakeTensor(np.array([[0.91, 0.10]], dtype=np.float32)),
             )
 
-    d_det = DetrFireDetector(_FakeDetrModel(), checkpoint_ref="dfine_s_coco.pth", device="cpu")
+    d_det = DetrDetector(_FakeDetrModel(), checkpoint_ref="dfine_s_coco.pth", device="cpu")
     assert d_det.metadata.backend == "detr"
     d_dets = d_det.predict(frame, conf_threshold=0.5)
     assert len(d_dets) == 1 and d_dets[0].class_name == "fire"
@@ -522,7 +524,7 @@ def test_mocked_ultralytics_and_detr_wrappers_and_benchmark_cli(
     fake_transformers.DFineForObjectDetection = _FakeHFDetrModel  # type: ignore[attr-defined]
     monkeypatch.setitem(sys.modules, "transformers", fake_transformers)
 
-    hf_det = DetrFireDetector.from_pretrained("ustc-community/dfine-small-coco", device="cpu")
+    hf_det = DetrDetector.from_pretrained("ustc-community/dfine-small-coco", device="cpu")
     hf_dets = hf_det.predict(frame, conf_threshold=0.5)
     assert len(hf_dets) == 1
     assert hf_dets[0].class_id == 0
@@ -556,3 +558,39 @@ def test_models_manifest_schema() -> None:
         if entry["family"] == "deim-d-fine-s":
             validate_checkpoint_provenance(entry["source_url"])
             validate_checkpoint_provenance(entry["checkpoint_file"])
+
+
+def test_benchmark_build_detector_dispatches_all_backends(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Verify benchmark_inference._build_detector wires ONNX and research backends cleanly."""
+    from ai_detector.scripts import benchmark_inference
+
+    from experiments.detectors import ultralytics_detector
+
+    calls: list[tuple[str, Path, dict[str, object]]] = []
+
+    class _FakeOnnx:
+        def __init__(self, path: Path, **kwargs: object) -> None:
+            calls.append(("onnx", path, kwargs))
+
+    class _FakeUltralytics:
+        def __init__(self, path: Path, **kwargs: object) -> None:
+            calls.append(("ultralytics", path, kwargs))
+
+    monkeypatch.setattr(benchmark_inference, "OnnxDetector", _FakeOnnx)
+    monkeypatch.setattr(ultralytics_detector, "UltralyticsDetector", _FakeUltralytics)
+
+    model_path = tmp_path / "fire.onnx"
+    benchmark_inference._build_detector(model_path, "onnx_cuda", 640)
+    benchmark_inference._build_detector(model_path, "onnx_cpu", 640)
+    benchmark_inference._build_detector(model_path, "pytorch_fp16", 640)
+    benchmark_inference._build_detector(model_path, "pytorch_cpu", 640)
+
+    assert calls == [
+        ("onnx", model_path, {"input_size": (640, 640), "prefer_cuda": True}),
+        ("onnx", model_path, {"input_size": (640, 640), "prefer_cuda": False}),
+        ("ultralytics", model_path, {"device": "cuda:0", "half": True, "input_size": (640, 640)}),
+        ("ultralytics", model_path, {"device": "cpu", "half": False, "input_size": (640, 640)}),
+    ]

@@ -8,6 +8,19 @@ Organizes as-built **Level 3 class diagrams** by container folder, mapping the r
 
 ## Container: `ai-detector/` (`src/ai-detector/`)
 
+### Object Detector (`src/ai-detector/src/ai_detector/detector/`)
+
+Source: [`ai-detector/object-detector.puml`](./ai-detector/object-detector.puml)
+
+![Level 3: Object Detector Class Diagram](./ai-detector/rendered/object-detector.svg)
+
+| Role | Implemented Class / DTO | Source File |
+|---|---|---|
+| Provided contract & DTOs (`IObjectDetector`) | `IObjectDetector` (`ABC`), `Detection`, `ModelMetadata` | [`base.py`](../../../src/ai-detector/src/ai_detector/detector/base.py) |
+| Production ONNX Runtime adapter | `OnnxDetector` (CUDA FP16 + CPU fallback, `yolo_raw` / `e2e_xyxy` / `detr`) | [`onnx_detector.py`](../../../src/ai-detector/src/ai_detector/detector/onnx_detector.py) |
+
+> Research-only PyTorch/Transformers wrappers (`UltralyticsDetector`, `DetrDetector`) live under [`experiments/detectors/`](../../../experiments/detectors/__init__.py) and are excluded from production runtime.
+
 ### Frame Ingestor (`src/ai-detector/src/ai_detector/ingest/`)
 
 Source: [`ai-detector/frame-ingestor.puml`](./ai-detector/frame-ingestor.puml)
