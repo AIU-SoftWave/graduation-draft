@@ -1,62 +1,86 @@
 @startuml
+
+!define INTERFACE_COLOR #E8F5E9
+!define SERVICE_COLOR #F3E5F5
+!define ENTITY_COLOR #E3F2FD
+!define ENUM_COLOR #E0F7FA
+!define ADAPTER_COLOR #FFE0B2
+!define EXTERNAL_COLOR #ECEFF1
+
 top to bottom direction
 skinparam shadowing false
 skinparam roundcorner 6
-skinparam defaultFontName "Inter, Segoe UI, Arial, sans-serif"
-skinparam defaultFontSize 12
-skinparam backgroundColor #FFFFFF
 skinparam classAttributeIconSize 0
-skinparam nodesep 35
-skinparam ranksep 50
-skinparam ArrowColor #334155
+skinparam nodesep 45
+skinparam ranksep 45
+skinparam packagePadding 14
 skinparam class {
-  BackgroundColor #FFFFFF
-  BorderColor #475569
-  FontColor #0F172A
-  BackgroundColor<<component>> #EFF6FF
-  BorderColor<<component>> #1D4ED8
-}
-skinparam interface {
-  BackgroundColor #FFFFFF
-  BorderColor #1D4ED8
-  FontColor #0F172A
-}
-hide empty members
-
-abstract class FrameSource <<provided>> {
-  +read(timeout_s: float | None = None): FramePacket | None
-  +capture_reference_jpeg(): bytes
-  +health(): SourceHealth
+    BackgroundColor<<interface>> INTERFACE_COLOR
+    BackgroundColor<<service>> SERVICE_COLOR
+    BackgroundColor<<entity>> ENTITY_COLOR
+    BackgroundColor<<enum>> ENUM_COLOR
+    BackgroundColor<<adapter>> ADAPTER_COLOR
+    BackgroundColor<<external>> EXTERNAL_COLOR
 }
 
-class FramePacket {
-  +frame: NDArray[uint8]
-  +timestamp_utc: datetime
-  +frame_idx: int
-  +source_id: str
+' Consumed boundary interface(s) stubbed outside with no body
+interface IExternalDependency <<interface>>
+
+package "Example Component" {
+
+    ' Provided Main Contract (inside component package)
+    abstract class IExampleService <<interface>> {
+        +{abstract} process(item: InputDto): ResultDto
+        +{abstract} close(): None
+    }
+
+    ' Owned Data Contracts
+    class InputDto <<entity>> {
+        +id: str
+        +timestamp_utc: datetime
+    }
+
+    class ResultDto <<entity>> {
+        +id: str
+        +status: ProcessingStatus
+    }
+
+    enum ProcessingStatus <<enum>> {
+        OK
+        SKIPPED
+        FAILED
+    }
+
+    ' ==================== ADAPTER PATTERN ====================
+    package "Runtime Adapter" {
+
+        class ConcreteAdapter <<adapter>> {
+            -client: ExternalClient
+            -tracker: StateTracker
+            +process(item: InputDto): ResultDto
+            +close(): None
+        }
+
+        class "lib.ExternalClient" as ExternalClient <<external>> {
+            +execute(payload): lib.Response
+            +close(): None
+        }
+
+        ConcreteAdapter -down-> ExternalClient : wraps
+    }
+
+    class StateTracker <<service>> {
+        -processed_count: int
+        +record(status: ProcessingStatus): None
+    }
+
+    IExampleService <|-down- ConcreteAdapter : implements
+    IExampleService -down..> InputDto : accepts
+    IExampleService -down..> ResultDto : produces
+    ResultDto -down-> ProcessingStatus : status
+    ConcreteAdapter -right-> StateTracker : tracks via
 }
 
-abstract class FireDetector <<provided>> {
-  +predict(frame, conf_threshold: float = 0.25): list[Detection]
-  +predict_packet(packet: FramePacket, conf_threshold: float = 0.25): list[Detection]
-}
+ConcreteAdapter -up-> IExternalDependency : consumes
 
-class OnnxFireDetector <<component>> {
-  -session: InferenceSession
-  -metadata: ModelMetadata
-  --
-  +predict(frame, conf_threshold: float = 0.25): list[Detection]
-}
-
-class Detection {
-  +class_id: int
-  +class_name: str
-  +confidence: float
-  +bbox_xyxy: tuple[float, float, float, float]
-}
-
-FrameSource ..> FramePacket : yields
-FireDetector <|-- OnnxFireDetector
-FireDetector ..> FramePacket : reads
-FireDetector ..> Detection : produces
 @enduml
