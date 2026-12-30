@@ -25,11 +25,11 @@ Boot the complete 4-container GP1 stack (`web`, `backend`, `ai-detector`, `postg
    ```
 2. **CPU baseline (default — works on any laptop):**
    ```bash
-   docker compose up --build -d
+   docker compose up --build -d --wait
    ```
 3. **NVIDIA GPU override (Linux / WSL2):**
    ```bash
-   docker compose -f compose.yaml -f infra/docker-compose.gpu.yml up --build -d
+   docker compose -f compose.yaml -f infra/docker-compose.gpu.yml up --build -d --wait
    ```
 
 ---
