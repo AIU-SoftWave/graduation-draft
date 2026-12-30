@@ -1,0 +1,91 @@
+# Model Provenance & Export Manifest — GP1 Fire Detection (#99)
+# Heavy weight files (.pt, .pth, .onnx) are NEVER committed to Git.
+# Host exported fire/smoke ONNX weights on Hugging Face (AIU-SoftWave/fire-smoke-detectors)
+# and record exact URLs + SHA-256 digests here.
+
+policy:
+  canonical_classes:
+    0: fire
+    1: smoke
+  forbidden_provenance_tokens:
+    - obj365
+    - obj2coco
+  notes: >-
+    Production inference uses ONNX Runtime (MIT) via OnnxFireDetector to avoid
+    AGPL-3.0 runtime coupling and RTX 3060 (sm_86) vs RTX 4060 (sm_89) TensorRT
+    engine incompatibility. DEIM-D-FINE-S is restricted strictly to COCO-only
+    Apache-2.0 checkpoints.
+
+models:
+  - id: fire-smoke-yolov8n-baseline
+    role: day1-pretrained-baseline
+    family: yolov8n
+    source_url: https://huggingface.co/rabahdev/fire-smoke-yolov8n
+    checkpoint_file: fire-smoke-yolov8n.pt
+    onnx_file: fire-smoke-yolov8n-640-fp16.onnx
+    onnx_cpu_file: fire-smoke-yolov8n-640.onnx
+    hf_repo_url: https://huggingface.co/AIU-SoftWave/fire-smoke-detectors
+    hf_onnx_path: baseline/fire-smoke-yolov8n-640-fp16.onnx
+    hf_onnx_cpu_path: baseline/fire-smoke-yolov8n-640.onnx
+    sha256_weights: b91633799ceb052c814b4f8b77a37efc9a40f002d528df97d74463585fa4f28f
+    sha256_onnx: 1712e06131359ff74414f62d88d7b5a61b319e967085ca2ec4c75278b59eb0f2
+    sha256_onnx_fp32: f43bdb593782f357b55c9f9449132e31a2b8d155a1f298efa2c9008e526ec17b
+    input_size: [640, 640]
+    params_m: 3.01
+    native_classes:
+      0: smoke
+      1: fire
+    provenance: pretrained-fire-smoke-huggingface
+    license: AGPL-3.0 (training wrapper) / MIT (ONNX Runtime deployment)
+    status: verified-rtx3060
+
+  - id: yolo11s-coco
+    role: fine-tune-candidate
+    family: yolo11s
+    source_url: https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11s.pt
+    checkpoint_file: yolo11s.pt
+    onnx_file: yolo11s-640-fp16.onnx
+    onnx_cpu_file: yolo11s-640.onnx
+    export_repro_note: Exported locally from source_url at 640x640 (opset 17); fine-tuned fire/smoke weights will be uploaded to AIU-SoftWave/fire-smoke-detectors in #104
+    sha256_weights: 85a76fe86dd8afe384648546b56a7a78580c7cb7b404fc595f97969322d502d5
+    sha256_onnx: 9bb9ecb8798acd4498fd38d0840c74771f29b938d64e935b92ee1c3ecbc2b021
+    sha256_onnx_fp32: 34bace24c1dcbbbeefe63386c3eb44e4a39db9f0aa33aaa0cb7da22da480ba56
+    input_size: [640, 640]
+    params_m: 9.46
+    provenance: coco-only
+    license: AGPL-3.0 (training wrapper) / MIT (ONNX Runtime deployment)
+    status: verified-rtx3060
+
+  - id: yolo26s-coco
+    role: fine-tune-candidate
+    family: yolo26s
+    source_url: https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26s.pt
+    checkpoint_file: yolo26s.pt
+    onnx_file: yolo26s-640-fp16.onnx
+    onnx_cpu_file: yolo26s-640.onnx
+    export_repro_note: Exported locally from source_url at 640x640 (opset 17); fine-tuned fire/smoke weights will be uploaded to AIU-SoftWave/fire-smoke-detectors in #104
+    sha256_weights: 646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b
+    sha256_onnx: df7c074e7b40d985e2f4bcf06450bc15fee13a4a2be0b3fe1ac43839f8d71b59
+    sha256_onnx_fp32: ff6317463709778d8b7ac250d8a77257307ea5238ee95504d5c40375997dde50
+    input_size: [640, 640]
+    params_m: 10.01
+    provenance: coco-only
+    license: AGPL-3.0 (training wrapper) / MIT (ONNX Runtime deployment)
+    status: verified-rtx3060
+
+  - id: deim-d-fine-s-coco
+    role: fine-tune-candidate
+    family: deim-d-fine-s
+    source_url: https://huggingface.co/ustc-community/dfine-small-coco
+    checkpoint_file: model.safetensors
+    onnx_file: deim-d-fine-s-640-fp16.onnx
+    onnx_cpu_file: deim-d-fine-s-640.onnx
+    export_repro_note: Exported locally from source_url at 640x640 (opset 17); fine-tuned fire/smoke weights will be uploaded to AIU-SoftWave/fire-smoke-detectors in #104
+    sha256_weights: a144baff3a27bfd538fe37b11fa8d4fca5744b8c054b5301e7c699a1379cd18f
+    sha256_onnx: bf144f9035bc33c5dcec3ea437ecef9420af9eb813be2a92d5993260a323c2e8
+    sha256_onnx_fp32: 347b0185c986fc4eea7f9e7f645358d83a48b53a68788c5e45f82a26115f7e2e
+    input_size: [640, 640]
+    params_m: 10.31
+    provenance: coco-only (strictly ustc-community/dfine-small-coco; *_obj365 and *_obj2coco banned)
+    license: Apache-2.0
+    status: verified-rtx3060

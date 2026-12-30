@@ -1,0 +1,142 @@
+{
+  "model_id": "fire-smoke-yolov8n-baseline",
+  "onnx_file": "fire-smoke-yolov8n-640-fp16.onnx",
+  "backend": "onnxruntime_cuda_fp16",
+  "timestamp_utc": "2026-12-30T07:23:43.018950+00:00",
+  "eval_split": "d-fire-frozen-test (seed=42, aof_block_size=500, max_hamming=3, 0 cross-split leaks)",
+  "elapsed_s": 42.39,
+  "images_per_sec_e2e": 76.18,
+  "negative_image_fp_summary": {
+    "total_negative_images": 1159,
+    "negative_images_with_fp_at_025": 25,
+    "negative_image_fp_rate_pct": 2.16
+  },
+  "dfire_frozen_test_conf_025": {
+    "num_images": 3229,
+    "conf_threshold": 0.25,
+    "overall": {
+      "tp": 4022,
+      "fp": 1125,
+      "fn": 1164,
+      "precision": 0.7814,
+      "recall": 0.7755,
+      "f1": 0.7785,
+      "map50": 0.8159,
+      "map50_95": 0.5023,
+      "small_gt": 2103,
+      "small_tp": 1364,
+      "small_object_recall": 0.6486
+    },
+    "per_class": {
+      "fire": {
+        "ap": 0.7368,
+        "tp": 2183,
+        "fp": 867,
+        "fn": 875,
+        "gt": 3058,
+        "precision": 0.7157,
+        "recall": 0.7139,
+        "f1": 0.7148,
+        "small_gt": 1940,
+        "small_tp": 1261,
+        "small_recall": 0.65,
+        "ap50": 0.7368,
+        "ap50_95": 0.3851
+      },
+      "smoke": {
+        "ap": 0.8951,
+        "tp": 1839,
+        "fp": 258,
+        "fn": 289,
+        "gt": 2128,
+        "precision": 0.877,
+        "recall": 0.8642,
+        "f1": 0.8705,
+        "small_gt": 163,
+        "small_tp": 103,
+        "small_recall": 0.6319,
+        "ap50": 0.8951,
+        "ap50_95": 0.6195
+      }
+    }
+  },
+  "dfire_frozen_test_conf_050": {
+    "num_images": 3229,
+    "conf_threshold": 0.5,
+    "overall": {
+      "tp": 3124,
+      "fp": 286,
+      "fn": 2062,
+      "precision": 0.9161,
+      "recall": 0.6024,
+      "f1": 0.7268,
+      "map50": 0.8159,
+      "map50_95": 0.5023,
+      "small_gt": 2103,
+      "small_tp": 762,
+      "small_object_recall": 0.3623
+    },
+    "per_class": {
+      "fire": {
+        "ap": 0.7368,
+        "tp": 1478,
+        "fp": 192,
+        "fn": 1580,
+        "gt": 3058,
+        "precision": 0.885,
+        "recall": 0.4833,
+        "f1": 0.6252,
+        "small_gt": 1940,
+        "small_tp": 695,
+        "small_recall": 0.3582,
+        "ap50": 0.7368,
+        "ap50_95": 0.3851
+      },
+      "smoke": {
+        "ap": 0.8951,
+        "tp": 1646,
+        "fp": 94,
+        "fn": 482,
+        "gt": 2128,
+        "precision": 0.946,
+        "recall": 0.7735,
+        "f1": 0.8511,
+        "small_gt": 163,
+        "small_tp": 67,
+        "small_recall": 0.411,
+        "ap50": 0.8951,
+        "ap50_95": 0.6195
+      }
+    }
+  },
+  "firesense_video_eval": {
+    "sample_fps": 5.0,
+    "conf_threshold": 0.25,
+    "raw_1_of_1": {
+      "total_clips": 49,
+      "positive_clips": 24,
+      "positive_detected": 24,
+      "clip_recall": 1.0,
+      "ttfa_p50_s": 0.0,
+      "ttfa_p95_s": 1.035,
+      "negative_clips": 25,
+      "negative_duration_min": 14.8,
+      "negative_false_alerts": 475,
+      "negative_clips_with_fp": 17,
+      "fa_per_cam_hr": 1925.61
+    },
+    "debounced_3_of_5_cooldown_10s": {
+      "total_clips": 49,
+      "positive_clips": 24,
+      "positive_detected": 23,
+      "clip_recall": 0.9583,
+      "ttfa_p50_s": 0.4,
+      "ttfa_p95_s": 2.86,
+      "negative_clips": 25,
+      "negative_duration_min": 14.8,
+      "negative_false_alerts": 28,
+      "negative_clips_with_fp": 12,
+      "fa_per_cam_hr": 113.51
+    }
+  }
+}
