@@ -20,7 +20,7 @@ This folder tracks every binding technical and scope decision for the **AI-Power
 | Open # | Topic | Active Proposed Default (`requirements.md` §8) |
 |---|---|---|
 | **#10** | Recorded video support | Live RTSP camera feeds for full MVP; **explicit GP1 exception (`ADR-001`):** direct local `.mp4` feed in GP1, live RTSP/MediaMTX deferred to GP2 |
-| **#11** | Alert filtering & search | Basic chronological alert list only; filtering/search later |
+| **#11** | Alert filtering & search | Basic reverse chronological (newest-first) alert list only; filtering/search later |
 | **#12** | Facility layout on dashboard | Risk by zone without a floor-plan layout |
 | **#13** | Event interface docs & versioning | Document concrete MVP fields (`interfaces.md` §6.1); defer versioning |
 | **#14** | User-controlled service toggle | All 4 services configured on shared platform; no end-user toggle |
