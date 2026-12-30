@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import logging
 from pathlib import Path
 from typing import Any, Literal
@@ -89,11 +90,11 @@ class OnnxFireDetector(FireDetector):
             raise FileNotFoundError(f"ONNX model not found: {self._model_path}")
 
         self._input_size = input_size
-        self._class_names = dict(class_names or CANONICAL_CLASS_NAMES)
         self._iou_threshold = iou_threshold
         self._output_format: OutputFormat = output_format
 
         self._session, active_device = self._create_session(ort, prefer_cuda=prefer_cuda)
+        self._class_names = self._resolve_class_names(class_names)
         input_meta = self._session.get_inputs()[0]
         self._input_name: str = input_meta.name
         self._input_dtype = np.float16 if input_meta.type == "tensor(float16)" else np.float32
@@ -107,6 +108,22 @@ class OnnxFireDetector(FireDetector):
             input_size=self._input_size,
             class_names=self._class_names,
         )
+
+    def _resolve_class_names(self, explicit: dict[int, str] | None) -> dict[int, str]:
+        if explicit is not None:
+            return dict(explicit)
+        meta_map = self._session.get_modelmeta().custom_metadata_map
+        raw_names = meta_map.get("names") if isinstance(meta_map, dict) else None
+        if raw_names:
+            try:
+                parsed = ast.literal_eval(raw_names)
+                if isinstance(parsed, dict):
+                    return {int(k): str(v).lower() for k, v in parsed.items()}
+                if isinstance(parsed, (list, tuple)):
+                    return {idx: str(v).lower() for idx, v in enumerate(parsed)}
+            except (ValueError, SyntaxError):
+                logger.warning("Could not parse embedded ONNX 'names' metadata: %r", raw_names)
+        return dict(CANONICAL_CLASS_NAMES)
 
     def _create_session(self, ort: Any, *, prefer_cuda: bool) -> tuple[Any, str]:
         sess_opts = ort.SessionOptions()

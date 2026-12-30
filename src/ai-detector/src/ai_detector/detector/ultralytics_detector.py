@@ -74,7 +74,7 @@ class UltralyticsFireDetector(FireDetector):
         results = self._model.predict(
             source=frame,
             conf=conf_threshold,
-            imgsz=self._input_size[0],
+            imgsz=list(self._input_size),
             device=self._device,
             half=self._half,
             verbose=False,

@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import math
 from abc import ABC, abstractmethod
+from collections.abc import Mapping
 from dataclasses import dataclass
-from types import TracebackType
+from types import MappingProxyType, TracebackType
 
 import numpy as np
 from numpy.typing import NDArray
@@ -31,9 +33,11 @@ class Detection:
             raise ValueError(f"class_id must be >= 0, got {self.class_id}")
         if not self.class_name:
             raise ValueError("class_name must be non-empty")
-        if not 0.0 <= self.confidence <= 1.0:
-            raise ValueError(f"confidence must be in [0.0, 1.0], got {self.confidence}")
+        if not math.isfinite(self.confidence) or not 0.0 <= self.confidence <= 1.0:
+            raise ValueError(f"confidence must be finite in [0.0, 1.0], got {self.confidence}")
         x1, y1, x2, y2 = self.bbox_xyxy
+        if not all(math.isfinite(v) for v in (x1, y1, x2, y2)):
+            raise ValueError(f"bbox_xyxy coordinates must be finite: {self.bbox_xyxy}")
         if x2 < x1 or y2 < y1:
             raise ValueError(f"invalid bbox_xyxy (x2 < x1 or y2 < y1): {self.bbox_xyxy}")
 
@@ -46,7 +50,10 @@ class ModelMetadata:
     backend: str
     device: str
     input_size: tuple[int, int]
-    class_names: dict[int, str]
+    class_names: Mapping[int, str]
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "class_names", MappingProxyType(dict(self.class_names)))
 
 
 class FireDetector(ABC):

@@ -45,7 +45,7 @@ models:
     checkpoint_file: yolo11s.pt
     onnx_file: yolo11s-640-fp16.onnx
     onnx_cpu_file: yolo11s-640.onnx
-    drive_url: TBD
+    export_repro_note: Exported locally from source_url at 640x640 (opset 17); fine-tuned fire/smoke weights will be uploaded to AIU-SoftWave/fire-smoke-detectors in #104
     sha256_weights: 85a76fe86dd8afe384648546b56a7a78580c7cb7b404fc595f97969322d502d5
     sha256_onnx: 9bb9ecb8798acd4498fd38d0840c74771f29b938d64e935b92ee1c3ecbc2b021
     sha256_onnx_fp32: 34bace24c1dcbbbeefe63386c3eb44e4a39db9f0aa33aaa0cb7da22da480ba56
@@ -62,7 +62,7 @@ models:
     checkpoint_file: yolo26s.pt
     onnx_file: yolo26s-640-fp16.onnx
     onnx_cpu_file: yolo26s-640.onnx
-    drive_url: TBD
+    export_repro_note: Exported locally from source_url at 640x640 (opset 17); fine-tuned fire/smoke weights will be uploaded to AIU-SoftWave/fire-smoke-detectors in #104
     sha256_weights: 646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b
     sha256_onnx: df7c074e7b40d985e2f4bcf06450bc15fee13a4a2be0b3fe1ac43839f8d71b59
     sha256_onnx_fp32: ff6317463709778d8b7ac250d8a77257307ea5238ee95504d5c40375997dde50
@@ -76,11 +76,11 @@ models:
     role: fine-tune-candidate
     family: deim-d-fine-s
     source_url: https://huggingface.co/ustc-community/dfine-small-coco
-    checkpoint_file: dfine_s_coco.pth
+    checkpoint_file: model.safetensors
     onnx_file: deim-d-fine-s-640-fp16.onnx
     onnx_cpu_file: deim-d-fine-s-640.onnx
-    drive_url: TBD
-    sha256_weights: huggingface-safetensors-ustc-community-dfine-small-coco
+    export_repro_note: Exported locally from source_url at 640x640 (opset 17); fine-tuned fire/smoke weights will be uploaded to AIU-SoftWave/fire-smoke-detectors in #104
+    sha256_weights: a144baff3a27bfd538fe37b11fa8d4fca5744b8c054b5301e7c699a1379cd18f
     sha256_onnx: bf144f9035bc33c5dcec3ea437ecef9420af9eb813be2a92d5993260a323c2e8
     sha256_onnx_fp32: 347b0185c986fc4eea7f9e7f645358d83a48b53a68788c5e45f82a26115f7e2e
     input_size: [640, 640]

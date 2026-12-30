@@ -121,24 +121,29 @@ def benchmark_detector(
     frame = rng.integers(0, 256, size=(frame_shape[0], frame_shape[1], 3), dtype=np.uint8)
     process = psutil.Process()
 
+    is_cuda = detector.metadata.device == "cuda"
     detector.warmup(runs=warmup_runs)
-    _sync_cuda_if_available()
+    if is_cuda:
+        _sync_cuda_if_available()
 
     latencies_ms: list[float] = []
     peak_rss_bytes = process.memory_info().rss
-    peak_vram_mb = _query_nvidia_vram_mb() if detector.metadata.device == "cuda" else 0.0
+    peak_vram_mb = _query_nvidia_vram_mb() if is_cuda else 0.0
 
-    for _ in range(timed_runs):
+    for idx in range(timed_runs):
         t0 = time.perf_counter()
         detector.predict(frame, conf_threshold=0.25)
-        _sync_cuda_if_available()
+        if is_cuda:
+            _sync_cuda_if_available()
         t1 = time.perf_counter()
         latencies_ms.append((t1 - t0) * 1000.0)
         rss = process.memory_info().rss
         if rss > peak_rss_bytes:
             peak_rss_bytes = rss
+        if is_cuda and (idx == 0 or idx % 10 == 9):
+            peak_vram_mb = max(peak_vram_mb, _query_nvidia_vram_mb())
 
-    if detector.metadata.device == "cuda":
+    if is_cuda:
         peak_vram_mb = max(peak_vram_mb, _query_nvidia_vram_mb())
 
     arr = np.asarray(latencies_ms, dtype=np.float64)

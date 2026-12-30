@@ -10,7 +10,6 @@ import numpy as np
 from numpy.typing import NDArray
 
 from ai_detector.detector.base import (
-    CANONICAL_CLASS_NAMES,
     Detection,
     FireDetector,
     ModelMetadata,
@@ -37,13 +36,15 @@ class DetrFireDetector(FireDetector):
         self,
         model: Any,
         *,
-        checkpoint_ref: str | Path = "dfine_s_coco.pth",
+        checkpoint_ref: str | Path,
+        class_names: dict[int, str] | None = None,
         name: str = "deim-d-fine-s",
         device: str = "cuda:0",
         half: bool = True,
         input_size: tuple[int, int] = (640, 640),
-        class_names: dict[int, str] | None = None,
     ) -> None:
+        if not checkpoint_ref or not str(checkpoint_ref).strip():
+            raise ValueError("checkpoint_ref is required to enforce COCO-only provenance.")
         validate_checkpoint_provenance(checkpoint_ref)
 
         try:
@@ -63,12 +64,25 @@ class DetrFireDetector(FireDetector):
         if self._half:
             self._model = self._model.half()
 
+        resolved_names: dict[int, str]
+        if class_names is not None:
+            resolved_names = dict(class_names)
+        else:
+            id2label = getattr(getattr(model, "config", None), "id2label", None)
+            if isinstance(id2label, dict) and id2label:
+                resolved_names = {int(k): str(v).lower() for k, v in id2label.items()}
+            else:
+                raise ValueError(
+                    "class_names must be provided when model.config.id2label is absent "
+                    "to avoid mislabeling COCO categories as fire/smoke."
+                )
+
         self._metadata = ModelMetadata(
             name=name,
             backend="detr",
             device="cuda" if use_cuda else "cpu",
             input_size=self._input_size,
-            class_names=dict(class_names or CANONICAL_CLASS_NAMES),
+            class_names=resolved_names,
         )
 
     @property
