@@ -22,8 +22,9 @@ participant "Backend API" as api #EFF6FF
 database "Storage" as db #F1F5F9
 participant "Web UI" as ui #DBEAFE
 
-src -> prod : 1. [T0] Read video frame
 activate prod
+prod -> src : 1. [T0] Read video frame
+src --> prod : Frame
 prod -> prod : 2. [T1] Detect + debounce + 1 JPEG
 prod -> api : 3. [T2] POST /api/events (7-field JSON + JPEG)
 activate api
