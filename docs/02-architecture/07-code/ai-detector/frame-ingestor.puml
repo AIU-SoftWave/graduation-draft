@@ -33,10 +33,10 @@ package "Frame Ingestor Component" {
         +{abstract} source_id: str
         +{abstract} open(): None
         +{abstract} close(): None
-        +{abstract} read(timeout_s: float): FramePacket | None
+        +{abstract} read(timeout_s: float | None = None): FramePacket | None
         +{abstract} capture_reference_jpeg(max_width, max_height, quality): bytes
         +{abstract} health(): SourceHealth
-        +frames(timeout_s: float): Iterator<FramePacket>
+        +frames(timeout_s: float | None = None): Iterator<FramePacket>
     }
 
     ' Owned Data Contract (frame_stream.py)
@@ -59,7 +59,7 @@ package "Frame Ingestor Component" {
             -cap: VideoCapture
             +open(): None
             +close(): None
-            +read(timeout_s: float): FramePacket | None
+            +read(timeout_s: float | None = None): FramePacket | None
             +capture_reference_jpeg(max_width, max_height, quality): bytes
             +health(): SourceHealth
         }
