@@ -1,0 +1,95 @@
+# Single-device GP1 4-container stack (ADR-001, ADR-006)
+# Usage:
+#   CPU baseline: docker compose --env-file .env.example up --build
+#   NVIDIA GPU:   docker compose -f compose.yaml -f infra/docker-compose.gpu.yml up --build
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-safety_platform}
+      POSTGRES_USER: ${POSTGRES_USER:-safety_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme_local_only}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-safety_user} -d ${POSTGRES_DB:-safety_platform}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  backend:
+    build:
+      context: ./src/backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ConnectionStrings__Default: Host=postgres;Port=5432;Database=${POSTGRES_DB:-safety_platform};Username=${POSTGRES_USER:-safety_user};Password=${POSTGRES_PASSWORD:-changeme_local_only}
+      SNAPSHOT_STORAGE_DIR: /data/snapshots
+      REFERENCE_FRAME_DIR: /data/reference-frames
+      AI_DETECTOR_URL: http://ai-detector:8000
+    volumes:
+      - snapshots:/data/snapshots
+      - reference-frames:/data/reference-frames
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  ai-detector:
+    build:
+      context: ./src/ai-detector
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    shm_size: "2gb"
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      BACKEND_API_URL: http://backend:8080
+      VIDEO_SOURCE_PATH: ${VIDEO_SOURCE_PATH:-/data/videos/sample-fire.mp4}
+      MODEL_WEIGHTS_PATH: ${MODEL_WEIGHTS_PATH:-/data/weights/fire-baseline.onnx}
+      BUFFER_DB_PATH: /data/buffer/retry_queue.sqlite
+      AI_PORT: "8000"
+    volumes:
+      - ./data/videos:/data/videos:ro
+      - ./data/weights:/data/weights:ro
+      - ai-buffer:/data/buffer
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  web:
+    build:
+      context: ./src/web
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  pgdata:
+  snapshots:
+  reference-frames:
+  ai-buffer:

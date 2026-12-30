@@ -1,0 +1,14 @@
+# Optional NVIDIA GPU override for Linux / WSL2 (ADR-001, ADR-006)
+# Usage: docker compose -f compose.yaml -f infra/docker-compose.gpu.yml up --build
+
+services:
+  ai-detector:
+    environment:
+      ORT_EXECUTION_PROVIDER: CUDAExecutionProvider
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

@@ -15,11 +15,16 @@ Thumbs.db
 *.swp
 *.swo
 *~
+untitled*.drawio
 
-# Microsoft Office temporary lock files
+# Academic deliverables & Office binaries (store in shared Google Drive, never in Git)
+Final/
 ~$*.docx
 ~$*.pptx
 ~$*.xlsx
+*.docx
+*.pptx
+*.pdf
 
 # Python / ML caches & local environments
 __pycache__/
@@ -31,6 +36,14 @@ venv/
 coverage.xml
 .mypy_cache/
 .ruff_cache/
+.ipynb_checkpoints/
+runs/
+wandb/
+
+# .NET / C# build outputs
+bin/
+obj/
+*.user
 
 # Node / Web UI build outputs
 node_modules/
@@ -39,14 +52,22 @@ build/
 .next/
 coverage/
 
-# Large media, datasets, local runtime mounts & model weights (store in shared Google Drive, never in Git)
+# Local SQLite buffers, archives, datasets, media & model weights (Google Drive only)
 data/
+datasets/
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.zip
 *.mp4
 *.avi
 *.mkv
 *.mov
 *.pt
 *.pth
+*.ckpt
+*.safetensors
 *.onnx
 *.engine
 *.weights
