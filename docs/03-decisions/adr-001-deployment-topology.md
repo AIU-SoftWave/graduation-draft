@@ -1,4 +1,4 @@
-[← Decisions Hub](./README.md) | [Deployment Diagrams](../02-architecture/06-deployment/README.md)
+[← Decisions Hub](./README.md) | [Deployment Diagrams](../02-architecture/07-deployment/README.md)
 
 # ADR-001: Deployment Topology & Pilot Camera Capacity
 
@@ -10,7 +10,7 @@
 | **Research Input** | [`tech-stack-spike.md`](../04-research/04-deployment-and-stack/tech-stack-spike.md) |
 
 ## 1. Context
-The MVP must run on existing site cameras with no new sensors (`MVP-C01`) and tolerate WAN drops while keeping raw video on-site (`Open #7`). Three candidate topologies are modeled in [`docs/02-architecture/03-containers/`](../02-architecture/03-containers/README.md) and [`docs/02-architecture/06-deployment/`](../02-architecture/06-deployment/README.md): Edge–Cloud split, Fog (Edge/Fog/Cloud), and Cloud-based.
+The MVP must run on existing site cameras with no new sensors (`MVP-C01`) and tolerate WAN drops while keeping raw video on-site (`Open #7`). Three candidate topologies are modeled in [`docs/02-architecture/03-containers/`](../02-architecture/03-containers/README.md) and [`docs/02-architecture/07-deployment/`](../02-architecture/07-deployment/README.md): Edge–Cloud split, Fog (Edge/Fog/Cloud), and Cloud-based.
 
 For **GP1 (Jan 21 defense)**, the team must deliver a deterministic, single-device Fire Detection E2E vertical slice (`p95 <= 5 s`) without blocking on live RTSP camera hardware or MediaMTX streaming setup.
 

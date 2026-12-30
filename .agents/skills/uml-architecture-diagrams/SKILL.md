@@ -17,9 +17,9 @@ Produce clean, publication-grade UML 2.5 architecture diagrams using a **Hybrid 
   - `02-system-context/` (Level 0 — System Context, full MVP boundary)
   - `03-containers/` (Level 1 — Containers, 4-container platform skeleton)
   - `04-components/` (Level 2 — Components, clean 5-box blueprints before Sprint coding, updated in place as-built)
-  - `06-deployment/` (Deployment — 3D UML nodes, active topology only)
+  - `07-deployment/` (Deployment — 3D UML nodes, active topology only)
 - **PlantUML (`.puml` + `rendered/*.{png,svg}`):** Use for 1D/behavioral/data views where text-as-code auto-layout excels:
-  - `05-sequence/` (Happy-path critical sequence; keep retry/failure flows separate)
+  - `08-sequence/` (Happy-path critical sequence; keep retry/failure flows separate)
   - ERD / Database Schema (JIT inside backend DB PR)
   - Selective State Machine (e.g., debounce/cooldown, offline retry) & selective Level 3 Class diagrams (key patterns only)
 
