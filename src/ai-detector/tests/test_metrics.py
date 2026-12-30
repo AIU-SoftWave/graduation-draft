@@ -101,6 +101,14 @@ def test_video_metrics_ttfa_and_fa_per_cam_hr() -> None:
             alert_count=0,
         ),
         VideoClipResult(
+            clip_id="pos_pre_onset",
+            has_fire=True,
+            duration_s=60.0,
+            fire_onset_s=10.0,
+            first_alert_s=2.0,
+            alert_count=1,
+        ),
+        VideoClipResult(
             clip_id="neg1",
             has_fire=False,
             duration_s=1800.0,
@@ -117,7 +125,7 @@ def test_video_metrics_ttfa_and_fa_per_cam_hr() -> None:
     ]
     res = compute_video_metrics(clips)
 
-    assert res["clip_recall"] == pytest.approx(0.5)
+    assert res["clip_recall"] == pytest.approx(1 / 3, abs=1e-3)
     assert res["ttfa_p50_s"] == pytest.approx(2.0)
     assert res["negative_duration_min"] == pytest.approx(60.0)
     assert res["negative_false_alerts"] == 2

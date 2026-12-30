@@ -25,9 +25,9 @@ datasets:
       0: 1
       1: 0
     frozen_split_counts:
-      train: 15741
+      train: 15499
       val: 2799
-      test: 2987
+      test: 3229
     leakage_audit_status: passed-zero-cross-split-leaks
 
   - id: firesense

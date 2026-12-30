@@ -1,7 +1,7 @@
 {
-  "git_sha": "b443551",
+  "git_sha": "3701cf5",
   "seed": 42,
-  "timestamp_utc": "2026-12-30T06:07:18.108285+00:00",
+  "timestamp_utc": "2026-12-30T07:21:58.252293+00:00",
   "dataset": "D-Fire (Stevebirth/fire-ulm-dfire mirror of gaiasd/DFireDataset)",
   "archive_sha256": "a128a072a0b17dc538c4c6660053fa37a5c29bbf6aef1c3b93885127adf51663",
   "canonical_classes": {
@@ -16,14 +16,15 @@
   "leakage_audit": {
     "total_images": 21527,
     "unique_dhashes": 17389,
-    "exact_duplicate_images": 4138,
+    "dhash_duplicate_images": 4138,
+    "near_duplicate_pairs_merged": 22063,
     "original_cross_split_dhash_leaks": 839,
-    "original_cross_split_group_leaks": 135,
+    "original_cross_split_group_leaks": 14,
     "frozen_cross_split_dhash_leaks": 0,
     "frozen_cross_split_group_leaks": 0,
-    "frozen_train": 15741,
+    "frozen_train": 15499,
     "frozen_val": 2799,
-    "frozen_test": 2987
+    "frozen_test": 3229
   },
   "image_composition": {
     "background_negative": 9838,

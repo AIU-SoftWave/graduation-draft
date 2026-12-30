@@ -25,13 +25,16 @@ def evaluate_predictions_json(
     """Evaluate a saved predictions JSON file against a YOLO labels directory."""
     raw = json.loads(predictions_json.read_text(encoding="utf-8"))
     remap = DFIRE_NATIVE_TO_CANONICAL if dfire_remap else None
+    resolved_labels_dir = labels_dir.resolve()
     samples: list[ImageEvalSample] = []
 
     for item in raw["images"]:
         image_id = str(item["image_id"])
         width = int(item["width"])
         height = int(item["height"])
-        label_path = labels_dir / f"{Path(image_id).stem}.txt"
+        label_path = (resolved_labels_dir / f"{Path(image_id).stem}.txt").resolve()
+        if not label_path.is_relative_to(resolved_labels_dir):
+            raise ValueError(f"Label path escapes labels_dir: {label_path}")
         gts = parse_yolo_label_file(label_path, width, height, class_remap=remap)
         preds = [
             PredictionBox(

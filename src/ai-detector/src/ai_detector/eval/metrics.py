@@ -42,7 +42,7 @@ def _compute_ap(recalls: NDArray[np.float64], precisions: NDArray[np.float64]) -
     mpre = np.concatenate(([1.0], precisions, [0.0]))
     for i in range(len(mpre) - 2, -1, -1):
         mpre[i] = max(mpre[i], mpre[i + 1])
-    idx = np.where(mrec[1:] != mrec[:-1])[0]
+    idx = np.nonzero(mrec[1:] != mrec[:-1])[0]
     return float(np.sum((mrec[idx + 1] - mrec[idx]) * mpre[idx + 1]))
 
 
@@ -220,10 +220,14 @@ def compute_video_metrics(results: list[VideoClipResult]) -> dict[str, Any]:
     ttfas: list[float] = []
     detected_pos = 0
     for clip in pos_clips:
-        if clip.first_alert_s is not None:
-            detected_pos += 1
-            onset = clip.fire_onset_s if clip.fire_onset_s is not None else 0.0
-            ttfas.append(max(0.0, clip.first_alert_s - onset))
+        if clip.first_alert_s is None:
+            continue
+        onset = clip.fire_onset_s if clip.fire_onset_s is not None else 0.0
+        # Do not score pre-onset false alarms as 0.0s true detections when onset is annotated.
+        if clip.fire_onset_s is not None and clip.first_alert_s < clip.fire_onset_s:
+            continue
+        detected_pos += 1
+        ttfas.append(max(0.0, clip.first_alert_s - onset))
 
     neg_duration_s = sum(max(0.0, c.duration_s) for c in neg_clips)
     neg_hours = neg_duration_s / 3600.0

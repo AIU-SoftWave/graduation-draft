@@ -104,7 +104,7 @@ def parse_yolo_label_file(
         if len(parts) < 5:
             continue
         raw_cls = int(float(parts[0]))
-        cls_id = class_remap[raw_cls] if class_remap is not None else raw_cls
+        cls_id = class_remap.get(raw_cls, -1) if class_remap is not None else raw_cls
         if cls_id not in CANONICAL_CLASSES:
             continue
         cx, cy, bw, bh = (float(parts[1]), float(parts[2]), float(parts[3]), float(parts[4]))

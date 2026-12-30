@@ -10,7 +10,7 @@
 
 | Dataset / Footage | Target Service | Source / Manifest | Clips / Images | Split (Train/Val/Test) | Notes |
 |---|---|---|---|---|---|
-| **D-Fire** (`CC0-1.0`) | Fire (`FR-25`) | [datasets.yaml](../../../experiments/fire-detection/manifests/datasets.yaml) · [split manifest](../../../experiments/fire-detection/manifests/d-fire-split-manifest.csv) | 21,527 images (`26,557` boxes) | `15,741 / 2,799 / 2,987` (frozen, 0 leaks) | Native `0=smoke, 1=fire` remapped to canonical `0=fire, 1=smoke`; 64.4% fire boxes `< 1%` area |
+| **D-Fire** (`CC0-1.0`) | Fire (`FR-25`) | [datasets.yaml](../../../experiments/fire-detection/manifests/datasets.yaml) · [split manifest](../../../experiments/fire-detection/manifests/d-fire-split-manifest.csv) | 21,527 images (`26,557` boxes) | `15,499 / 2,799 / 3,229` (frozen, 0 leaks) | Native `0=smoke, 1=fire` remapped to canonical `0=fire, 1=smoke`; 64.4% fire boxes `< 1%` area |
 | **FIRESENSE** (`Zenodo 836749`) | Fire (`FR-25`) | [video-test-suite.yaml](../../../experiments/fire-detection/manifests/video-test-suite.yaml) | 49 videos (24 pos, 25 neg) | Video evaluation only | Zero-shot video `TTFA` and `FA/cam/hr` benchmark |
 | **FASDD_CV** *(planned slice)* | Fire (`FR-25`) | [datasets.yaml](../../../experiments/fire-detection/manifests/datasets.yaml) | 3,000–5,000 indoor/CCTV | Generalization test (`#104`) | Planned cross-dataset generalization slice |
 | Factory Pilot & Hard-Negative Clips *(planned; duration unverified)* | Fire / Access / Housekeeping | TBD *(private Drive)* | Target: `>= 60 min` | Validation only (pending curation) | Welding sparks, orange hi-vis vests, glare, steam |

@@ -183,7 +183,7 @@ clips:
   rel_path: fire/pos/posVideo1.868.avi
   category: fire
   has_fire_or_smoke: true
-  fire_onset_s: 0.0
+  fire_onset_s: null
   fps: 10.0
   frames: 293
   duration_s: 29.3
@@ -193,7 +193,7 @@ clips:
   rel_path: fire/pos/posVideo10.869.avi
   category: fire
   has_fire_or_smoke: true
-  fire_onset_s: 0.0
+  fire_onset_s: null
   fps: 29.97
   frames: 235
   duration_s: 7.84
@@ -203,7 +203,7 @@ clips:
   rel_path: fire/pos/posVideo11.870.avi
   category: fire
   has_fire_or_smoke: true
-  fire_onset_s: 0.0
+  fire_onset_s: null
   fps: 15.0
   frames: 178
   duration_s: 11.87
@@ -213,7 +213,7 @@ clips:
   rel_path: fire/pos/posVideo2.871.avi
   category: fire
   has_fire_or_smoke: true
-  fire_onset_s: 0.0
+  fire_onset_s: null
   fps: 29.97
   frames: 510
   duration_s: 17.02
@@ -223,7 +223,7 @@ clips:
   rel_path: fire/pos/posVideo3.872.avi
   category: fire
   has_fire_or_smoke: true
-  fire_onset_s: 0.0
+  fire_onset_s: null
   fps: 29.97
   frames: 381
   duration_s: 12.71
@@ -233,7 +233,7 @@ clips:
   rel_path: fire/pos/posVideo4.873.avi
   category: fire
   has_fire_or_smoke: true
-  fire_onset_s: 0.0
+  fire_onset_s: null
   fps: 29.97
   frames: 1655
   duration_s: 55.22
@@ -243,7 +243,7 @@ clips:
   rel_path: fire/pos/posVideo5.874.avi
   category: fire
   has_fire_or_smoke: true
-  fire_onset_s: 0.0
+  fire_onset_s: null
   fps: 29.97
   frames: 2406
   duration_s: 80.28
@@ -253,7 +253,7 @@ clips:
   rel_path: fire/pos/posVideo6.875.avi
   category: fire
   has_fire_or_smoke: true
-  fire_onset_s: 0.0
+  fire_onset_s: null
   fps: 10.0
   frames: 258
   duration_s: 25.8
@@ -263,7 +263,7 @@ clips:
   rel_path: fire/pos/posVideo7.876.avi
   category: fire
   has_fire_or_smoke: true
-  fire_onset_s: 0.0
+  fire_onset_s: null
   fps: 10.0
   frames: 547
   duration_s: 54.7
@@ -273,7 +273,7 @@ clips:
   rel_path: fire/pos/posVideo8.877.avi
   category: fire
   has_fire_or_smoke: true
-  fire_onset_s: 0.0
+  fire_onset_s: null
   fps: 29.97
   frames: 513
   duration_s: 17.12
@@ -283,7 +283,7 @@ clips:
   rel_path: fire/pos/posVideo9.878.avi
   category: fire
   has_fire_or_smoke: true
-  fire_onset_s: 0.0
+  fire_onset_s: null
   fps: 29.97
   frames: 663
   duration_s: 22.12
@@ -392,7 +392,7 @@ clips:
   rel_path: smoke/pos/testpos01.817.avi
   category: smoke
   has_fire_or_smoke: true
-  fire_onset_s: 0.0
+  fire_onset_s: null
   fps: 24.0
   frames: 407
   duration_s: 16.96
@@ -402,7 +402,7 @@ clips:
   rel_path: smoke/pos/testpos02.818.avi
   category: smoke
   has_fire_or_smoke: true
-  fire_onset_s: 0.0
+  fire_onset_s: null
   fps: 29.97
   frames: 1728
   duration_s: 57.66
@@ -412,7 +412,7 @@ clips:
   rel_path: smoke/pos/testpos03.819.avi
   category: smoke
   has_fire_or_smoke: true
-  fire_onset_s: 0.0
+  fire_onset_s: null
   fps: 15.0
   frames: 322
   duration_s: 21.47
@@ -422,7 +422,7 @@ clips:
   rel_path: smoke/pos/testpos04.820.avi
   category: smoke
   has_fire_or_smoke: true
-  fire_onset_s: 0.0
+  fire_onset_s: null
   fps: 25.0
   frames: 1964
   duration_s: 78.56
@@ -432,7 +432,7 @@ clips:
   rel_path: smoke/pos/testpos05.821.avi
   category: smoke
   has_fire_or_smoke: true
-  fire_onset_s: 0.0
+  fire_onset_s: null
   fps: 4.69
   frames: 514
   duration_s: 109.58
@@ -442,7 +442,7 @@ clips:
   rel_path: smoke/pos/testpos06.822.avi
   category: smoke
   has_fire_or_smoke: true
-  fire_onset_s: 0.0
+  fire_onset_s: null
   fps: 10.0
   frames: 201
   duration_s: 20.1
@@ -452,7 +452,7 @@ clips:
   rel_path: smoke/pos/testpos07.823.avi
   category: smoke
   has_fire_or_smoke: true
-  fire_onset_s: 0.0
+  fire_onset_s: null
   fps: 10.0
   frames: 701
   duration_s: 70.1
@@ -462,7 +462,7 @@ clips:
   rel_path: smoke/pos/testpos08.824.avi
   category: smoke
   has_fire_or_smoke: true
-  fire_onset_s: 0.0
+  fire_onset_s: null
   fps: 15.0
   frames: 363
   duration_s: 24.2
@@ -472,7 +472,7 @@ clips:
   rel_path: smoke/pos/testpos09.825.avi
   category: smoke
   has_fire_or_smoke: true
-  fire_onset_s: 0.0
+  fire_onset_s: null
   fps: 30.0
   frames: 828
   duration_s: 27.6
@@ -482,7 +482,7 @@ clips:
   rel_path: smoke/pos/testpos10.826.avi
   category: smoke
   has_fire_or_smoke: true
-  fire_onset_s: 0.0
+  fire_onset_s: null
   fps: 29.97
   frames: 1470
   duration_s: 49.05
@@ -492,7 +492,7 @@ clips:
   rel_path: smoke/pos/testpos11.827.avi
   category: smoke
   has_fire_or_smoke: true
-  fire_onset_s: 0.0
+  fire_onset_s: null
   fps: 25.0
   frames: 678
   duration_s: 27.12
@@ -502,7 +502,7 @@ clips:
   rel_path: smoke/pos/testpos12.828.avi
   category: smoke
   has_fire_or_smoke: true
-  fire_onset_s: 0.0
+  fire_onset_s: null
   fps: 29.94
   frames: 363
   duration_s: 12.12
@@ -512,9 +512,12 @@ clips:
   rel_path: smoke/pos/testpos13.829.avi
   category: smoke
   has_fire_or_smoke: true
-  fire_onset_s: 0.0
+  fire_onset_s: null
   fps: 29.97
   frames: 464
   duration_s: 15.48
   resolution: 300x240
   confounder_tags: []
+onset_annotation_status: unannotated-clip-start-proxy
+onset_note: 'FIRESENSE does not ship per-clip fire-onset timestamps; fire_onset_s
+  is null (clip-start proxy) until manual frame annotation in #105.'
