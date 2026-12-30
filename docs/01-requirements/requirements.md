@@ -165,7 +165,7 @@ GP1 covers Fire (`FR-25`) and zone-only risk (`FR-12`, `FR-14` zone aggregation)
 - **FR-09.4:** Retain events and snapshots on-premise (`Open #7`) for the agreed validation period (`Open #15`).
 
 #### `FR-11` — Display Real-Time Alert Stream (`Must`)
-- **FR-11.1:** Render detected safety events in a chronological real-time alert list (`Open #11`); reconcile persisted recent alerts on initial SSE connection, reconnect and periodically, deduplicating by `event_id`.
+- **FR-11.1:** Render detected safety events in a reverse chronological (newest-first) real-time alert list (`Open #11`); reconcile persisted recent alerts on initial SSE connection, reconnect and periodically, deduplicating by `event_id`.
 - **FR-11.2:** Show `event_type`, `timestamp`, camera/zone name, `source`, and the single JPEG snapshot per alert.
 - **FR-11.3:** Keep the alert view strictly **view-only** with zero action buttons and zero video players (`MVP-C12`, `MVP-C13`).
 
@@ -282,7 +282,7 @@ erDiagram
 | # | Topic | Active MVP Default |
 |---|---|---|
 | **10** | Recorded video ingestion | Live RTSP for full MVP; **explicit GP1 exception (`ADR-001`):** `ai-detector` ingests 1 direct local `.mp4` file (`source_type: "mp4_file"`) in GP1, with live RTSP (`FR-01`) activated in GP2; file inputs remain offline validation tools, not viewer playback (`MVP-C13`). |
-| **11** | Alert filtering & search | Chronological list only; filtering/search post-MVP |
+| **11** | Alert filtering & search | Reverse chronological (newest-first) list only; filtering/search post-MVP |
 | **12** | Floor-plan overlay | Tabular/chart zone risk view; floor-plan optional |
 | **13** | Event API versioning | Documented MVP payload fields; versioning post-MVP |
 | **14** | End-user service toggle | Services configured via rule sets; no end-user toggle |

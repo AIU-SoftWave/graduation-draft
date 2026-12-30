@@ -26,7 +26,7 @@ tags:
   - name: Event Ingest (IEventSync)
     description: Atomic event + 1-JPEG snapshot ingestion from AI Detection Service
   - name: View-Only Alerts (IAlertView / IStandardEvent)
-    description: Supervisor view-only alert stream, chronological list, and snapshot proxy
+    description: Supervisor view-only alert stream, reverse chronological (newest-first) list, and snapshot proxy
   - name: Reference Frame (MVP-C13)
     description: Single static JPEG frame per camera for IT ROI polygon drawing
   - name: IT Configuration (IPlatformConfig)
@@ -129,9 +129,10 @@ paths:
     get:
       tags: [View-Only Alerts (IAlertView / IStandardEvent)]
       operationId: listEvents
-      summary: List recent safety alerts in reverse chronological order (view-only)
+      summary: List recent safety alerts in reverse chronological order (newest-first, view-only)
       description: |
-        Returns the basic chronological alert list (`Open #11` — filtering/search deferred).
+        Returns the basic reverse chronological (newest-first, ordered by `timestamp` descending)
+        alert list (`Open #11` — filtering/search deferred).
         Serves both `Operator Web UI` (`IAlertView`) and external polling consumers (`IStandardEvent`).
       parameters:
         - name: limit
@@ -145,7 +146,7 @@ paths:
             default: 50
       responses:
         "200":
-          description: Chronological list of strict 7-field `IStandardEvent` items
+          description: Reverse chronological (newest-first) list of strict 7-field `IStandardEvent` items
           content:
             application/json:
               schema:
