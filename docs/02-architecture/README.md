@@ -18,6 +18,7 @@ Clean, zero-clutter architecture diagrams for the **AI-Powered Industrial Safety
 | 04 | [`04-components/`](./04-components/README.md) | **Level 2 — Components (UML 2.5)** | Draw.io (`.drawio.svg`) | **Live** ([`ai-detector`](./04-components/ai-detector-components.drawio.svg) · [`backend-api`](./04-components/backend-api-components.drawio.svg)) | GP1 5-box component blueprints mapped 1-to-1 to Sprint 2 tasks (`#106`, `#107`) |
 | 05 | [`05-sequence/`](./05-sequence/README.md) | Sequence — Critical Path | PlantUML (`.puml`) | **Live** ([`critical-path.puml`](./05-sequence/critical-path.puml)) | Happy-path Fire alert flow with locked `T0`–`T4` latency markers |
 | 06 | [`06-deployment/`](./06-deployment/README.md) | Deployment Topology | Draw.io (`.drawio.svg`) | **Live** ([`deployment-gp1.drawio.svg`](./06-deployment/deployment-gp1.drawio.svg)) | GP1 4-container Docker Compose topology (evolves to Edge–Cloud in GP2 per `ADR-001`) |
+| 07 | [`07-code/`](./07-code/README.md) | **Level 3 — As-Built Class Diagrams** | PlantUML (`.puml`) | **Live** ([`ai-detector/frame-ingestor.puml`](./07-code/ai-detector/frame-ingestor.puml)) | Per-container Level 3 class diagrams mapping merged code to L2 interfaces |
 
 **Source of truth:** [`docs/01-requirements/requirements.md`](../01-requirements/requirements.md). Diagrams draw **MVP-only capabilities** — deferred capabilities are documented as text in each folder's `README.md`, never drawn.
 

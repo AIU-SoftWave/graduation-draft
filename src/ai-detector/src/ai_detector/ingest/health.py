@@ -20,7 +20,7 @@ class SourceState(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class SourceHealth:
-    """Immutable point-in-time health snapshot for a FrameSource."""
+    """Immutable point-in-time health snapshot for an IFrameStream."""
 
     source_id: str
     state: SourceState
