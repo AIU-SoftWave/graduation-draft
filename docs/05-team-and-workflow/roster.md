@@ -20,7 +20,7 @@ Team composition: **6 Engineers split into 2 flexible teams (`3 Software + 3 AI 
 | Team | Size | Members | Repo Areas Owned |
 |---|---|---|---|
 | **Software Team (`squad:software`)** | 3 | `@AbooSalh` *(Lead)*, `@Mostafa-abozead`, `@muhammedhanii` | `compose.yaml`, `infra/`, `src/backend/`, `src/web/`, `docs/06-runbooks/` |
-| **AI + AI Service (`squad:ai`)** | 3 | `@adhamashraf7788` *(Lead)*, `@AboFekry`, `@Omaral-Mukhtar` *(Bridge)* | `src/ai-detector/`, `docs/04-research/` |
+| **AI + AI Service (`squad:ai`)** | 3 | `@adhamashraf7788` *(Lead)*, `@AboFekry`, `@Omaral-Mukhtar` *(Bridge)* | `src/ai-detector/`, `docs/04-research/`, `notebooks/` |
 
 ## Leads & Auto-Reviewers
 
