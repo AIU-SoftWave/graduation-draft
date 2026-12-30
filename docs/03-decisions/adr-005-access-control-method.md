@@ -23,4 +23,4 @@
 
 ## 4. Impacted Artifacts
 - [ ] [`docs/01-requirements/requirements.md`](../01-requirements/requirements.md) (close Open #1)
-- [ ] [`docs/02-architecture/interfaces.md`](../02-architecture/interfaces.md) (`IAccessRule` & `IRuleConfig` parameters)
+- [ ] [`docs/02-architecture/interfaces.md`](../02-architecture/interfaces.md) (`IRuleEvaluator` / `AccessRule` & `IRuleConfig` parameters)

@@ -1,15 +1,17 @@
 # Level 2: Component Diagrams (UML 2.5) — GP1 Blueprints
 
-Clean 5-box Draw.io UML 2.5 component blueprints for the two GP1 runtime services, mapped 1-to-1 to Sprint 2 tasks under [`#106`](https://github.com/AIU-SoftWave/graduation-draft/issues/106) and [`#107`](https://github.com/AIU-SoftWave/graduation-draft/issues/107). Update these diagrams in place inside `#129` / `#132` if any internal module shifts during implementation.
+Clean Draw.io UML 2.5 component blueprints for the two GP1 runtime services, mapped 1-to-1 to Sprint 2 tasks under [`#106`](https://github.com/AIU-SoftWave/graduation-draft/issues/106) and [`#107`](https://github.com/AIU-SoftWave/graduation-draft/issues/107). Update these diagrams in place inside `#129` / `#132` if any internal module shifts during implementation.
 
 | Container | Diagram (`.drawio.svg`) | Parent Epic & Tasks |
 |---|---|---|
 | **AI Detection Service** (`src/ai-detector/`) | [`ai-detector-components.drawio.svg`](./ai-detector-components.drawio.svg) | `#106` (`#100`, `#99`, `#130`–`#132`) |
 | **Backend API** (`src/backend/`, ASP.NET Core) | [`backend-api-components.drawio.svg`](./backend-api-components.drawio.svg) | `#107` (`#126`–`#129`) |
 
-### AI Detection Service (GP1 Fire Vertical Slice)
+### AI Detection Service
 
 ![Level 2: AI Detection Service Components](./ai-detector-components.drawio.svg)
+
+`Pipeline Runner` orchestrates the runtime loop by consuming five decoupled provider contracts: `IFrameStream` (`Frame Ingestor`), `IObjectDetector` (`Object Detector`), `IRuleEvaluator` (`Rules Engine`), `IRuleConfig` (`Config Manager`), and `IAlertEmit` (`Event Publisher`).
 
 ### Backend API (ASP.NET Core — GP1)
 
@@ -33,11 +35,11 @@ The reference tables below summarize full-MVP component responsibilities across 
 | `ISnapshotPersistence` | Snapshot Storage Client → backend `LocalSnapshotStore` private volume |
 | `IStandardEvent` | Standard Event Publisher; external read-only `GET /api/events` with seven-field JSON |
 
-The detector, Fire Rule Set and Event Sync Worker are responsibilities within `ai-detector` in GP1; `IDetectionIngest` and `IRuleConfig` become internal handoffs, not new network APIs. Separate site UI/`ILocalSiteOps`, shift/crew, access and housekeeping remain GP2. Implementation-level L2 detail should evolve alongside code; no speculative new L2 diagrams are required for this high-level GP1 deliverable.
+The detector, Rules Engine (`IRuleEvaluator` → `FireRule`) and Event Sync Worker are responsibilities within `ai-detector` in GP1; `IDetectionIngest` and `IRuleConfig` become internal handoffs, not new network APIs. Separate site UI/`ILocalSiteOps`, shift/crew, access and housekeeping remain GP2. Implementation-level L2 detail should evolve alongside code; no speculative new L2 diagrams are required for this high-level GP1 deliverable.
 
 ## UML 2.5 Notation
 
-Diagrams in this directory follow the **Draw.io UML 2.5 (`.drawio.svg`)** standard — drafted as clean 5-box blueprints right before Sprint coding (once contracts are locked) and updated in place as-built inside `#129` / `#132` (and GP2 service epics):
+Diagrams in this directory follow the **Draw.io UML 2.5 (`.drawio.svg`)** standard — drafted as clean pre-Sprint blueprints right before Sprint coding (once contracts are locked) and updated in place as-built inside `#129` / `#132` (and GP2 service epics):
 
 - **Boundary ports:** Every interface crossing a `<<container>>` boundary attaches to a white/blue port square on the container border.
 - **Assembly connectors:** Ball-and-socket lollipop (`O`) / socket (`(`) connectors with the socket on the requiring consumer and the lollipop on the providing service or store, using strict 90° orthogonal routing.
@@ -48,9 +50,11 @@ Diagrams in this directory follow the **Draw.io UML 2.5 (`.drawio.svg`)** standa
 
 ## 1. Edge Node / AI Detection Service Reference (Level 2)
 
-Zooms into the **AI Detection Service** (and GP2 **Edge Backend**) from the [Level 1 container view](../03-containers/README.md). Raw video stays on site; only structured events and single alert snapshots sync upstream.
+Zooms into the **AI Detection Service** and GP2 **Edge Backend** from the [Level 1 container view](../03-containers/README.md). Raw video stays on site; only structured events and single alert snapshots sync upstream.
 
-### AI Detection Service Components
+> **GP1 vs. GP2 ownership:** The two tables below document the full-MVP **GP2 Edge–Cloud split** (where **Edge Backend** runs as a separate container). In **GP1**, there is no separate Edge Backend — all six components in [`ai-detector-components.drawio.svg`](./ai-detector-components.drawio.svg) (including `Pipeline Runner`, `Rules Engine` with `FireRule`, `Config Manager`, and `Event Publisher`) run inside `ai-detector` (`src/ai-detector/`).
+
+### AI Detection Service Components (GP2 Edge–Cloud Split)
 
 | Component | Responsibility | Internal / Boundary Interfaces | Traces to |
 |---|---|---|---|
@@ -58,14 +62,14 @@ Zooms into the **AI Detection Service** (and GP2 **Edge Backend**) from the [Lev
 | **Object Detector** | Runs self-hosted fine-tuned YOLO detection on decoded frames for people and rule-relevant objects. | Provides `IObjectDetector`, requires `IObjectTracker` | FR-02 |
 | **Multi-Object Tracker** | Maintains object tracks across frames using ByteTrack and forwards tracks and detections to Edge Backend. | Provides `IObjectTracker`, requires `IDetectionIngest` (via port) | FR-02 |
 
-### Edge Backend Components
+### Edge Backend Components (GP2 Edge–Cloud Split; Co-Located in `ai-detector` for GP1)
 
 | Component | Responsibility | Internal / Boundary Interfaces | Traces to |
 |---|---|---|---|
-| **Local API & Rule Dispatcher** | Receives tracks/detections from AI Detection Service, dispatches them to enabled rule sets, serves local alerts/config to Local Edge UI, and persists events + snapshots to Edge Local Store. | Provides `IDetectionIngest`, `ILocalEdgeAPI` (via ports); requires `IAccessRule`, `IHousekeepingRule`, `IFireRule`, `IRuleConfig`, `ILocalBuffer` | FR-07, CR-06, Open #6, Open #8 |
-| **Access Rule Set** | Evaluates unauthorized presence in monitored entry points and restricted zones using active zone/rule configuration. | Provides `IAccessRule`, requires `IRuleConfig` | FR-04, BR-07, MVP-C08, Open #1 |
-| **Housekeeping Rule Set** | Evaluates blocked walkways, egress routes, spills, and clutter hazards using active zone/rule configuration. | Provides `IHousekeepingRule`, requires `IRuleConfig` | FR-26, BR-07, MVP-C08 |
-| **Fire Rule Set** | Evaluates visible fire detections for immediate alerting using active zone/rule configuration. | Provides `IFireRule`, requires `IRuleConfig` | FR-25, BR-07, MVP-C08, MVP-C09 |
+| **Local API & Rule Dispatcher** | Receives tracks/detections from AI Detection Service, dispatches them to enabled `IRuleEvaluator` plug-ins, serves local alerts/config to Local Edge UI, and persists events + snapshots to Edge Local Store. | Provides `IDetectionIngest`, `ILocalEdgeAPI` (via ports); requires `IRuleEvaluator`, `IRuleConfig`, `ILocalBuffer` | FR-07, CR-06, Open #6, Open #8 |
+| **Access Rule (`AccessRule`)** | Evaluates unauthorized presence in monitored entry points and restricted zones using active zone/rule configuration (GP2 plug-in). | Provides `IRuleEvaluator`, requires `IRuleConfig` | FR-04, BR-07, MVP-C08, Open #1 |
+| **Housekeeping Rule (`HousekeepingRule`)** | Evaluates blocked walkways, egress routes, spills, and clutter hazards using active zone/rule configuration (GP2 plug-in). | Provides `IRuleEvaluator`, requires `IRuleConfig` | FR-26, BR-07, MVP-C08 |
+| **Fire Rule (`FireRule`)** | Evaluates visible fire detections for immediate alerting using active zone/rule configuration (implemented in `ai-detector` Rules Engine for GP1; moves to Edge Backend under GP2 Edge–Cloud split). | Provides `IRuleEvaluator`, requires `IRuleConfig` | FR-25, BR-07, MVP-C08, MVP-C09 |
 | **Config Manager** | Receives camera, zone, and rule-set updates from Central Backend API and serves active configuration to the dispatcher and rule sets (configuration, not code). | Provides `IConfigSync` (via port), provides `IRuleConfig` | BR-07, FR-19, NFR-09, MVP-C08 |
 | **Event Sync Worker** | Reads buffered events and pending snapshots from Edge Local Store and syncs them to Central Backend API when connectivity is available (offline-tolerant). | Requires `ILocalBuffer`, `IEventSync` (via ports) | FR-07, FR-09, NFR-01, Open #8 |
 
@@ -117,4 +121,4 @@ See [`../interfaces.md`](../interfaces.md) for full contract definitions.
 
 ## Diagram Standard
 
-Authored in **Draw.io UML 2.5 (`.drawio.svg`)** as concise 5-box pre-Sprint blueprints once contracts lock, then kept in sync as-built inside implementation PRs (`#129`, `#132`, and GP2 service epics) using native boundary ports and ball-and-socket connectors.
+Authored in **Draw.io UML 2.5 (`.drawio.svg`)** as concise pre-Sprint blueprints once contracts lock, then kept in sync as-built inside implementation PRs (`#129`, `#132`, and GP2 service epics) using native boundary ports and ball-and-socket connectors.

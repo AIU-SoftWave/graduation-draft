@@ -24,4 +24,4 @@ Per `MVP-C09`, visual fire detection carries the **highest false-positive risk**
 
 ## 4. Impacted Artifacts
 - [ ] [`docs/01-requirements/requirements.md`](../01-requirements/requirements.md) (record fire thresholds under Open #3)
-- [ ] [`docs/02-architecture/interfaces.md`](../02-architecture/interfaces.md) (`IFireRule` parameters)
+- [ ] [`docs/02-architecture/interfaces.md`](../02-architecture/interfaces.md) (`IRuleEvaluator` / `FireRule` parameters)
