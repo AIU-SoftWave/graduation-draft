@@ -44,10 +44,11 @@ Shown inside [`containers-mvp.drawio.svg`](./03-containers/containers-mvp.drawio
 
 | Interface | Consumer → Provider | Role |
 |---|---|---|
-| `IFrameStream` | `Frame Ingestor` → `ONNX Detector` | Yields decoded frames + `T0` timestamp (`IVideoSource`: `.mp4` in GP1, RTSP in GP2) |
-| `IFireRule` *(GP2: `IAccessRule`, `IHousekeepingRule`)* | `ONNX Detector` → `Fire Rule Engine` | Plug-in `IRuleEvaluator` checking ROI polygon, `smoke_policy`, `N-of-M` debounce & cooldown |
-| `IAlertEmit` | `Fire Rule Engine` → `Event Publisher` | Passes confirmed hazard + 1 annotated JPEG to SQLite retry buffer & `IEventSync` |
-| `IRuleConfig` | `Fire Rule Engine` → `Config Manager` | Thread-safe in-memory camera/ROI/rule lookup reloaded on `IConfigSync` |
+| `IFrameStream` | `Pipeline Runner` → `Frame Ingestor` | Yields decoded `FramePacket` + `T0` timestamp and static reference JPEGs (`VideoFileSource` in GP1, RTSP in GP2) |
+| `IObjectDetector` | `Pipeline Runner` → `Object Detector` | Pluggable object detection contract (`OnnxDetector` loading configured `.onnx` models → `list[Detection]`) |
+| `IRuleEvaluator` | `Pipeline Runner` → `Rules Engine` | Generalized plug-in rule interface (`FireRule` in GP1: ROI polygon, `smoke_policy`, `N-of-M` debounce & cooldown; GP2 adds `AccessRule`, `HousekeepingRule`) |
+| `IAlertEmit` | `Pipeline Runner` → `Event Publisher` | Passes confirmed hazard + 1 annotated JPEG to SQLite retry buffer & `IEventSync` |
+| `IRuleConfig` | `Pipeline Runner` → `Config Manager` | Thread-safe in-memory camera/ROI/rule lookup reloaded on `IConfigSync` |
 
 ### Backend API ([`backend-api-components.drawio.svg`](./04-components/backend-api-components.drawio.svg))
 
