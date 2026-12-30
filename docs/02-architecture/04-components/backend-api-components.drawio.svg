@@ -104,7 +104,7 @@
 
     <path d="M 818 280 L 892 280" fill="none" stroke="#334155" stroke-width="1.4"/>
     <path d="M 902 270 A 10 10 0 0 0 902 290" fill="none" stroke="#334155" stroke-width="1.5"/>
-    <text x="894" y="262" text-anchor="middle" font-size="9.5" font-weight="600" fill="#475569">ISnapshotPersist</text>
+    <text x="894" y="262" text-anchor="middle" font-size="9" font-weight="600" fill="#475569">ISnapshotPersistence</text>
 
     <path d="M 818 352 L 892 352" fill="none" stroke="#334155" stroke-width="1.4"/>
     <path d="M 902 342 A 10 10 0 0 0 902 362" fill="none" stroke="#334155" stroke-width="1.5"/>
