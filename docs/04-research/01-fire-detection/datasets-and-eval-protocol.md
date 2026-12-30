@@ -41,9 +41,9 @@ Raw JSON summary: [`dataset-audit-summary.json`](../../../experiments/fire-detec
 |---|---:|---:|
 | Total images scanned | 21,527 (`0` corrupt) | 21,527 |
 | Unique 64-bit `dHash` values | 17,389 | 17,389 |
-| Exact duplicate images (`dHash` match) | **4,138 (19.2%)** | Grouped into same split |
-| Cross-split exact `dHash` leaks | **839** | **0** |
-| Cross-split `AoF*` 50-frame block leaks | **135** | **0** |
+| Repeated 64-bit `dHash` perceptual matches | **4,138 (19.2%)** | Grouped into same split (+ near-dups `<= 3` bits) |
+| Cross-split `dHash` leaks | **839** | **0** |
+| Cross-split `AoF*` surveillance-block leaks | **135** | **0** |
 | Split sizes (`train / val / test`) | `15,499 / 1,722 / 4,306` | `15,741 / 2,799 / 2,987` |
 
 ![D-Fire Split Leakage Audit](./assets/leakage-audit-summary.png)

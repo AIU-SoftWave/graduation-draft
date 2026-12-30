@@ -37,10 +37,12 @@ datasets:
     archives:
       - file: fire_videos.1406.zip
         url: https://zenodo.org/records/836749/files/fire_videos.1406.zip?download=1
+        sha256: 15bff18ba386d98769bd9d8c992ad6a16af38170eb49c0d8bb7fec8bc0f72982
       - file: smoke_videos.1407.zip
         url: https://zenodo.org/records/836749/files/smoke_videos.1407.zip?download=1
+        sha256: 876035a132f81119504e9fa53634d56215dd84b29c986d373bff4ee638b37eea
     drive_url: TBD
-    license: Research / FP7-ENV-244088 (Zenodo open access)
+    license: CC-BY-4.0
     total_clips: 49
     breakdown:
       fire_positive: 11

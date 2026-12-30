@@ -97,6 +97,10 @@ def _evaluate_class_at_iou(
         gt_arr = np.array([g[0] for g in gts], dtype=np.float32)
         p_arr = np.array([pbox], dtype=np.float32)
         ious = compute_iou_matrix(p_arr, gt_arr)[0]
+        # Mask already-matched GTs so overlapping unmatched GTs can still be matched.
+        for j, is_used in enumerate(matched[img_id]):
+            if is_used:
+                ious[j] = -1.0
         best_j = int(np.argmax(ious))
         best_iou = float(ious[best_j])
 

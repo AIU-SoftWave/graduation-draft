@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -107,6 +108,8 @@ def parse_yolo_label_file(
         if cls_id not in CANONICAL_CLASSES:
             continue
         cx, cy, bw, bh = (float(parts[1]), float(parts[2]), float(parts[3]), float(parts[4]))
+        if not all(math.isfinite(v) for v in (cx, cy, bw, bh)) or bw <= 0.0 or bh <= 0.0:
+            continue
         x1 = max(0.0, (cx - bw / 2.0) * width)
         y1 = max(0.0, (cy - bh / 2.0) * height)
         x2 = min(float(width), (cx + bw / 2.0) * width)

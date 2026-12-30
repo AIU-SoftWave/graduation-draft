@@ -153,3 +153,110 @@ def test_dhash_and_aof_prefix_leakage_audit(tmp_path: Path) -> None:
     assert stats["original_cross_split_dhash_leaks"] == 1
     assert stats["frozen_cross_split_group_leaks"] == 0
     assert stats["frozen_cross_split_dhash_leaks"] == 0
+
+
+def test_near_duplicate_hamming_merge_and_csv_export(tmp_path: Path) -> None:
+    from ai_detector.eval.leakage_audit import write_split_manifest_csv
+
+    # Two hashes differing by only 1 bit (Hamming distance == 1 <= max_hamming=3)
+    h_a = 0x0123456789ABCDEF
+    h_b = h_a ^ 1
+    records = [
+        ("train/a.jpg", "train", "a", h_a, True, False, 1),
+        ("test/b.jpg", "test", "b", h_b, True, False, 1),
+        ("train/c.jpg", "train", "c", 0xFEDCBA9876543210, False, False, 0),
+        ("train/AoF00010.jpg", "train", extract_group_key("AoF00010.jpg"), 0x1111, True, False, 1),
+    ]
+    audit_recs, stats = build_leakage_free_splits(records, max_hamming=3, seed=42)
+    assert stats["near_duplicate_pairs_merged"] >= 1
+    split_by_path = {r.rel_path: r.frozen_split for r in audit_recs}
+    assert split_by_path["train/a.jpg"] == split_by_path["test/b.jpg"]
+
+    csv_path = tmp_path / "split.csv"
+    write_split_manifest_csv(csv_path, audit_recs)
+    text = csv_path.read_text(encoding="utf-8")
+    assert "is_dhash_dup" in text
+    assert "train/a.jpg" in text
+
+
+def test_overlapping_gt_matching_and_nan_label_rejection(tmp_path: Path) -> None:
+    # Two overlapping fire GTs; two overlapping fire predictions should match BOTH GTs (TP=2, FP=0).
+    sample = ImageEvalSample(
+        image_id="overlap",
+        width=200,
+        height=200,
+        ground_truths=[
+            GroundTruthBox(class_id=0, bbox_xyxy=(20.0, 20.0, 100.0, 100.0)),
+            GroundTruthBox(class_id=0, bbox_xyxy=(30.0, 30.0, 110.0, 110.0)),
+        ],
+        predictions=[
+            PredictionBox(class_id=0, confidence=0.95, bbox_xyxy=(20.0, 20.0, 100.0, 100.0)),
+            PredictionBox(class_id=0, confidence=0.80, bbox_xyxy=(22.0, 22.0, 102.0, 102.0)),
+        ],
+    )
+    res = compute_image_metrics([sample], conf_threshold=0.25)
+    assert res["overall"]["tp"] == 2
+    assert res["overall"]["fp"] == 0
+
+    bad_label = tmp_path / "bad.txt"
+    bad_label.write_text("1 nan 0.5 0.2 0.2\n1 0.5 0.5 -0.1 0.2\n", encoding="utf-8")
+    assert parse_yolo_label_file(bad_label, 100, 100, class_remap=DFIRE_NATIVE_TO_CANONICAL) == []
+
+
+def test_cli_eval_helpers_and_strict_bool_validation(tmp_path: Path) -> None:
+    import json
+
+    from ai_detector.eval.run_image_eval import evaluate_predictions_json
+    from ai_detector.eval.run_video_eval import evaluate_video_results_json
+
+    labels_dir = tmp_path / "labels"
+    labels_dir.mkdir()
+    (labels_dir / "img1.txt").write_text("1 0.5 0.5 0.2 0.2\n", encoding="utf-8")
+
+    preds_path = tmp_path / "preds.json"
+    preds_path.write_text(
+        json.dumps(
+            {
+                "images": [
+                    {
+                        "image_id": "img1.jpg",
+                        "width": 100,
+                        "height": 100,
+                        "predictions": [
+                            {"class_id": 0, "confidence": 0.9, "bbox_xyxy": [40, 40, 60, 60]}
+                        ],
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    img_summary = evaluate_predictions_json(labels_dir, preds_path)
+    assert img_summary["overall"]["tp"] == 1
+
+    vid_ok = tmp_path / "vid_ok.json"
+    vid_ok.write_text(
+        json.dumps(
+            {
+                "clips": [
+                    {
+                        "clip_id": "c1",
+                        "has_fire": False,
+                        "duration_s": 60.0,
+                        "alert_count": 0,
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    vid_summary = evaluate_video_results_json(vid_ok)
+    assert vid_summary["fa_per_cam_hr"] == pytest.approx(0.0)
+
+    vid_bad = tmp_path / "vid_bad.json"
+    vid_bad.write_text(
+        json.dumps({"clips": [{"clip_id": "c2", "has_fire": "false", "duration_s": 60.0}]}),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="JSON boolean"):
+        evaluate_video_results_json(vid_bad)
