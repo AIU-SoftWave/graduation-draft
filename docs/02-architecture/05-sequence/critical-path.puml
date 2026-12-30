@@ -1,67 +1,42 @@
 @startuml
-hide footbox
-title Sequence - Critical path: violation to alert (MVP)
-
-skinparam backgroundColor #FFFFFF
 skinparam shadowing false
-skinparam defaultTextAlignment center
-skinparam noteBackgroundColor #FFF8E1
-skinparam noteBorderColor #FFB300
-skinparam sequenceArrowColor #455A64
-skinparam sequenceParticipantBorderColor #607D8B
-skinparam sequenceParticipantBackgroundColor #ECEFF1
-skinparam sequenceLifeLineBorderColor #90A4AE
-skinparam sequenceGroupBorderColor #607D8B
-skinparam sequenceGroupBackgroundColor #FAFAFA
-skinparam sequenceGroupHeaderFontColor #37474F
-skinparam actorBorderColor #607D8B
-skinparam actorBackgroundColor #ECEFF1
-skinparam participant<<edge>>BackgroundColor #E3F2FD
-skinparam participant<<central>>BackgroundColor #ECEFF1
-skinparam participant<<external>>BackgroundColor #E0E0E0
+skinparam roundcorner 8
+skinparam defaultFontName "Inter, Segoe UI, Arial, sans-serif"
+skinparam defaultFontSize 12
+skinparam backgroundColor #FFFFFF
+skinparam sequence {
+  ArrowColor #1E3A8A
+  ArrowThickness 1.4
+  LifeLineBorderColor #94A3B8
+  LifeLineBackgroundColor #DBEAFE
+  ParticipantBorderColor #1D4ED8
+  ParticipantBackgroundColor #EFF6FF
+  ParticipantFontColor #0F172A
+  ParticipantFontStyle bold
+  ParticipantPadding 18
+}
 
-participant "Existing CCTV /\nIP cameras" as CAM <<external>>
-participant "AI detection service\n(YOLO + ByteTrack)" as DET <<edge>>
-participant "Edge backend\n(rules + local API)" as EB <<edge>>
-database "Edge local store" as ES <<edge>>
-participant "Local edge UI" as EUI <<edge>>
-participant "Backend API" as API <<central>>
-database "Events database" as EDB <<central>>
-database "Snapshot store" as SNAP <<central>>
-participant "Operator web UI" as UI <<central>>
-actor Supervisor as SUP
+participant "CCTV / .mp4" as cam #F8FAFC
+participant "AI Detector" as ai #EFF6FF
+participant "Backend API" as api #EFF6FF
+database "DB & Snapshots" as db #F1F5F9
+participant "Web UI" as ui #DBEAFE
 
-== Violation detected and buffered at the edge ==
-CAM -> DET : live RTSP feed\n[FR-01, MVP-C01]
-DET -> EB : tracks and detections\n[FR-02]
-EB -> EB : evaluate configured rule set\naccess / housekeeping / fire\n[FR-04, FR-26, FR-25, BR-07]
-EB -> ES : write event + one snapshot\n[FR-07, CR-02]
-
-== Sync to the central side and alert review ==
-alt central side reachable (normal)
-  EB -> API : buffered sync: event + snapshot
-  API -> SNAP : persist snapshot\n[FR-09]
-  API -> EDB : persist event\n[FR-09]
-  UI -> API : fetch alerts\n[FR-11]
-  API --> UI : alert + snapshot reference
-  UI --> SUP : show alert (view-only)\n[CR-01, MVP-C12]
-else central side unreachable (offline)
-  EB -> ES : events stay buffered
-  EUI -> EB : read local alerts\n[site LAN]
-  EB --> EUI : local alert view
-end
-
-note right of EB
-  Config (cameras, zones, rule sets)
-  is synced in advance from the
-  Backend API - not part of this flow.
-  [FR-19, BR-07]
-end note
-
-note over API, EDB
-  Latency target: p95 5 s pending
-  confirmation [NFR-01, Open #2].
-  No action record is kept [MVP-C12].
-end note
-
+cam -> ai : 1. [T0] Read video frame (IRtspStream)
+activate ai
+ai -> ai : 2. [T1] YOLO detect + debounce\n    Capture 1 JPEG (<=1280x720)
+ai -> api : 3. [T2] POST /api/events (7-field JSON + JPEG)
+activate api
+api -> db : 4. Persist event + store 1 JPEG
+activate db
+db --> api : 5. Committed
+deactivate db
+api -> ui : 6. [T3] Push SSE alert (GET /api/events/stream)
+activate ui
+api --> ai : 7. 201 Created (idempotent)
+deactivate ai
+ui -> api : 8. GET /api/snapshots/{event_id}.jpg
+api --> ui : 9. [T4] Alert JPEG rendered (view-only)
+deactivate api
+deactivate ui
 @enduml

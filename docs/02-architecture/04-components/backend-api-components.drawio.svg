@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="980px" height="420px" viewBox="0 0 980 420" style="background-color: rgb(255, 255, 255);" content="&lt;mxfile host=&quot;app.diagrams.net&quot; modified=&quot;2026-12-29T20:45:00.000Z&quot; agent=&quot;AIU-SoftWave&quot; version=&quot;24.7.17&quot; type=&quot;device&quot;&gt;
+  &lt;diagram id=&quot;l2-backend-api&quot; name=&quot;Level 2 - Backend API Components&quot;&gt;
+    &lt;mxGraphModel dx=&quot;1040&quot; dy=&quot;620&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;980&quot; pageHeight=&quot;420&quot; background=&quot;#FFFFFF&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;
+      &lt;root&gt;
+        &lt;mxCell id=&quot;0&quot; /&gt;
+        &lt;mxCell id=&quot;1&quot; parent=&quot;0&quot; /&gt;
+
+        &lt;mxCell id=&quot;be-cont&quot; value=&quot;&amp;lt;i&amp;gt;&amp;amp;laquo;container&amp;amp;raquo;&amp;lt;/i&amp;gt; &amp;lt;b&amp;gt;Backend API (ASP.NET Core — GP1)&amp;lt;/b&amp;gt;&quot; style=&quot;html=1;dropTarget=0;whiteSpace=wrap;shape=component;align=left;verticalAlign=top;spacingLeft=12;spacingTop=8;fillColor=#F8FAFF;strokeColor=#1D4ED8;strokeWidth=1.8;fontColor=#0F172A;fontSize=12.5;rounded=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;148&quot; y=&quot;20&quot; width=&quot;664&quot; height=&quot;380&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Boundary Ports matching L1 --&gt;
+        &lt;mxCell id=&quot;bp-op&quot; value=&quot;&quot; style=&quot;rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=1.6;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;142&quot; y=&quot;106&quot; width=&quot;12&quot; height=&quot;12&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;bp-sync&quot; value=&quot;&quot; style=&quot;rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=1.6;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;142&quot; y=&quot;274&quot; width=&quot;12&quot; height=&quot;12&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;bp-std&quot; value=&quot;&quot; style=&quot;rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=1.6;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;806&quot; y=&quot;88&quot; width=&quot;12&quot; height=&quot;12&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;bp-db&quot; value=&quot;&quot; style=&quot;rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=1.6;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;806&quot; y=&quot;168&quot; width=&quot;12&quot; height=&quot;12&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;bp-snap&quot; value=&quot;&quot; style=&quot;rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=1.6;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;806&quot; y=&quot;274&quot; width=&quot;12&quot; height=&quot;12&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;bp-cfg&quot; value=&quot;&quot; style=&quot;rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=1.6;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;806&quot; y=&quot;346&quot; width=&quot;12&quot; height=&quot;12&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- 5 GP1 Backend Components --&gt;
+        &lt;mxCell id=&quot;bc-sse&quot; value=&quot;&amp;lt;i&amp;gt;&amp;amp;laquo;component&amp;amp;raquo;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;Alerts &amp;amp;amp; SSE API&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;REST + Live Push&quot; style=&quot;html=1;dropTarget=0;whiteSpace=wrap;shape=component;align=center;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=1.5;fontColor=#0F172A;fontSize=11.5;rounded=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;184&quot; y=&quot;72&quot; width=&quot;166&quot; height=&quot;76&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;bc-ing&quot; value=&quot;&amp;lt;i&amp;gt;&amp;amp;laquo;component&amp;amp;raquo;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;Event Ingest Receiver&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;Idempotent POST&quot; style=&quot;html=1;dropTarget=0;whiteSpace=wrap;shape=component;align=center;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=1.5;fontColor=#0F172A;fontSize=11.5;rounded=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;184&quot; y=&quot;242&quot; width=&quot;166&quot; height=&quot;76&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;bc-cfg&quot; value=&quot;&amp;lt;i&amp;gt;&amp;amp;laquo;component&amp;amp;raquo;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;Config &amp;amp;amp; Risk Service&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;CRUD + Zone Risk&quot; style=&quot;html=1;dropTarget=0;whiteSpace=wrap;shape=component;align=center;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=1.5;fontColor=#0F172A;fontSize=11.5;rounded=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;404&quot; y=&quot;312&quot; width=&quot;176&quot; height=&quot;72&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;bc-repo&quot; value=&quot;&amp;lt;i&amp;gt;&amp;amp;laquo;component&amp;amp;raquo;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;EF Core Repository&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;Events, Config, Trace&quot; style=&quot;html=1;dropTarget=0;whiteSpace=wrap;shape=component;align=center;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=1.5;fontColor=#0F172A;fontSize=11.5;rounded=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;606&quot; y=&quot;136&quot; width=&quot;168&quot; height=&quot;76&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;bc-snap&quot; value=&quot;&amp;lt;i&amp;gt;&amp;amp;laquo;component&amp;amp;raquo;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;Snapshot Client&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;LocalSnapshotStore&quot; style=&quot;html=1;dropTarget=0;whiteSpace=wrap;shape=component;align=center;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=1.5;fontColor=#0F172A;fontSize=11.5;rounded=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;606&quot; y=&quot;242&quot; width=&quot;168&quot; height=&quot;76&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Key Internal Connectors --&gt;
+        &lt;mxCell id=&quot;eb-1&quot; value=&quot;IEventQuery&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=halfCircle;endFill=0;endSize=8;strokeColor=#334155;fontColor=#1E3A8A;fontStyle=1;fontSize=9.5;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;bc-sse&quot; target=&quot;bc-repo&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;eb-2&quot; value=&quot;IEventWriter&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=halfCircle;endFill=0;endSize=8;strokeColor=#334155;fontColor=#1E3A8A;fontStyle=1;fontSize=9.5;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;bc-ing&quot; target=&quot;bc-repo&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;eb-3&quot; value=&quot;ISnapshotWriter&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=halfCircle;endFill=0;endSize=8;strokeColor=#334155;fontColor=#1E3A8A;fontStyle=1;fontSize=9.5;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;bc-ing&quot; target=&quot;bc-snap&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;eb-4&quot; value=&quot;IConfigRepo&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=halfCircle;endFill=0;endSize=8;strokeColor=#334155;fontColor=#1E3A8A;fontStyle=1;fontSize=9.5;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;bc-cfg&quot; target=&quot;bc-repo&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+      &lt;/root&gt;
+    &lt;/mxGraphModel&gt;
+  &lt;/diagram&gt;
+&lt;/mxfile&gt;">
+  <rect width="980" height="420" fill="#FFFFFF"/>
+  <g style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;">
+    <rect x="148" y="20" width="664" height="380" rx="8" fill="#F8FAFF" stroke="#1D4ED8" stroke-width="1.8"/>
+    <g transform="translate(784,30)">
+      <rect x="4" y="0" width="14" height="17" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.2"/>
+      <rect x="0" y="3" width="7" height="3.5" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.2"/>
+      <rect x="0" y="10" width="7" height="3.5" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.2"/>
+    </g>
+    <text x="164" y="42" font-size="11.5" font-style="italic" fill="#1D4ED8">&#171;container&#187;</text>
+    <text x="246" y="42" font-size="13" font-weight="700" fill="#0F172A">Backend API (ASP.NET Core &#8212; GP1)</text>
+
+    <!-- Boundary Ports matching L1 -->
+    <rect x="142" y="106" width="12" height="12" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.6"/>
+    <rect x="142" y="274" width="12" height="12" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.6"/>
+    <rect x="806" y="88" width="12" height="12" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.6"/>
+    <rect x="806" y="168" width="12" height="12" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.6"/>
+    <rect x="806" y="274" width="12" height="12" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.6"/>
+    <rect x="806" y="346" width="12" height="12" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.6"/>
+
+    <!-- Left Provided Interface Lollipops -->
+    <path d="M 66 112 L 142 112" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <circle cx="60" cy="112" r="6" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5"/>
+    <text x="68" y="94" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1E3A8A">IOperatorAPI</text>
+
+    <path d="M 66 280 L 142 280" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <circle cx="60" cy="280" r="6" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5"/>
+    <text x="68" y="262" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1E3A8A">IEventSync</text>
+
+    <!-- Right Provided / Required Interface Stubs -->
+    <path d="M 818 94 L 892 94" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <circle cx="898" cy="94" r="6" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5"/>
+    <text x="894" y="76" text-anchor="middle" font-size="10" font-weight="600" fill="#1E3A8A">IStandardEvent</text>
+
+    <path d="M 818 174 L 892 174" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <path d="M 902 164 A 10 10 0 0 0 902 184" fill="none" stroke="#334155" stroke-width="1.5"/>
+    <text x="894" y="156" text-anchor="middle" font-size="9.5" font-weight="600" fill="#475569">IEventPersistence</text>
+
+    <path d="M 818 280 L 892 280" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <path d="M 902 270 A 10 10 0 0 0 902 290" fill="none" stroke="#334155" stroke-width="1.5"/>
+    <text x="894" y="262" text-anchor="middle" font-size="9.5" font-weight="600" fill="#475569">ISnapshotPersist</text>
+
+    <path d="M 818 352 L 892 352" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <path d="M 902 342 A 10 10 0 0 0 902 362" fill="none" stroke="#334155" stroke-width="1.5"/>
+    <text x="894" y="334" text-anchor="middle" font-size="10" font-weight="600" fill="#1E3A8A">IConfigSync</text>
+
+    <!-- 5 GP1 Backend Components -->
+    <rect x="184" y="72" width="166" height="76" rx="6" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.5"/>
+    <text x="267" y="95" text-anchor="middle" font-size="9.5" font-style="italic" fill="#1E40AF">&#171;component&#187;</text>
+    <text x="267" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">Alerts &amp; SSE API</text>
+    <text x="267" y="132" text-anchor="middle" font-size="10" fill="#334155">REST + Live Push</text>
+
+    <rect x="184" y="242" width="166" height="76" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5"/>
+    <text x="267" y="265" text-anchor="middle" font-size="9.5" font-style="italic" fill="#1E40AF">&#171;component&#187;</text>
+    <text x="267" y="284" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">Event Ingest Receiver</text>
+    <text x="267" y="302" text-anchor="middle" font-size="10" fill="#475569">Idempotent POST</text>
+
+    <rect x="404" y="312" width="176" height="72" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5"/>
+    <text x="492" y="334" text-anchor="middle" font-size="9.5" font-style="italic" fill="#1E40AF">&#171;component&#187;</text>
+    <text x="492" y="353" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">Config &amp; Risk Service</text>
+    <text x="492" y="370" text-anchor="middle" font-size="10" fill="#475569">CRUD + Zone Risk</text>
+
+    <rect x="606" y="136" width="168" height="76" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5"/>
+    <text x="690" y="159" text-anchor="middle" font-size="9.5" font-style="italic" fill="#1E40AF">&#171;component&#187;</text>
+    <text x="690" y="178" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">EF Core Repository</text>
+    <text x="690" y="196" text-anchor="middle" font-size="10" fill="#475569">Events, Config, Trace</text>
+
+    <rect x="606" y="242" width="168" height="76" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5"/>
+    <text x="690" y="265" text-anchor="middle" font-size="9.5" font-style="italic" fill="#1E40AF">&#171;component&#187;</text>
+    <text x="690" y="284" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">Snapshot Client</text>
+    <text x="690" y="302" text-anchor="middle" font-size="10" fill="#475569">LocalSnapshotStore</text>
+
+    <!-- Port Delegations & Internal Ball-and-Socket Wiring -->
+    <path d="M 154 112 L 184 112" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <path d="M 154 280 L 184 280" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <path d="M 166 112 L 166 348 L 404 348" fill="none" stroke="#334155" stroke-width="1.3"/>
+
+    <!-- Alerts -> StandardEvent port -->
+    <path d="M 350 94 L 806 94" fill="none" stroke="#334155" stroke-width="1.3"/>
+
+    <!-- Alerts -(0- Repo : IEventQuery -->
+    <path d="M 350 128 L 474 128 L 474 162 L 516 162" fill="none" stroke="#334155" stroke-width="1.3"/>
+    <path d="M 525 153 A 9 9 0 0 0 525 171" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <circle cx="526" cy="162" r="5" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.4"/>
+    <path d="M 531 162 L 606 162" fill="none" stroke="#334155" stroke-width="1.3"/>
+    <text x="526" y="147" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1E3A8A">IEventQuery</text>
+
+    <!-- Ingest -> SSE broadcast (vertical) -->
+    <path d="M 267 242 L 267 204" fill="none" stroke="#334155" stroke-width="1.3"/>
+    <path d="M 258 195 A 9 9 0 0 0 276 195" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <circle cx="267" cy="194" r="5" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.4"/>
+    <path d="M 267 189 L 267 148" fill="none" stroke="#334155" stroke-width="1.3"/>
+    <text x="314" y="198" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1E3A8A">IAlertBroadcast</text>
+
+    <!-- Ingest -(0- Repo : IEventWriter -->
+    <path d="M 350 262 L 474 262 L 474 192 L 516 192" fill="none" stroke="#334155" stroke-width="1.3"/>
+    <path d="M 525 183 A 9 9 0 0 0 525 201" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <circle cx="526" cy="192" r="5" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.4"/>
+    <path d="M 531 192 L 606 192" fill="none" stroke="#334155" stroke-width="1.3"/>
+    <text x="526" y="213" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1E3A8A">IEventWriter</text>
+
+    <!-- Ingest -(0- Snapshot : ISnapshotWriter -->
+    <path d="M 350 282 L 474 282" fill="none" stroke="#334155" stroke-width="1.3"/>
+    <path d="M 483 273 A 9 9 0 0 0 483 291" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <circle cx="484" cy="282" r="5" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.4"/>
+    <path d="M 489 282 L 606 282" fill="none" stroke="#334155" stroke-width="1.3"/>
+    <text x="484" y="268" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1E3A8A">ISnapshotWriter</text>
+
+    <!-- Config -> Repo & ConfigSync port -->
+    <path d="M 580 352 L 806 352" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <path d="M 580 332 L 594 332 L 594 202 L 606 202" fill="none" stroke="#334155" stroke-width="1.3"/>
+
+    <!-- Right port delegations -->
+    <path d="M 774 174 L 806 174" fill="none" stroke="#334155" stroke-width="1.4"/>
+    <path d="M 774 280 L 806 280" fill="none" stroke="#334155" stroke-width="1.4"/>
+  </g>
+</svg>

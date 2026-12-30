@@ -1,57 +1,54 @@
 ---
 name: uml-architecture-diagrams
 description: >-
-  Guides the creation and migration of 4-level software architecture diagrams
-  (Level 0 System Context, Level 1 Container, Level 2 Component, and Level 3
-  Class diagrams) using native UML 2.x PlantUML notation (ports, provided
-  lollipops, required sockets, and ball-and-socket assembly connectors). Use
-  this skill whenever the user asks to create, update, or convert architecture,
-  context, container, component, or SOLID class diagrams to UML notation in
-  PlantUML.
+  Guides the creation and maintenance of clean, zero-clutter UML 2.5 architecture
+  diagrams across Context, Container, Component, Deployment, Use Case, Sequence,
+  ERD, State, and selective Class views using Draw.io (.drawio.svg with native
+  UML 2.5 ports, provided lollipops, required sockets, and 90° orthogonal routing)
+  paired with PlantUML (.puml) for behavioral and data diagrams.
 ---
 
-# UML 2.x Architecture Diagrams (PlantUML)
+# UML 2.5 Architecture Diagrams (Draw.io + PlantUML Hybrid)
 
-Produce clean, standards-compliant UML 2.x architecture diagrams across the four levels of zoom (**Context -> Container -> Component -> Code**) using native PlantUML (`1.2023+`, tested on `1.2026.10`) instead of C4-PlantUML macros.
+Produce clean, publication-grade UML 2.5 architecture diagrams using a **Hybrid Standard** and **Zero-Clutter Rules**:
 
-## Workflow
+- **Draw.io UML 2.5 (`.drawio.svg` with embedded `<mxfile>` XML):** Use for 2D structural views where boundary ports, lollipop (`O`) & socket (`(`) connectors, and strict 90° orthogonal routing matter:
+  - `01-use-case/` (Use Case — full MVP)
+  - `02-system-context/` (Level 0 — System Context, full MVP boundary)
+  - `03-containers/` (Level 1 — Containers, 4-container platform skeleton)
+  - `04-components/` (Level 2 — Components, clean 5-box blueprints before Sprint coding, updated in place as-built)
+  - `06-deployment/` (Deployment — 3D UML nodes, active topology only)
+- **PlantUML (`.puml` + `rendered/*.{png,svg}`):** Use for 1D/behavioral/data views where text-as-code auto-layout excels:
+  - `05-sequence/` (Happy-path critical sequence; keep retry/failure flows separate)
+  - ERD / Database Schema (JIT inside backend DB PR)
+  - Selective State Machine (e.g., debounce/cooldown, offline retry) & selective Level 3 Class diagrams (key patterns only)
 
-### 1. Verify PlantUML Version
-Check which `plantuml` binary is available before rendering. Native `portin`/`portout` syntax requires modern PlantUML (`1.2023+`):
-- Prefer `~/.local/bin/plantuml` (or a recent `plantuml.jar`) over older system packages such as `/usr/bin/plantuml` (`1.2020.02`, which lacks `portin`/`portout`).
-- Run `plantuml -version` to confirm.
+## Zero-Clutter Design Rules (Mandatory)
 
-### 2. Choose the Zoom Level & Template
-Start from the matching template in `./templates/`:
-- **Level 0 — System Context:** [level0-system-context.puml](./templates/level0-system-context.puml) (`<<system>>` box, actors, provided boundary ports + lollipops, required external ports + ball-and-socket connectors to `<<external>>` systems).
-- **Level 1 — Container:** [level1-container.puml](./templates/level1-container.puml) (`<<system>>` boundary enclosing `<<service>>` containers grouped by owner/domain, boundary ports, internal `-(0-` ball-and-socket assembly connectors, `<<external>>` systems, and `<<database>>`).
-- **Level 2 — Component:** [level2-component.puml](./templates/level2-component.puml) (top actor + provided lollipop + `portin` on `<<container>>`, internal `<<component>>` boxes wired via `-(0-`, bottom `portout` squares connected via `-(0-` to external `<<service>>`, `<<external>>`, and `<<database>>`).
-- **Level 3 — Code (Class Diagram):** [level3-class.puml](./templates/level3-class.puml) (`<<provided>>` interfaces, `<<component>>` classes, `<<required>>` interfaces, and owned domain entities applying SOLID).
+1. **No essays on diagrams:** Never add yellow sticky notes, multi-row legend tables, or parenthetical FR/BR/ADR IDs inside boxes. All prose, guardrails, and requirement traceability belong in the folder's `README.md` and `interfaces.md`.
+2. **One canonical diagram per level:** Never maintain parallel GP1 vs. Full-MVP duplicates or obsolete `TBD` topologies; explain GP1 vs. GP2 evolution in `README.md`.
+3. **Max 2–3 short lines per box:** `<<stereotype>>` + clean Name + optional 1-line tech tag (`[React SPA]`, `[ASP.NET Core]`).
+4. **Unified visual palette across both tools:**
+   - Primary system / actors: `#EFF6FF` fill, `#1D4ED8` border, `#0F172A` text (`#DBEAFE` accent for `<<webapp>>` or active bars).
+   - External systems: `#F8FAFC` fill, `#64748B` border.
+   - Storage / DB: `#F1F5F9` fill, `#475569` border.
+   - Connectors & ports: `#334155` lines (strict 90° orthogonal in Draw.io), white `#FFFFFF` port squares with `#1D4ED8` border, `#1E3A8A` interface labels.
 
-Consult [uml-notation-cheatsheet.md](./references/uml-notation-cheatsheet.md) for exact syntax, `skinparam` theme, and layout pitfalls.
+## Core UML 2.5 Semantics
 
-### 3. Enforce Core UML 2.x Rules
-1. **Component style:** Always include `skinparam componentStyle uml2` so components render with the standard UML 2.x two-tab icon.
-2. **Port invariant:** Every interface crossing a `<<system>>` or `<<container>>` boundary **must** attach to a port square (`portin " "` / `portout " "`). Never leave an unconnected port or a portless boundary interface.
-3. **Lollipop vs. socket direction:**
+1. **Port invariant:** Every interface crossing a `<<system>>` or `<<container>>` boundary **must** attach to a port square sitting cleanly on the border.
+2. **Lollipop vs. socket direction:**
    - **Provided interface (lollipop `O`):** attached to the provider.
    - **Required interface (socket `(`):** attached to the consumer.
-   - **Assembly connector:** `consumer -(0- provider : IName` (socket on `consumer`, ball on `provider`).
-4. **Black-box discipline (Level 2):** Do **not** draw interfaces (`IFoo`, `IFooRepository`) or domain model lists as fake `<<component>>` boxes. Model interfaces as lollipops/assembly connectors, and list owned tables/entities inside the `<<database>>` label (leaving full entity structure for Level 3 Class Diagrams).
-5. **Preserve output filenames:** When updating existing diagrams embedded in Markdown/reports, preserve the exact `@startuml <name>` identifier (or omit `<name>` to match the `.puml` basename) so rendered PNGs overwrite the expected targets in place.
+   - **Ball-and-socket assembly connector:** socket `(` faces the requiring side, ball `O` faces the providing side.
+3. **Agile cadence ("Stable Top, Evolving Bottom"):** Level 0 & Use Case model the full MVP boundary; clean 5-box Level 2 Component blueprints are drafted right before Sprint coding once contracts lock and updated in place as-built; ERD and selective State/Class diagrams are authored **with or after real code**. Never create diagrams per trivial user story.
 
-### 4. Apply Readability & Layout Patterns
-- **Actor separation:** Always use double-dash `--(` / `)--` (never single-dash `-(`) between actors and provided interface lollipops so GraphViz places actors in a clean separate rank without overlapping interface labels.
-- **High-fan-out Level 0 diagrams:** When a system exposes many provided interfaces (> 8), repeat the actor cleanly on **both left and right** grouped by functional area (3–4 interfaces per actor instance) with `-[hidden]right-` ordering links to eliminate crossing lines and keep a balanced print-friendly aspect ratio.
-- **Dense Level 1 databases:** On large multi-service Level 1 diagrams, connect service groups to a single `portout` (`IPersistence`) -> `<<database>>` to avoid dozens of crossing lines; show per-service `portout` -> `<<database>> (<schema> schema)` on Level 2 Component diagrams and per-owner split Container diagrams.
-- **Clean legends:** Never put raw Markdown backticks in PlantUML `legend` blocks (they render literally).
+## Validation & Rendering
 
-### 5. Render & Validate
-1. Render all modified `.puml` files to PNG (`plantuml -tpng ...`) and verify exit code `0`.
-2. Check generated PNG dimensions — ensure no diagram hits PlantUML's default `4096px` clipping limit.
-3. Verify zero leftover `C4_` includes if migrating from C4-PlantUML.
-4. **Visually inspect** rendered PNGs to verify:
-   - UML2 component icons appear on components.
-   - Ports sit cleanly on boundaries with no orphan ports.
-   - Socket `(` always faces the requiring side and lollipop `O` faces the providing side.
-   - No overlapping labels or clipped legends.
+- **Draw.io (`.drawio.svg`):** Must be valid XML with `<svg ... content="...&lt;mxfile...&gt;...">` so GitHub renders it natively and VS Code (*Draw.io Integration*) opens it for editing.
+- **PlantUML (`.puml`):** Requires PlantUML `1.2023+` (tested on `1.2026.10`). Render both PNG and SVG:
+  ```bash
+  plantuml -tpng -o rendered <file>.puml
+  plantuml -tsvg -o rendered <file>.puml
+  ```
+- Always run `python3 .github/scripts/check-docs.py` and visually inspect every created or modified diagram before opening a PR. Consult [uml-notation-cheatsheet.md](./references/uml-notation-cheatsheet.md) for PlantUML syntax details.

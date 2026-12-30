@@ -102,6 +102,6 @@ Fill one row per candidate pilot camera:
 
 ## 5. Part D — Within 48 Hours After the Tour
 
-1. **Same evening (30-min team debrief):** Consolidate all 3 pairs' notes into a PR updating [`requirements.md`](./requirements.md) and locking [`roster.md`](../05-team-and-workflow/roster.md) (assign the 3 pairs + Tech Lead + Factory Liaison).
+1. **Same evening (30-min team debrief):** Consolidate all 3 tour pairs' notes into a PR updating [`requirements.md`](./requirements.md) and locking [`roster.md`](../05-team-and-workflow/roster.md) (assign the 2 flexible teams — 3 AI + 3 Software — plus Tech Lead + Factory Liaison).
 2. **Upload approved sample clips** (if granted) to the team's shared **Google Drive** (`04-datasets-and-footage/`) — never commit video files to Git.
-3. **Kick off Sprint 0 ADRs & Research Issues:** Each pair takes ownership of its blocking ADRs (`ADR-001`–`ADR-006`) and Fire-first baseline study so Sprint 1 coding starts on locked contracts.
+3. **Kick off Sprint 0 ADRs & Research Issues:** Both teams take ownership of their blocking ADRs (`ADR-001`–`ADR-006`) and Fire-first baseline study so Sprint 1 coding starts on locked contracts.

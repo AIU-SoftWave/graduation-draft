@@ -10,4 +10,5 @@
 3. What precision, recall, and max false alerts/camera/hour thresholds (`Open #3`, `NFR-02`, `NFR-03`) should we commit to in [`adr-004`](../../03-decisions/adr-004-fire-detection-baseline.md)?
 
 ## Studies in This Folder
+- [Fire & Smoke Datasets, Leakage Audit & Evaluation Protocol](./datasets-and-eval-protocol.md) (`#98`)
 - [Pretrained Fire Baseline, Unified ONNX Adapters & RTX 3060 Hardware Profile](./model-landscape-and-baseline.md) (`#99`)

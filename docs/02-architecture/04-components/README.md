@@ -1,30 +1,54 @@
-# Level 2: Component Diagrams (UML 2.x) — MVP
+# Level 2: Component Diagrams (UML 2.5) — GP1 Blueprints
 
-Native UML 2.x internal component decompositions for the MVP runtime containers.
+Clean 5-box Draw.io UML 2.5 component blueprints for the two GP1 runtime services, mapped 1-to-1 to Sprint 2 tasks under [`#106`](https://github.com/AIU-SoftWave/graduation-draft/issues/106) and [`#107`](https://github.com/AIU-SoftWave/graduation-draft/issues/107). Update these diagrams in place inside `#129` / `#132` if any internal module shifts during implementation.
 
-| View | Level | Source | Rendered | Scope |
-|---|---|---|---|---|
-| Edge Node (AI Detection Service + Edge Backend) | Level 2 (Component) | [`edge-node-components.puml`](./edge-node-components.puml) | [`rendered/edge-node-components.png`](./rendered/edge-node-components.png) (also SVG) | Internal components of the on-site AI Detection Service and Edge Backend containers |
-| Central Backend API | Level 2 (Component) | [`backend-api-components.puml`](./backend-api-components.puml) | [`rendered/backend-api-components.png`](./rendered/backend-api-components.png) (also SVG) | Internal components of the central Backend API container |
+| Container | Diagram (`.drawio.svg`) | Parent Epic & Tasks |
+|---|---|---|
+| **AI Detection Service** (`src/ai-detector/`) | [`ai-detector-components.drawio.svg`](./ai-detector-components.drawio.svg) | `#106` (`#100`, `#99`, `#130`–`#132`) |
+| **Backend API** (`src/backend/`, ASP.NET Core) | [`backend-api-components.drawio.svg`](./backend-api-components.drawio.svg) | `#107` (`#126`–`#129`) |
+
+### AI Detection Service (GP1 Fire Vertical Slice)
+
+![Level 2: AI Detection Service Components](./ai-detector-components.drawio.svg)
+
+### Backend API (ASP.NET Core — GP1)
+
+![Level 2: Backend API Components](./backend-api-components.drawio.svg)
 
 **Source of truth:** [`docs/01-requirements/requirements.md`](../../01-requirements/requirements.md).  
 **Canonical interface contracts:** [`../interfaces.md`](../interfaces.md).  
-**Parent container views:** [`../03-containers/README.md`](../03-containers/README.md).
+**Parent container view:** [`../03-containers/README.md`](../03-containers/README.md).
 
-## UML 2.x Notation
+## GP1 Responsibility Mapping
 
-All diagrams in this directory use native UML 2.x PlantUML notation (`skinparam componentStyle uml2`):
+The reference tables below summarize full-MVP component responsibilities across Edge and Central tiers. The [accepted T4 contracts](https://github.com/AIU-SoftWave/graduation-draft/pull/119) and [Level 1 container mapping](../03-containers/README.md#gp1-single-device-mapping) map those responsibilities onto the GP1 4-container stack:
 
-- **Boundary ports (`portin` / `portout`):** Every interface crossing a `<<container>>` boundary attaches to a square port on the container border.
-- **Assembly connectors (`-(0-` / `-0)-`):** Ball-and-socket connectors with the socket `(` on the requiring consumer and the lollipop `O` on the providing service or store.
-- **Internal delegation (`--`):** Solid lines bind boundary ports directly to the internal components that realize or consume them.
-- **Black-box discipline:** Interfaces are modeled as assembly connectors rather than component boxes; owned tables and object collections are listed inside `<<database>>` labels.
+| GP1 interface | L2 responsibility / mapping |
+|---|---|
+| `IRtspStream` | Ingestion component; direct local file in GP1, live RTSP in GP2 |
+| `IAlertView` / `IRiskView` / `IPlatformConfig` | Operator UI delegates to `IOperatorAPI`; Fire alert SSE `GET /api/events/stream` plus recent-list recovery, zone risk and config only |
+| `IEventSync` / `ILocalBuffer` | Event Sync Worker and persistent SQLite + pending JPEG volume owned by `ai-detector`; backend Event Sync Receiver accepts multipart event + JPEG idempotently |
+| `IConfigSync` | Config Service and AI config manager; push `POST /internal/config`, pull `GET /api/config/runtime` at startup/reconnect |
+| `IEventPersistence` | Event Repository → PostgreSQL, backend only; separate telemetry |
+| `ISnapshotPersistence` | Snapshot Storage Client → backend `LocalSnapshotStore` private volume |
+| `IStandardEvent` | Standard Event Publisher; external read-only `GET /api/events` with seven-field JSON |
+
+The detector, Fire Rule Set and Event Sync Worker are responsibilities within `ai-detector` in GP1; `IDetectionIngest` and `IRuleConfig` become internal handoffs, not new network APIs. Separate site UI/`ILocalSiteOps`, shift/crew, access and housekeeping remain GP2. Implementation-level L2 detail should evolve alongside code; no speculative new L2 diagrams are required for this high-level GP1 deliverable.
+
+## UML 2.5 Notation
+
+Diagrams in this directory follow the **Draw.io UML 2.5 (`.drawio.svg`)** standard — drafted as clean 5-box blueprints right before Sprint coding (once contracts are locked) and updated in place as-built inside `#129` / `#132` (and GP2 service epics):
+
+- **Boundary ports:** Every interface crossing a `<<container>>` boundary attaches to a white/blue port square on the container border.
+- **Assembly connectors:** Ball-and-socket lollipop (`O`) / socket (`(`) connectors with the socket on the requiring consumer and the lollipop on the providing service or store, using strict 90° orthogonal routing.
+- **Internal delegation:** Solid orthogonal lines bind boundary ports directly to the internal components that realize or consume them.
+- **Black-box discipline:** Interfaces are modeled as ball-and-socket connectors rather than fake component boxes; owned tables and object collections are listed inside `<<database>>` labels.
 
 ---
 
-## 1. Edge Node — `edge-node-components.puml` (Level 2)
+## 1. Edge Node / AI Detection Service Reference (Level 2)
 
-Zooms into the **AI Detection Service** and **Edge Backend** containers from the edge/cloud container view ([`../03-containers/container-edge.puml`](../03-containers/container-edge.puml)). Raw RTSP video stays on site; only structured events and single alert snapshots sync upstream.
+Zooms into the **AI Detection Service** (and GP2 **Edge Backend**) from the [Level 1 container view](../03-containers/README.md). Raw video stays on site; only structured events and single alert snapshots sync upstream.
 
 ### AI Detection Service Components
 
@@ -60,7 +84,7 @@ See [`../interfaces.md`](../interfaces.md) for full contract definitions.
 
 ---
 
-## 2. Central Backend API — `backend-api-components.puml` (Level 2)
+## 2. Central Backend API Reference (Level 2)
 
 Zooms into the central **Backend API** container shared across the edge/cloud, cloud, and fog container views. Edge/fog nodes never access central databases directly; all upstream event sync, downstream config push, operator queries, and external event feeds terminate here.
 
@@ -91,11 +115,6 @@ See [`../interfaces.md`](../interfaces.md) for full contract definitions.
 
 ---
 
-## Render
+## Diagram Standard
 
-Requires PlantUML `1.2023+` (e.g., `~/.local/bin/plantuml` `1.2026+`) for native UML 2.x `portin` / `portout` support.
-
-```bash
-plantuml -tpng -o rendered edge-node-components.puml backend-api-components.puml
-plantuml -tsvg -o rendered edge-node-components.puml backend-api-components.puml
-```
+Authored in **Draw.io UML 2.5 (`.drawio.svg`)** as concise 5-box pre-Sprint blueprints once contracts lock, then kept in sync as-built inside implementation PRs (`#129`, `#132`, and GP2 service epics) using native boundary ports and ball-and-socket connectors.
