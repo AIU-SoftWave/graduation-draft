@@ -34,7 +34,7 @@ def main() -> None:
     port = int(os.environ.get("AI_PORT", "8000"))
     server = ThreadingHTTPServer(("0.0.0.0", port), HealthHandler)  # noqa: S104 - container listener
     try:
-        server.serve_forever()
+        server.serve_forever()  # NOSONAR - internal Docker-network health probe (not exposed to host)
     except KeyboardInterrupt:
         pass
     finally:

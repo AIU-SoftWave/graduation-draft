@@ -25,11 +25,11 @@ Boot the complete 4-container GP1 stack (`web`, `backend`, `ai-detector`, `postg
    ```
 2. **CPU baseline (default — works on any laptop):**
    ```bash
-   docker compose up --build
+   docker compose up --build -d
    ```
 3. **NVIDIA GPU override (Linux / WSL2):**
    ```bash
-   docker compose -f compose.yaml -f infra/docker-compose.gpu.yml up --build
+   docker compose -f compose.yaml -f infra/docker-compose.gpu.yml up --build -d
    ```
 
 ---
@@ -42,7 +42,7 @@ curl -fsS http://localhost:8080/health
 ```
 
 - Web UI shell: `http://localhost:8080/`
-- Nginx `/api/*` reverse proxy forwards to `backend:8080` with `proxy_buffering off;` for live SSE (`GET /api/events/stream`).
+- Nginx `/api/*` reverse proxy forwards to `backend:8080` with `proxy_buffering off;` for live SSE (`GET /api/events/stream`, planned in Sprint 2 `#128`).
 
 ---
 

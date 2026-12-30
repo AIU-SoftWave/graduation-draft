@@ -11,6 +11,8 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS runtime
 WORKDIR /app
 
 COPY --from=build /app/publish ./
+RUN mkdir -p /data/snapshots /data/reference-frames \
+    && chown -R "$APP_UID:$APP_UID" /data
 
 USER $APP_UID
 EXPOSE 8080
