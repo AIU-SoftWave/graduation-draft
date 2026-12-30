@@ -16,7 +16,7 @@ Shown on [`system-context.drawio.svg`](./02-system-context/system-context.drawio
 |---|---|---|---|---|
 | `IAlertView` | `Web UI` → `Supervisor` | HTTPS + SSE (`GET /api/events/stream`) | View-only Fire alerts + 1 JPEG (`p95 <= 5 s`) | Adds Access & Housekeeping alerts |
 | `IRiskView` | `Web UI` → `Supervisor` | HTTPS (`GET /api/risk/summary`) | Zone-only risk counts & trend | Adds per-shift & per-crew risk (`ADR-003`) |
-| `IPlatformConfig` | `Web UI` → `IT / Maintenance` | HTTPS (`/api/cameras`, `/zones`, `/rules`) | 1 `.mp4` source, ROI on 1 static JPEG, Fire rules | Live RTSP cams, shifts, all 3 rule sets |
+| `IPlatformConfig` | `Web UI` → `IT / Maintenance` | HTTPS (`/api/cameras`, `/api/zones`, `/api/rules`) | 1 `.mp4` source, ROI on 1 static JPEG, Fire rules | Live RTSP cams, shifts, all 3 rule sets |
 | `IRtspStream` | `Existing CCTV` → `AI Detector` | Local `.mp4` (GP1) / Live RTSP LAN (GP2) | Direct read-only `.mp4` (`source_type: mp4_file`) | Live RTSP (`source_type: rtsp`), stays on LAN |
 | `IStandardEvent` | `Backend API` → `External Tools` | HTTP/JSON (`GET /api/events`) | Read-only 7-field poll API (zero actuation) | Optional webhook push (still zero actuation) |
 | `ILocalSiteOps` *(GP2)* | `Local Site UI` → `IT / Maintenance` | HTTP / Site LAN | Not active in GP1 single-host stack | On-site offline fallback under Edge–Cloud split |
@@ -29,7 +29,7 @@ Shown inside [`containers-mvp.drawio.svg`](./03-containers/containers-mvp.drawio
 
 | Interface | Provider → Consumer | Protocol / Routes | Key Contract Rule |
 |---|---|---|---|
-| `IOperatorAPI` | `Backend API` → `Web UI` | HTTP/JSON + SSE (`GET /api/events`, `/api/events/stream`, `/api/snapshots/{id}.jpg`, `/api/risk/summary`, `/api/cameras`, `/zones`, `/rules`) | View-only alerts; static reference frame via `GET /api/cameras/{id}/reference-frame` |
+| `IOperatorAPI` | `Backend API` → `Web UI` | HTTP/JSON + SSE (`GET /api/events`, `/api/events/stream`, `/api/snapshots/{event_id}.jpg`, `/api/risk/summary`, `/api/cameras`, `/api/zones`, `/api/rules`) | View-only alerts; static reference frame via `GET /api/cameras/{id}/reference-frame` |
 | `IEventSync` | `Backend API` → `AI Detector` | Atomic `multipart/form-data` `POST /api/events` (`event` JSON + 1 JPEG `<=1280x720` Q80) | Idempotent on `event_id` (`201` new, `200` duplicate); optional `X-Trace-T0..T2` headers stored only in `event_telemetry` |
 | `IConfigSync` | `AI Detector` ↔ `Backend API` | Push `POST /internal/config` on save + startup pull `GET /api/config/runtime` | Live hot-reload with zero container restarts (`BR-07`) |
 | `ILocalBuffer` | `Local Buffer` → `AI Detector` | Persistent SQLite DB + pending JPEGs on AI volume | Retains unacknowledged events across `backend` outages; deletes only after `201`/`200` |
@@ -56,6 +56,7 @@ Shown inside [`containers-mvp.drawio.svg`](./03-containers/containers-mvp.drawio
 | `IAlertBroadcast` | `Event Ingest Receiver` → `Alerts & SSE API` | Pushes newly committed 7-field events to live SSE subscribers (`GET /api/events/stream`) |
 | `IEventQuery` | `Alerts & SSE API`, `Config & Risk Service` → `EF Core Repository` | Read-only event history, zone risk aggregation, and external `GET /api/events` queries |
 | `IEventWriter` | `Event Ingest Receiver` → `EF Core Repository` | Idempotent `event_id` insert + isolated `event_telemetry` write |
+| `IConfigRepo` | `Config & Risk Service` → `EF Core Repository` | Persists & reads cameras, normalized ROI zones, rules, and GP2 shifts |
 | `ISnapshotWriter` | `Event Ingest Receiver` → `Snapshot Client` | Validates JPEG content/size and writes 1 evidence blob via `ISnapshotStore` |
 
 ---
