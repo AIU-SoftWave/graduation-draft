@@ -139,7 +139,11 @@ class DetrFireDetector(FireDetector):
         orig_h, orig_w = frame.shape[:2]
         if self._image_processor is not None:
             rgb_full = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-            raw_inputs = self._image_processor(images=rgb_full, return_tensors="pt")
+            raw_inputs = self._image_processor(
+                images=rgb_full,
+                return_tensors="pt",
+                size={"height": self._input_size[0], "width": self._input_size[1]},
+            )
             model_inputs: dict[str, Any] = {}
             for key, value in raw_inputs.items():
                 if hasattr(value, "to"):

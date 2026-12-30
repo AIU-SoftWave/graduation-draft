@@ -488,8 +488,15 @@ def test_mocked_ultralytics_and_detr_wrappers_and_benchmark_cli(
         def from_pretrained(cls, _ref: str) -> _FakeHFProcessor:
             return cls()
 
-        def __call__(self, *, images: object, return_tensors: str) -> dict[str, _FakeTensor]:
+        def __call__(
+            self,
+            *,
+            images: object,
+            return_tensors: str,
+            size: dict[str, int] | None = None,
+        ) -> dict[str, _FakeTensor]:
             assert return_tensors == "pt"
+            assert size == {"height": 640, "width": 640}
             return {"pixel_values": _FakeTensor(np.zeros((1, 3, 64, 64), dtype=np.float32))}
 
         def post_process_object_detection(
