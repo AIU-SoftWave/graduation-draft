@@ -9,4 +9,27 @@ updates:
       - "priority:p2"
     commit-message:
       prefix: "chore(ci)"
-  # Add pip / npm ecosystems here once Sprint 1 services are scaffolded (ADR-006).
+
+  - package-ecosystem: "uv"
+    directory: "/src/ai-detector"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "type:chore"
+      - "priority:p2"
+      - "squad:ai"
+    commit-message:
+      prefix: "chore(ai-detector)"
+
+  - package-ecosystem: "nuget"
+    directory: "/src/backend"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "type:chore"
+      - "priority:p2"
+      - "squad:software"
+    commit-message:
+      prefix: "chore(backend)"
+
+  # Add npm ecosystem for /src/web once src/web/package.json lands.
