@@ -904,6 +904,16 @@ def test_rule_registry_supports_pluggable_evaluators_without_core_edits() -> Non
     assert len(built) == 1
     assert isinstance(built[0], DummyAccessRule)
 
+    # build_all must not pass cooldown_tracker as a keyword to positional-only factories
+    def pos_only_factory(config: RuleConfig, cooldown_tracker: object = None, /) -> IRuleEvaluator:
+        return DummyAccessRule(config)
+
+    pos_registry = RuleRegistry()
+    pos_registry.register("access", pos_only_factory)
+    built_pos = pos_registry.build_all([access_cfg])
+    assert len(built_pos) == 1
+    assert isinstance(built_pos[0], DummyAccessRule)
+
     # Duplicate registration rejected unless override=True
     with pytest.raises(ValueError, match="already registered"):
         registry.register("access", DummyAccessRule)

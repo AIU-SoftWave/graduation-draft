@@ -339,9 +339,16 @@ class ZoneCooldownTracker:
 
 
 def _factory_accepts_kwarg(factory: RuleFactory, kwarg_name: str) -> bool:
-    """Return True if ``factory`` accepts ``kwarg_name`` explicitly or via ``**kwargs``."""
+    """Return True if ``factory`` accepts ``kwarg_name`` as a keyword argument or via ``**kwargs``."""
     params = inspect.signature(factory).parameters.values()
-    return any(p.kind is inspect.Parameter.VAR_KEYWORD or p.name == kwarg_name for p in params)
+    return any(
+        p.kind is inspect.Parameter.VAR_KEYWORD
+        or (
+            p.name == kwarg_name
+            and p.kind in (inspect.Parameter.POSITIONAL_OR_KEYWORD, inspect.Parameter.KEYWORD_ONLY)
+        )
+        for p in params
+    )
 
 
 class RuleRegistry:
