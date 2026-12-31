@@ -165,7 +165,6 @@ class FireRule(IRuleEvaluator):
         corroborate_expand_ratio: float = 0.25,
         snapshot_max_width: int = DEFAULT_MAX_WIDTH,
         snapshot_max_height: int = DEFAULT_MAX_HEIGHT,
-        snapshot_quality: int = DEFAULT_JPEG_QUALITY,
         event_id_factory: Callable[[], str] | None = None,
         cooldown_tracker: ZoneCooldownTracker | None = None,
     ) -> None:
@@ -195,13 +194,6 @@ class FireRule(IRuleEvaluator):
                 f"snapshot_max_height must be <= {DEFAULT_MAX_HEIGHT}, "
                 f"got {self._snapshot_max_height}"
             )
-        self._snapshot_quality = validate_strict_int(
-            snapshot_quality, "snapshot_quality", minimum=1
-        )
-        if self._snapshot_quality != DEFAULT_JPEG_QUALITY:
-            raise ValueError(
-                f"snapshot_quality must be {DEFAULT_JPEG_QUALITY}, got {self._snapshot_quality}"
-            )
 
         prefix = source_prefix.strip().strip("/") if source_prefix else ""
         self._source = f"{prefix}/{FIRE_RULE_SOURCE_TAG}" if prefix else FIRE_RULE_SOURCE_TAG
@@ -221,7 +213,6 @@ class FireRule(IRuleEvaluator):
         corroborate_expand_ratio: float = 0.25,
         snapshot_max_width: int = DEFAULT_MAX_WIDTH,
         snapshot_max_height: int = DEFAULT_MAX_HEIGHT,
-        snapshot_quality: int = DEFAULT_JPEG_QUALITY,
         event_id_factory: Callable[[], str] | None = None,
         cooldown_tracker: ZoneCooldownTracker | None = None,
     ) -> FireRule:
@@ -238,7 +229,6 @@ class FireRule(IRuleEvaluator):
             corroborate_expand_ratio=corroborate_expand_ratio,
             snapshot_max_width=snapshot_max_width,
             snapshot_max_height=snapshot_max_height,
-            snapshot_quality=snapshot_quality,
             event_id_factory=event_id_factory,
             cooldown_tracker=cooldown_tracker,
         )
@@ -402,7 +392,7 @@ class FireRule(IRuleEvaluator):
             roi_polygon=zone.roi_polygon,
             max_width=self._snapshot_max_width,
             max_height=self._snapshot_max_height,
-            quality=self._snapshot_quality,
+            quality=DEFAULT_JPEG_QUALITY,
         )
 
         event_id = self._event_id_factory()
@@ -412,7 +402,9 @@ class FireRule(IRuleEvaluator):
             FIRE_SERVICE_TYPE,
             packet.timestamp_utc,
         )
-        # Clear window on emit so post-cooldown alerts require fresh N-of-M evidence.
+        # Clear pre-emit frames from the sliding window so stale pre-alert positives cannot
+        # re-trigger immediately when cooldown_sec is 0 or short; ongoing fires continue
+        # refilling the window during cooldown so they re-alert once cooldown expires.
         self._window.clear()
 
         return AlertEvent(

@@ -668,16 +668,23 @@ def test_shared_zone_cooldown_prevents_duplicate_alerts_across_rules() -> None:
     tracker.clear()
     assert rule_a.evaluate(_make_packet(3, seconds_offset=31.0), [_fire_det()], zone) is not None
 
+    # cooldown_sec=0 never suppresses even if timestamps step slightly backward
+    now = datetime(2026, 12, 26, 14, 22, 10, tzinfo=UTC)
+    tracker.record_alert("cam-warehouse-01", zone.zone_id, "fire", now)
+    assert not tracker.is_in_cooldown(
+        "cam-warehouse-01",
+        zone.zone_id,
+        "fire",
+        now - timedelta(seconds=1),
+        cooldown_sec=0,
+    )
 
-def test_fire_rule_enforces_snapshot_size_and_q80_contract() -> None:
+
+def test_fire_rule_enforces_snapshot_size_contract() -> None:
     with pytest.raises(ValueError, match="snapshot_max_width"):
         FireRule("r1", "z1", snapshot_max_width=1920)
     with pytest.raises(ValueError, match="snapshot_max_height"):
         FireRule("r1", "z1", snapshot_max_height=1080)
-    with pytest.raises(ValueError, match="snapshot_quality"):
-        FireRule("r1", "z1", snapshot_quality=95)
-    with pytest.raises(ValueError, match="snapshot_quality"):
-        FireRule("r1", "z1", snapshot_quality=60)
 
 
 def test_zone_mismatch_raises_and_camera_mismatch_ignored() -> None:
@@ -846,6 +853,21 @@ def test_alert_event_validation_guards() -> None:
             snapshot_jpeg=b"",
             rule_id="r",
         )
+    for field_name in ("camera_id", "zone_id", "source", "snapshot_ref", "rule_id"):
+        kwargs: dict[str, object] = {
+            "event_id": good_uuid,
+            "event_type": "fire",
+            "timestamp_utc": ts,
+            "camera_id": "c",
+            "zone_id": "z",
+            "source": "s",
+            "snapshot_ref": "/api/snapshots/x.jpg",
+            "snapshot_jpeg": b"\xff\xd8\xff",
+            "rule_id": "r",
+        }
+        kwargs[field_name] = "   "
+        with pytest.raises(ValueError, match=field_name):
+            AlertEvent(**kwargs)  # type: ignore[arg-type]
 
 
 # ---------------------------------------------------------------------------

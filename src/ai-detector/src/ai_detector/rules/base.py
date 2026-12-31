@@ -211,18 +211,13 @@ class AlertEvent:
             )
         if self.timestamp_utc.tzinfo is None:
             raise ValueError("timestamp_utc must be timezone-aware (UTC)")
-        if not self.camera_id:
-            raise ValueError("camera_id must be non-empty")
-        if not self.zone_id:
-            raise ValueError("zone_id must be non-empty")
-        if not self.source:
-            raise ValueError("source must be non-empty")
-        if not self.snapshot_ref:
-            raise ValueError("snapshot_ref must be non-empty")
+        validate_strict_str(self.camera_id, "camera_id")
+        validate_strict_str(self.zone_id, "zone_id")
+        validate_strict_str(self.source, "source")
+        validate_strict_str(self.snapshot_ref, "snapshot_ref")
         if not self.snapshot_jpeg:
             raise ValueError("snapshot_jpeg must be non-empty JPEG bytes")
-        if not self.rule_id:
-            raise ValueError("rule_id must be non-empty")
+        validate_strict_str(self.rule_id, "rule_id")
         object.__setattr__(self, "timestamp_utc", self.timestamp_utc.astimezone(UTC))
         object.__setattr__(self, "triggering_detections", tuple(self.triggering_detections))
 
@@ -303,6 +298,8 @@ class ZoneCooldownTracker:
         cooldown_sec: int,
     ) -> bool:
         """Return True if an alert for ``(camera_id, zone_id, service_type)`` is still cooling down."""
+        if cooldown_sec == 0:
+            return False
         last = self._last_alert.get((camera_id, zone_id, service_type))
         if last is None:
             return False
