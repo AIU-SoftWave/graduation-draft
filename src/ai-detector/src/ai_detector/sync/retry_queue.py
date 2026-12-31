@@ -126,9 +126,7 @@ class RetryQueue:
     def ack(self, row_id: int) -> None:
         """Delete a queue entry after successful delivery (HTTP 201 or idempotent 200)."""
         with self._lock:
-            self._conn.execute(
-                "DELETE FROM pending_events WHERE id = ?", (row_id,)
-            )
+            self._conn.execute("DELETE FROM pending_events WHERE id = ?", (row_id,))
             self._conn.commit()
 
     def nack(self, row_id: int, error: str) -> None:
