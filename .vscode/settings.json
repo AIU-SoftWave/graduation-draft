@@ -1,46 +1,85 @@
 {
+  "hediet.vscode-drawio.svgAppearance": "light",
+  "hediet.vscode-drawio.defaultVertexStyle": {
+    "rounded": "1",
+    "arcSize": "8",
+    "whiteSpace": "wrap",
+    "html": "1",
+    "fillColor": "#EFF6FF",
+    "strokeColor": "#1D4ED8",
+    "strokeWidth": "1.5",
+    "fontColor": "#0F172A",
+    "fontSize": "11.5"
+  },
+  "hediet.vscode-drawio.defaultEdgeStyle": {
+    "edgeStyle": "orthogonalEdgeStyle",
+    "rounded": "0",
+    "html": "1",
+    "strokeColor": "#334155",
+    "strokeWidth": "1.4",
+    "fontColor": "#1E3A8A",
+    "fontStyle": "1",
+    "fontSize": "10"
+  },
+  "hediet.vscode-drawio.presetColors": [
+    "1D4ED8",
+    "EFF6FF",
+    "DBEAFE",
+    "F8FAFF",
+    "0F172A",
+    "1E3A8A",
+    "334155",
+    "64748B",
+    "F8FAFC",
+    "475569",
+    "F1F5F9",
+    "FFFFFF"
+  ],
+  "hediet.vscode-drawio.customColorSchemes": [
+    [
+      {
+        "title": "Primary Component",
+        "fill": "#EFF6FF",
+        "stroke": "#1D4ED8",
+        "font": "#0F172A"
+      },
+      {
+        "title": "Core / Webapp",
+        "fill": "#DBEAFE",
+        "stroke": "#1D4ED8",
+        "font": "#0F172A"
+      },
+      {
+        "title": "Container Boundary",
+        "fill": "#F8FAFF",
+        "stroke": "#1D4ED8",
+        "font": "#0F172A"
+      },
+      {
+        "title": "External System",
+        "fill": "#F8FAFC",
+        "stroke": "#64748B",
+        "font": "#0F172A"
+      },
+      {
+        "title": "Data Store",
+        "fill": "#F1F5F9",
+        "stroke": "#475569",
+        "font": "#0F172A"
+      },
+      {
+        "title": "Port / Lollipop",
+        "fill": "#FFFFFF",
+        "stroke": "#1D4ED8",
+        "font": "#1E3A8A"
+      }
+    ]
+  ],
   "hediet.vscode-drawio.customLibraries": [
     {
       "entryId": "aiu-softwave-uml25",
       "libName": "AIU-SoftWave UML 2.5",
-      "file": "${workspaceFolder}/.vscode/drawio-uml-library.xml"
+      "json": "[{\"xml\":\"<mxGraphModel><root><mxCell id=\\\"0\\\"/><mxCell id=\\\"1\\\" parent=\\\"0\\\"/><mxCell id=\\\"2\\\" value=\\\"&lt;i&gt;&amp;laquo;container&amp;raquo;&lt;/i&gt; &lt;b&gt;Service Name&lt;/b&gt;\\\" style=\\\"rounded=1;arcSize=4;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=14;spacingTop=8;fillColor=#F8FAFF;strokeColor=#1D4ED8;strokeWidth=1.8;fontColor=#0F172A;fontSize=12.5;\\\" vertex=\\\"1\\\" parent=\\\"1\\\"><mxGeometry width=\\\"320\\\" height=\\\"200\\\" as=\\\"geometry\\\"/></mxCell></root></mxGraphModel>\",\"w\":320,\"h\":200,\"aspect\":\"variable\",\"title\":\"System / Container Boundary\"},{\"xml\":\"<mxGraphModel><root><mxCell id=\\\"0\\\"/><mxCell id=\\\"1\\\" parent=\\\"0\\\"/><mxCell id=\\\"2\\\" value=\\\"&lt;i&gt;&amp;laquo;component&amp;raquo;&lt;/i&gt;&lt;br&gt;&lt;b&gt;Component Name&lt;/b&gt;&lt;br&gt;Short Subtitle\\\" style=\\\"rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=1.5;fontColor=#0F172A;fontSize=11.5;\\\" vertex=\\\"1\\\" parent=\\\"1\\\"><mxGeometry width=\\\"164\\\" height=\\\"72\\\" as=\\\"geometry\\\"/></mxCell></root></mxGraphModel>\",\"w\":164,\"h\":72,\"aspect\":\"variable\",\"title\":\"Component\"},{\"xml\":\"<mxGraphModel><root><mxCell id=\\\"0\\\"/><mxCell id=\\\"1\\\" parent=\\\"0\\\"/><mxCell id=\\\"2\\\" value=\\\"&lt;i&gt;&amp;laquo;component&amp;raquo;&lt;/i&gt;&lt;br&gt;&lt;b&gt;Core Component&lt;/b&gt;&lt;br&gt;Orchestrator / API\\\" style=\\\"rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=1.8;fontColor=#0F172A;fontSize=11.5;\\\" vertex=\\\"1\\\" parent=\\\"1\\\"><mxGeometry width=\\\"180\\\" height=\\\"72\\\" as=\\\"geometry\\\"/></mxCell></root></mxGraphModel>\",\"w\":180,\"h\":72,\"aspect\":\"variable\",\"title\":\"Core Component / Webapp\"},{\"xml\":\"<mxGraphModel><root><mxCell id=\\\"0\\\"/><mxCell id=\\\"1\\\" parent=\\\"0\\\"/><mxCell id=\\\"2\\\" value=\\\"&lt;i&gt;&amp;laquo;external&amp;raquo;&lt;/i&gt;&lt;br&gt;&lt;b&gt;External System&lt;/b&gt;&lt;br&gt;Protocol / Source\\\" style=\\\"rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1.5;fontColor=#0F172A;fontSize=11.5;\\\" vertex=\\\"1\\\" parent=\\\"1\\\"><mxGeometry width=\\\"160\\\" height=\\\"80\\\" as=\\\"geometry\\\"/></mxCell></root></mxGraphModel>\",\"w\":160,\"h\":80,\"aspect\":\"variable\",\"title\":\"External System\"},{\"xml\":\"<mxGraphModel><root><mxCell id=\\\"0\\\"/><mxCell id=\\\"1\\\" parent=\\\"0\\\"/><mxCell id=\\\"2\\\" value=\\\"&lt;b&gt;Data Store&lt;/b&gt;&lt;br&gt;Storage Detail\\\" style=\\\"shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#F1F5F9;strokeColor=#475569;strokeWidth=1.4;fontColor=#0F172A;fontSize=11;\\\" vertex=\\\"1\\\" parent=\\\"1\\\"><mxGeometry width=\\\"90\\\" height=\\\"78\\\" as=\\\"geometry\\\"/></mxCell></root></mxGraphModel>\",\"w\":90,\"h\":78,\"aspect\":\"variable\",\"title\":\"Data Store (Cylinder)\"},{\"xml\":\"<mxGraphModel><root><mxCell id=\\\"0\\\"/><mxCell id=\\\"1\\\" parent=\\\"0\\\"/><mxCell id=\\\"2\\\" value=\\\"\\\" style=\\\"rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=1.6;\\\" vertex=\\\"1\\\" parent=\\\"1\\\"><mxGeometry width=\\\"12\\\" height=\\\"12\\\" as=\\\"geometry\\\"/></mxCell></root></mxGraphModel>\",\"w\":12,\"h\":12,\"aspect\":\"fixed\",\"title\":\"Boundary Port\"},{\"xml\":\"<mxGraphModel><root><mxCell id=\\\"0\\\"/><mxCell id=\\\"1\\\" parent=\\\"0\\\"/><mxCell id=\\\"2\\\" value=\\\"IInterfaceName\\\" style=\\\"ellipse;whiteSpace=wrap;html=1;aspect=fixed;verticalLabelPosition=top;verticalAlign=bottom;spacingBottom=2;labelBackgroundColor=none;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=1.5;fontColor=#1E3A8A;fontStyle=1;fontSize=10;\\\" vertex=\\\"1\\\" parent=\\\"1\\\"><mxGeometry width=\\\"12\\\" height=\\\"12\\\" as=\\\"geometry\\\"/></mxCell></root></mxGraphModel>\",\"w\":12,\"h\":12,\"aspect\":\"fixed\",\"title\":\"Provided Interface (Lollipop)\"},{\"xml\":\"<mxGraphModel><root><mxCell id=\\\"0\\\"/><mxCell id=\\\"1\\\" parent=\\\"0\\\"/><mxCell id=\\\"2\\\" value=\\\"\\\" style=\\\"shape=component;jettyWidth=5;jettyHeight=3;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=1.1;html=1;\\\" vertex=\\\"1\\\" parent=\\\"1\\\"><mxGeometry width=\\\"16\\\" height=\\\"18\\\" as=\\\"geometry\\\"/></mxCell></root></mxGraphModel>\",\"w\":16,\"h\":18,\"aspect\":\"fixed\",\"title\":\"UML Component Badge\"},{\"xml\":\"<mxGraphModel><root><mxCell id=\\\"0\\\"/><mxCell id=\\\"1\\\" parent=\\\"0\\\"/><mxCell id=\\\"2\\\" value=\\\"Actor\\\" style=\\\"shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=1.5;fontColor=#0F172A;fontStyle=1;fontSize=12;\\\" vertex=\\\"1\\\" parent=\\\"1\\\"><mxGeometry width=\\\"30\\\" height=\\\"60\\\" as=\\\"geometry\\\"/></mxCell></root></mxGraphModel>\",\"w\":30,\"h\":60,\"aspect\":\"fixed\",\"title\":\"UML Actor\"},{\"xml\":\"<mxGraphModel><root><mxCell id=\\\"0\\\"/><mxCell id=\\\"1\\\" parent=\\\"0\\\"/><mxCell id=\\\"2\\\" value=\\\"&lt;i&gt;&amp;laquo;device&amp;raquo;&lt;/i&gt; &lt;b&gt;Host Node&lt;/b&gt;\\\" style=\\\"shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.1;size=14;align=left;verticalAlign=top;spacingLeft=12;spacingTop=6;fillColor=#F8FAFF;strokeColor=#1D4ED8;strokeWidth=1.6;fontColor=#0F172A;fontSize=12;\\\" vertex=\\\"1\\\" parent=\\\"1\\\"><mxGeometry width=\\\"220\\\" height=\\\"140\\\" as=\\\"geometry\\\"/></mxCell></root></mxGraphModel>\",\"w\":220,\"h\":140,\"aspect\":\"variable\",\"title\":\"Deployment Device (3D Node)\"},{\"xml\":\"<mxGraphModel><root><mxCell id=\\\"0\\\"/><mxCell id=\\\"1\\\" parent=\\\"0\\\"/><mxCell id=\\\"2\\\" value=\\\"&lt;i&gt;&amp;laquo;executionEnvironment&amp;raquo;&lt;/i&gt; &lt;b&gt;Docker Compose&lt;/b&gt;\\\" style=\\\"rounded=1;whiteSpace=wrap;html=1;dashed=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fillColor=#FFFFFF;strokeColor=#64748B;strokeWidth=1.3;fontColor=#0F172A;fontSize=11;\\\" vertex=\\\"1\\\" parent=\\\"1\\\"><mxGeometry width=\\\"260\\\" height=\\\"160\\\" as=\\\"geometry\\\"/></mxCell></root></mxGraphModel>\",\"w\":260,\"h\":160,\"aspect\":\"variable\",\"title\":\"Execution Environment\"},{\"xml\":\"<mxGraphModel><root><mxCell id=\\\"0\\\"/><mxCell id=\\\"1\\\" parent=\\\"0\\\"/><mxCell id=\\\"2\\\" value=\\\"&lt;b&gt;vol: volume-name&lt;/b&gt;\\\" style=\\\"rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#94A3B8;strokeWidth=1.2;fontColor=#475569;fontSize=10.5;\\\" vertex=\\\"1\\\" parent=\\\"1\\\"><mxGeometry width=\\\"164\\\" height=\\\"34\\\" as=\\\"geometry\\\"/></mxCell></root></mxGraphModel>\",\"w\":164,\"h\":34,\"aspect\":\"variable\",\"title\":\"Docker Volume\"}]"
     }
-  ],
-  "hediet.vscode-drawio.config": {
-    "defaultVertexStyle": {
-      "rounded": "1",
-      "arcSize": "8",
-      "whiteSpace": "wrap",
-      "html": "1",
-      "fillColor": "#EFF6FF",
-      "strokeColor": "#1D4ED8",
-      "strokeWidth": "1.5",
-      "fontColor": "#0F172A",
-      "fontSize": "11.5"
-    },
-    "defaultEdgeStyle": {
-      "edgeStyle": "orthogonalEdgeStyle",
-      "rounded": "0",
-      "html": "1",
-      "strokeColor": "#334155",
-      "strokeWidth": "1.4",
-      "fontColor": "#1E3A8A",
-      "fontStyle": "1",
-      "fontSize": "10"
-    },
-    "presetColors": [
-      "1D4ED8",
-      "EFF6FF",
-      "DBEAFE",
-      "F8FAFF",
-      "0F172A",
-      "1E3A8A",
-      "334155",
-      "64748B",
-      "F8FAFC",
-      "475569",
-      "F1F5F9",
-      "FFFFFF"
-    ]
-  }
+  ]
 }
