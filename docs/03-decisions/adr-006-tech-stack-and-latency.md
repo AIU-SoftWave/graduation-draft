@@ -24,15 +24,15 @@ Before `T5` (scaffold) and Sprint 2 (`T9`–`T12`) can execute in parallel, the 
   - `T1 → T2` (AI local queue + HTTP POST dispatch): `< 20 ms`
   - `T2 → T3` (ASP.NET Core multipart ingest + PostgreSQL + Snapshot Store + SSE broadcast): `< 50 ms`
   - `T3 → T4` (React `EventSource` receive + alert card render + JPEG fetch): `< 50 ms`
-- **Telemetry Isolation Contract:** `ai-detector` attaches `X-Trace-T0`, `X-Trace-T1`, and `X-Trace-T2` (Unix epoch ms) as HTTP headers on `POST /api/events`. Backend records `T3` and persists `(event_id, t0, t1, t2, t3)` in a **separate `event_telemetry` PostgreSQL table**, exposed via `GET /api/telemetry/latency` for GP1 `p50`/`p95` benchmarking. Trace timestamps **never leak** into the strict 7-field `IStandardEvent` payload.
+- **Telemetry Isolation Contract:** `ai-detector` attaches `X-Trace-T0`, `X-Trace-T1`, and `X-Trace-T2` (Unix epoch ms) as HTTP headers on `POST /api/events`. Backend records `T3` and persists `(event_id, t0, t1, t2, t3)` in a **separate `event_telemetry` PostgreSQL table**, exposed via `GET /api/telemetry/latency` for `p50`/`p95` benchmarking. Trace timestamps **never leak** into the strict 7-field `IStandardEvent` payload.
 
 ### 2.2 Concrete Tech Stack
 | Container | Candidate Options | Chosen Stack | Rationale |
 |---|---|---|---|
-| `AI Detection Service` | Python + Ultralytics YOLO + ByteTrack + OpenCV | **Python + Ultralytics YOLO + ByteTrack + OpenCV** | Direct match for GP1 Fire benchmarks (`YOLO11s` / `YOLO26s` / `DEIM-D-FINE-S`) and `.mp4` / RTSP decoding |
+| `AI Detection Service` | Python + Ultralytics YOLO + ByteTrack + OpenCV | **Python + Ultralytics YOLO + ByteTrack + OpenCV** | Direct match for Fire/Hazard benchmarks (`YOLO11s` / `YOLO26s` / `DEIM-D-FINE-S`) and `.mp4` / RTSP decoding |
 | `Backend API` | ASP.NET Core (C#) vs. FastAPI (Python) vs. NestJS (TS) vs. Spring Boot (Java) | **ASP.NET Core (C#)** | Low RAM (~80–150 MB), `< 10 ms` latency, strict typing & built-in DI mapping 1-to-1 to UML L2 interfaces (`IEventWriter`, `ISnapshotPersistence`, `IConfigManager`), EF Core + Npgsql + native SSE |
-| `Events Database` | PostgreSQL vs. SQLite | **PostgreSQL (Docker)** | Production-ready SQL, concurrent writes for `events` + `event_telemetry`, zero GP1→GP2 migration |
-| `Snapshot Store` | Local filesystem volume vs. MinIO CE (archived 2026) vs. RustFS / SeaweedFS | **Local Filesystem Docker Volume (`LocalSnapshotStore`)** | Zero extra containers & ~0 MB idle RAM on Linux/WSL2; avoids archived/unmaintained MinIO CE; isolated behind `ISnapshotPersistence` so GP2 can swap to RustFS/SeaweedFS with zero API/UI changes |
+| `Events Database` | PostgreSQL vs. SQLite | **PostgreSQL (Docker)** | Production-ready SQL, concurrent writes for `events` + `event_telemetry`, zero database migration later |
+| `Snapshot Store` | Local filesystem volume vs. MinIO CE (archived 2026) vs. RustFS / SeaweedFS | **Local Filesystem Docker Volume (`LocalSnapshotStore`)** | Zero extra containers & ~0 MB idle RAM on Linux/WSL2; avoids archived/unmaintained MinIO CE; isolated behind `ISnapshotPersistence` so S3 storage (RustFS/SeaweedFS) can be swapped in later with zero API/UI changes |
 | `Operator Web UI` | React + Vite + Tailwind vs. Next.js vs. Blazor | **React + Vite + TypeScript + Tailwind** | Pure LAN SPA, instant `EventSource` SSE, smooth HTML5 `<canvas>` ROI polygon drawing, zero SSR overhead |
 | `Real-Time Push` | SSE vs. WebSockets vs. Short Polling | **Server-Sent Events (`SSE`, `text/event-stream`)** | One-way Server → Browser matches view-only `MVP-C12`; built-in auto-reconnect over plain HTTP |
 | `Reverse Proxy` | Dedicated Traefik/Caddy vs. Nginx in `web` container | **Nginx inside `web` container (no extra proxy container)** | Vite dev proxy locally; lightweight Nginx in Docker serves React and proxies `/api/*` with `proxy_buffering off;` for instant SSE |

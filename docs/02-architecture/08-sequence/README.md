@@ -1,10 +1,10 @@
-# GP1 Critical Path — Fire Alert Sequence (UML 2.5)
+# Critical Path — Fire Alert Sequence (UML 2.5)
 
 **Source:** [`critical-path.puml`](./critical-path.puml) · **Rendered:** [PNG](./rendered/critical-path.png) · [SVG](./rendered/critical-path.svg)
 
-![GP1 Critical Path — Fire Alert Sequence](./rendered/critical-path.svg)
+![Critical Path — Fire Alert Sequence](./rendered/critical-path.svg)
 
-The sequence diagram models the container-level **happy path** (`T0` → `T4`) following the accepted T4 contract ([#119](https://github.com/AIU-SoftWave/graduation-draft/pull/119), ADR-006, ADR-002, ADR-003). GP1 uses a direct authorized local video, one Fire rule, backend-owned persistence and same-device browser. Offline retry and crash-recovery semantics stay documented below (and as a Sprint 2 State Machine in `#106`) to keep the diagram clean and readable.
+The sequence diagram models the container-level **happy path** (`T0` → `T4`) following the locked contracts (`ADR-006`, `ADR-002`, `ADR-003`). Offline retry and crash-recovery semantics stay documented below (and as a State Machine in `#106`) to keep the diagram clean and readable.
 
 ## Timing Markers (ADR-006)
 

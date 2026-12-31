@@ -1,4 +1,4 @@
-"""Minimal HTTP health stub for the GP1 ai-detector container (#102).
+"""Minimal HTTP health stub for the ai-detector container (#102).
 
 Replaced by the full Fire detection service entrypoint in #132.
 """

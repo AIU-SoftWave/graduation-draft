@@ -15,21 +15,21 @@ Clean, zero-clutter architecture diagrams for the **AI-Powered Industrial Safety
 | 01 | [`01-use-case/`](./01-use-case/README.md) | Use Case (Full MVP) | Draw.io (`.drawio.svg`) | **Live** ([`use-case.drawio.svg`](./01-use-case/use-case.drawio.svg)) | 2 MVP actors (`Supervisor`, `IT / Maintenance`) + external systems; `UC-M1`–`UC-M4` |
 | 02 | [`02-system-context/`](./02-system-context/README.md) | **Level 0 — System Context (UML 2.5)** | Draw.io (`.drawio.svg`) | **Live** ([`system-context.drawio.svg`](./02-system-context/system-context.drawio.svg)) | Single `<<system>>` box, 5 boundary ports & ball-and-socket lollipop/socket interfaces |
 | 03 | [`03-containers/`](./03-containers/README.md) | **Level 1 — Containers (UML 2.5)** | Draw.io (`.drawio.svg`) | **Live** ([`containers.drawio.svg`](./03-containers/containers.drawio.svg)) | 4-container platform skeleton (`web`, `backend`, `ai-detector`, `postgres`) + private stores |
-| 04 | [`04-components/`](./04-components/README.md) | **Level 2 — Components (UML 2.5)** | Draw.io (`.drawio.svg`) | **Live** ([`ai-detector`](./04-components/ai-detector-components.drawio.svg) · [`backend-api`](./04-components/backend-api-components.drawio.svg)) | GP1 component blueprints mapped 1-to-1 to Sprint 2 tasks (`#106`, `#107`) |
+| 04 | [`04-components/`](./04-components/README.md) | **Level 2 — Components (UML 2.5)** | Draw.io (`.drawio.svg`) | **Live** ([`ai-detector`](./04-components/ai-detector-components.drawio.svg) · [`backend-api`](./04-components/backend-api-components.drawio.svg)) | Core service component blueprints mapped to `src/ai-detector/` and `src/backend/` |
 | 05 | [`05-code/`](./05-code/README.md) | **Level 3 — As-Built Class Diagrams** | PlantUML (`.puml`) | **Live** ([`ai-detector/frame-ingestor.puml`](./05-code/ai-detector/frame-ingestor.puml)) | Per-container Level 3 class diagrams mapping merged code to L2 interfaces |
 | 06 | [`06-data-model/`](./06-data-model/README.md) | Data Model — ERD | PlantUML (`.puml`) | **Planned (`#126`)** | As-built PostgreSQL ERD committed alongside Backend EF Core migrations |
-| 07 | [`07-deployment/`](./07-deployment/README.md) | Deployment Topology | Draw.io (`.drawio.svg`) | **Live** ([`deployment.drawio.svg`](./07-deployment/deployment.drawio.svg)) | GP1 4-container Docker Compose topology (evolves to Edge–Cloud in GP2 per `ADR-001`) |
+| 07 | [`07-deployment/`](./07-deployment/README.md) | Deployment Topology | Draw.io (`.drawio.svg`) | **Live** ([`deployment.drawio.svg`](./07-deployment/deployment.drawio.svg)) | Canonical 4-container Docker Compose topology (`ADR-001`) |
 | 08 | [`08-sequence/`](./08-sequence/README.md) | Sequence — Critical Path | PlantUML (`.puml`) | **Live** ([`critical-path.puml`](./08-sequence/critical-path.puml)) | Happy-path Fire alert flow with locked `T0`–`T4` latency markers |
 
 **Source of truth:** [`docs/01-requirements/requirements.md`](../01-requirements/requirements.md). Diagrams draw **MVP-only capabilities** — deferred capabilities are documented as text in each folder's `README.md`, never drawn.
 
 ---
 
-## GP1 Architecture — T4 Contract Lock
+## Architecture Contract Lock
 
-T4 was accepted in [#119](https://github.com/AIU-SoftWave/graduation-draft/pull/119) ([#101](https://github.com/AIU-SoftWave/graduation-draft/issues/101)), locking [`ADR-001`](../03-decisions/adr-001-deployment-topology.md), [`ADR-002`](../03-decisions/adr-002-evidence-and-privacy.md), [`ADR-003`](../03-decisions/adr-003-config-and-shift-model.md), [`ADR-006`](../03-decisions/adr-006-tech-stack-and-latency.md), and [`openapi.yaml`](./openapi.yaml).
+Core architecture decisions are locked in [`ADR-001`](../03-decisions/adr-001-deployment-topology.md), [`ADR-002`](../03-decisions/adr-002-evidence-and-privacy.md), [`ADR-003`](../03-decisions/adr-003-config-and-shift-model.md), [`ADR-006`](../03-decisions/adr-006-tech-stack-and-latency.md), and [`openapi.yaml`](./openapi.yaml).
 
-- **One canonical diagram per level:** GP1 (40% Fire vertical slice on one 4-container workstation) shares the exact same Level 0 boundary (`IAlertView`, `IRiskView`, `IPlatformConfig`, `IRtspStream`, `IStandardEvent`) as GP2 (100% MVP). GP1 vs. GP2 differences are documented cleanly in each folder's `README.md`.
+- **One canonical diagram per level:** Every level shares the same Level 0 boundary (`IAlertView`, `IRiskView`, `IPlatformConfig`, `IRtspStream`, `IStandardEvent`) and canonical 4-container architecture.
 - **Legacy PlantUML archive:** Prior pre-reset `.puml` topology explorations are preserved in Git history before [#123](https://github.com/AIU-SoftWave/graduation-draft/issues/123).
 
 ---

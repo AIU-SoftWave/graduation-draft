@@ -6,7 +6,7 @@ Every top-level folder is numbered in reading and execution order:
 
 | # | Folder | Purpose |
 |---|---|---|
-| **01** | [`01-requirements/`](./01-requirements/README.md) | Living MVP specification (GP1/GP2 scope, guardrails, FRs, NFRs, open decisions), [ethics and licensing analysis](./01-requirements/ethics-and-licensing-analysis.md), and the factory tour validation checklist |
+| **01** | [`01-requirements/`](./01-requirements/README.md) | Living system specification (guardrails, FRs, NFRs, open decisions), [ethics and licensing analysis](./01-requirements/ethics-and-licensing-analysis.md), and the factory tour validation checklist |
 | **02** | [`02-architecture/`](./02-architecture/README.md) | UML 2.x architecture views (`01-use-case` → `08-sequence`) and the canonical [`interfaces.md`](./02-architecture/interfaces.md) contract |
 | **03** | [`03-decisions/`](./03-decisions/README.md) | Architecture & scope Decision Records (`ADR-001`–`ADR-006`) closing blocking open items |
 | **04** | [`04-research/`](./04-research/README.md) | Time-boxed technical spikes (Fire-first validation, Access, Housekeeping, Stack/Edge, Datasets) |

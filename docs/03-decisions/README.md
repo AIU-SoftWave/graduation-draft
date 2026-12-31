@@ -8,9 +8,9 @@ This folder tracks every binding technical and scope decision for the **AI-Power
 
 | ADR | Covers Open Item(s) | Topic | Status | Owner |
 |---|---|---|---|---|
-| [`adr-001-deployment-topology.md`](./adr-001-deployment-topology.md) | **#8, #9** (+ GP1 `#10` exception) | Deployment topology (GP1 single-device direct-`.mp4` baseline; Edge–Cloud split for GP2) & pilot camera capacity | `Accepted` | `@AbooSalh` |
+| [`adr-001-deployment-topology.md`](./adr-001-deployment-topology.md) | **#8, #9, #10** | Canonical single-host 4-container Docker Compose topology, dual RTSP/`.mp4` ingestion & pilot camera capacity | `Accepted` | `@AbooSalh` |
 | [`adr-002-evidence-and-privacy.md`](./adr-002-evidence-and-privacy.md) | **#4, #7** | Alert snapshot specification (1 annotated JPEG `<=1280x720` Q80 on local volume behind `ISnapshotPersistence`), static reference frame (`MVP-C13`) & on-premise privacy | `Accepted` | `@AbooSalh` |
-| [`adr-003-config-and-shift-model.md`](./adr-003-config-and-shift-model.md) | **#5, #6** | Direct LAN IT config, hybrid `IConfigSync`, GP1 Fire rules (`IRuleEvaluator` / `FireRule`), and GP2 shift-to-zone crew mapping | `Accepted` | `@AbooSalh` |
+| [`adr-003-config-and-shift-model.md`](./adr-003-config-and-shift-model.md) | **#5, #6** | Direct LAN IT config, hybrid `IConfigSync`, pluggable `IRuleEvaluator` rules, and shift-to-zone crew mapping | `Accepted` | `@AbooSalh` |
 | [`adr-004-fire-detection-baseline.md`](./adr-004-fire-detection-baseline.md) | **#3** (Fire) | Visual fire detection model, temporal debounce & false-alert threshold *(validated FIRST per `MVP-C09`)* | `Proposed` | TBD |
 | [`adr-005-access-control-method.md`](./adr-005-access-control-method.md) | **#1** | Detection method for unauthorized presence (restricted zone vs. vest/schedule) | `Proposed` | TBD |
 | [`adr-006-tech-stack-and-latency.md`](./adr-006-tech-stack-and-latency.md) | **#2** + Stack/Repo | End-to-end latency budget (`p95 ≤ 5 s`, isolated telemetry), ASP.NET Core / Postgres / Local Volume / React / SSE stack & `src/` monorepo contract | `Accepted` | `@AbooSalh` |
@@ -19,7 +19,7 @@ This folder tracks every binding technical and scope decision for the **AI-Power
 
 | Open # | Topic | Active Proposed Default (`requirements.md` §8) |
 |---|---|---|
-| **#10** | Recorded video support | Live RTSP camera feeds for full MVP; **explicit GP1 exception (`ADR-001`):** direct local `.mp4` feed in GP1, live RTSP/MediaMTX deferred to GP2 |
+| **#10** | Recorded video support | Support both live RTSP camera feeds (`rtsp`) and local validation `.mp4` clips (`mp4_file`) per `ADR-001` |
 | **#11** | Alert filtering & search | Basic reverse chronological (newest-first) alert list only; filtering/search later |
 | **#12** | Facility layout on dashboard | Risk by zone without a floor-plan layout |
 | **#13** | Event interface docs & versioning | Document concrete MVP fields (`interfaces.md` §6.1); defer versioning |

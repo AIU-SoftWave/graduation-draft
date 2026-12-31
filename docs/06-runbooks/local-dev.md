@@ -1,8 +1,8 @@
-# Local Development Runbook (GP1 Single-Device Stack)
+# Local Development Runbook (Single-Host Stack)
 
 [← Runbooks Hub](./README.md) | [Architecture Hub](../02-architecture/README.md) | [`ADR-006`](../03-decisions/adr-006-tech-stack-and-latency.md)
 
-Boot the complete 4-container GP1 stack (`web`, `backend`, `ai-detector`, `postgres`) on one Linux or Windows WSL2 workstation with zero cloud dependencies.
+Boot the complete 4-container stack (`web`, `backend`, `ai-detector`, `postgres`) on one Linux or Windows WSL2 workstation with zero cloud dependencies.
 
 ---
 
