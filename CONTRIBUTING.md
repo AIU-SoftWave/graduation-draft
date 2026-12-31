@@ -71,7 +71,13 @@ python3 .github/scripts/check-docs.py
 gitleaks detect --source . --verbose --redact
 ```
 
-If you edit any `.puml` diagram under [`docs/02-architecture/`](./docs/02-architecture/README.md), re-render PNG + SVG using PlantUML `1.2023+`:
+If you edit any **Draw.io** diagram (`.drawio.svg`) under [`docs/02-architecture/`](./docs/02-architecture/README.md), edit it in VS Code with **Draw.io Integration** (`hediet.vscode-drawio` — `.vscode/settings.json` auto-loads the `AIU-SoftWave UML 2.5` shape library, `#1D4ED8` palette, and light-mode SVG output) or export natively via Draw.io Desktop CLI so the embedded `<mxfile>` and `<svg>` stay 100% in sync:
+
+```bash
+drawio -x -f svg --embed-diagram --uncompressed --theme light --optimize-svg --border 12 -o <out>.drawio.svg <in>.drawio
+```
+
+If you edit any **PlantUML** diagram (`.puml`) under [`docs/02-architecture/`](./docs/02-architecture/README.md), re-render PNG + SVG using PlantUML `1.2023+`:
 
 ```bash
 plantuml -tpng -o rendered <file>.puml

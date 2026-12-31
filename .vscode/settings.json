@@ -1,5 +1,14 @@
 {
+  "hediet.vscode-drawio.offline": true,
+  "hediet.vscode-drawio.theme": "kennedy",
+  "hediet.vscode-drawio.appearance": "light",
   "hediet.vscode-drawio.svgAppearance": "light",
+  "hediet.vscode-drawio.xmlView": true,
+  "hediet.vscode-drawio.config": {
+    "defaultLibraries": "general;uml25",
+    "defaultGridEnabled": true,
+    "zoomWheel": false
+  },
   "hediet.vscode-drawio.defaultVertexStyle": {
     "rounded": "1",
     "arcSize": "8",
