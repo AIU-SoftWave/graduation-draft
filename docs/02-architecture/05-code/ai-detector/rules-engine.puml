@@ -11,8 +11,8 @@ top to bottom direction
 skinparam shadowing false
 skinparam roundcorner 6
 skinparam classAttributeIconSize 0
-skinparam nodesep 45
-skinparam ranksep 45
+skinparam nodesep 55
+skinparam ranksep 55
 skinparam packagePadding 14
 skinparam class {
     BackgroundColor<<interface>> INTERFACE_COLOR
@@ -72,6 +72,14 @@ package "Rules Engine Component" {
         +registered_types: Tuple<str, ...>
         +register(service_type: str, factory: RuleFactory, override: bool): None
         +build(config: RuleConfig): IRuleEvaluator
+        +build_all(configs: Sequence<RuleConfig>, cooldown_tracker): List<IRuleEvaluator>
+    }
+
+    class ZoneCooldownTracker <<service>> {
+        -last_alert: Dict<Tuple<str, str, str>, datetime>
+        +is_in_cooldown(camera_id, zone_id, service_type, timestamp_utc, cooldown_sec): bool
+        +record_alert(camera_id, zone_id, service_type, timestamp_utc): None
+        +clear(zone_id, service_type): None
     }
 
     ' ==================== PLUGGABLE FIRE RULE ====================
@@ -83,7 +91,7 @@ package "Rules Engine Component" {
             -params: FireRuleParams
             -source: str
             -window: deque<bool>
-            -last_alert_utc: datetime | None
+            -cooldown_tracker: ZoneCooldownTracker
             +from_config(config: RuleConfig): FireRule
             +evaluate(packet: FramePacket, detections: Sequence<Detection>, zone: ZoneConfig): AlertEvent | None
             +reset(): None
@@ -145,9 +153,11 @@ package "Rules Engine Component" {
     ' Main Component Relationships
     IRuleEvaluator <|-down- FireRule : implements
     IRuleEvaluator -right..> ZoneConfig : evaluates with
-    IRuleEvaluator -down..> AlertEvent : emits
-    RuleRegistry -left..> RuleConfig : parses
+    IRuleEvaluator -left..> AlertEvent : emits
+    RuleRegistry -left..> RuleConfig : builds from
     RuleRegistry -down..> IRuleEvaluator : instantiates
+    RuleRegistry -right..> ZoneCooldownTracker : shares
+    FireRule -right-> ZoneCooldownTracker : tracks cooldown
     FireRule -right..> GeometryHelper : ROI & proximity
     FireRule -right..> SnapshotEncoder : 1-JPEG capture
 }

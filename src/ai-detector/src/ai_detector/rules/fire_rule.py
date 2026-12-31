@@ -5,7 +5,6 @@ from __future__ import annotations
 from collections import deque
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import datetime
 from enum import StrEnum
 from uuid import uuid4
 
@@ -16,8 +15,10 @@ from ai_detector.rules.base import (
     IRuleEvaluator,
     RuleConfig,
     ZoneConfig,
+    ZoneCooldownTracker,
     validate_strict_float,
     validate_strict_int,
+    validate_strict_str,
 )
 from ai_detector.rules.geometry import (
     bbox_intersects_polygon,
@@ -166,11 +167,10 @@ class FireRule(IRuleEvaluator):
         snapshot_max_height: int = DEFAULT_MAX_HEIGHT,
         snapshot_quality: int = DEFAULT_JPEG_QUALITY,
         event_id_factory: Callable[[], str] | None = None,
+        cooldown_tracker: ZoneCooldownTracker | None = None,
     ) -> None:
-        if not rule_id or not rule_id.strip():
-            raise ValueError("rule_id must be a non-empty string")
-        if not zone_id or not zone_id.strip():
-            raise ValueError("zone_id must be a non-empty string")
+        validate_strict_str(rule_id, "rule_id")
+        validate_strict_str(zone_id, "zone_id")
 
         self._rule_id = rule_id
         self._zone_id = zone_id
@@ -183,21 +183,34 @@ class FireRule(IRuleEvaluator):
         self._snapshot_max_width = validate_strict_int(
             snapshot_max_width, "snapshot_max_width", minimum=1
         )
+        if self._snapshot_max_width > DEFAULT_MAX_WIDTH:
+            raise ValueError(
+                f"snapshot_max_width must be <= {DEFAULT_MAX_WIDTH}, got {self._snapshot_max_width}"
+            )
         self._snapshot_max_height = validate_strict_int(
             snapshot_max_height, "snapshot_max_height", minimum=1
         )
+        if self._snapshot_max_height > DEFAULT_MAX_HEIGHT:
+            raise ValueError(
+                f"snapshot_max_height must be <= {DEFAULT_MAX_HEIGHT}, "
+                f"got {self._snapshot_max_height}"
+            )
         self._snapshot_quality = validate_strict_int(
             snapshot_quality, "snapshot_quality", minimum=1
         )
-        if self._snapshot_quality > 100:
-            raise ValueError(f"snapshot_quality must be in [1, 100], got {self._snapshot_quality}")
+        if self._snapshot_quality != DEFAULT_JPEG_QUALITY:
+            raise ValueError(
+                f"snapshot_quality must be {DEFAULT_JPEG_QUALITY}, got {self._snapshot_quality}"
+            )
 
         prefix = source_prefix.strip().strip("/") if source_prefix else ""
         self._source = f"{prefix}/{FIRE_RULE_SOURCE_TAG}" if prefix else FIRE_RULE_SOURCE_TAG
         self._event_id_factory = event_id_factory or (lambda: str(uuid4()))
 
         self._window: deque[bool] = deque(maxlen=self._params.debounce.m)
-        self._last_alert_utc: datetime | None = None
+        self._cooldown_tracker = (
+            cooldown_tracker if cooldown_tracker is not None else ZoneCooldownTracker()
+        )
 
     @classmethod
     def from_config(
@@ -210,6 +223,7 @@ class FireRule(IRuleEvaluator):
         snapshot_max_height: int = DEFAULT_MAX_HEIGHT,
         snapshot_quality: int = DEFAULT_JPEG_QUALITY,
         event_id_factory: Callable[[], str] | None = None,
+        cooldown_tracker: ZoneCooldownTracker | None = None,
     ) -> FireRule:
         """Instantiate ``FireRule`` from a generalized ``RuleConfig`` envelope."""
         if config.service_type != FIRE_SERVICE_TYPE:
@@ -226,6 +240,7 @@ class FireRule(IRuleEvaluator):
             snapshot_max_height=snapshot_max_height,
             snapshot_quality=snapshot_quality,
             event_id_factory=event_id_factory,
+            cooldown_tracker=cooldown_tracker,
         )
 
     @property
@@ -249,9 +264,9 @@ class FireRule(IRuleEvaluator):
         return self._source
 
     def reset(self) -> None:
-        """Clear the N-of-M sliding window and cooldown timestamp."""
+        """Clear the N-of-M sliding window and tracked cooldown timestamp for this zone."""
         self._window.clear()
-        self._last_alert_utc = None
+        self._cooldown_tracker.clear(zone_id=self._zone_id, service_type=FIRE_SERVICE_TYPE)
 
     def _select_triggering_detections(
         self,
@@ -335,12 +350,6 @@ class FireRule(IRuleEvaluator):
             return []
         return [*strong_fires, *corroborated_fires, *corroborating_smokes]
 
-    def _is_in_cooldown(self, timestamp_utc: datetime) -> bool:
-        if self._last_alert_utc is None:
-            return False
-        elapsed_s = (timestamp_utc - self._last_alert_utc).total_seconds()
-        return elapsed_s < self._params.cooldown_sec
-
     def evaluate(
         self,
         packet: FramePacket,
@@ -378,7 +387,13 @@ class FireRule(IRuleEvaluator):
             return None
         if sum(self._window) < self._params.debounce.n:
             return None
-        if self._is_in_cooldown(packet.timestamp_utc):
+        if self._cooldown_tracker.is_in_cooldown(
+            packet.source_id,
+            zone.zone_id,
+            FIRE_SERVICE_TYPE,
+            packet.timestamp_utc,
+            self._params.cooldown_sec,
+        ):
             return None
 
         snapshot_jpeg = encode_annotated_snapshot(
@@ -391,7 +406,12 @@ class FireRule(IRuleEvaluator):
         )
 
         event_id = self._event_id_factory()
-        self._last_alert_utc = packet.timestamp_utc
+        self._cooldown_tracker.record_alert(
+            packet.source_id,
+            zone.zone_id,
+            FIRE_SERVICE_TYPE,
+            packet.timestamp_utc,
+        )
         # Clear window on emit so post-cooldown alerts require fresh N-of-M evidence.
         self._window.clear()
 

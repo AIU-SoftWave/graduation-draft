@@ -25,6 +25,7 @@ from ai_detector.rules import (
     RuleRegistry,
     SmokePolicy,
     ZoneConfig,
+    ZoneCooldownTracker,
     bbox_intersects_polygon,
     boxes_are_nearby,
     default_rule_registry,
@@ -149,6 +150,62 @@ def test_zone_config_defaults_to_full_frame_roi() -> None:
     zone = ZoneConfig.from_dict({"zone_id": "z-1", "camera_id": "cam-1", "name": "Full Frame Zone"})
     assert zone.roi_polygon == DEFAULT_FULL_FRAME_ROI
     assert zone.is_restricted is False
+
+
+def test_zone_config_rejects_explicit_null_roi_and_non_string_ids() -> None:
+    with pytest.raises(ValueError, match="roi_polygon cannot be null"):
+        ZoneConfig.from_dict(
+            {
+                "zone_id": "z-1",
+                "camera_id": "cam-1",
+                "name": "Explicit Null ROI",
+                "roi_polygon": None,
+            }
+        )
+
+    for bad_field in ("zone_id", "camera_id", "name"):
+        payload: dict[str, object] = {"zone_id": "z-1", "camera_id": "cam-1", "name": "Zone"}
+        payload[bad_field] = None
+        with pytest.raises(ValueError, match=bad_field):
+            ZoneConfig.from_dict(payload)
+
+
+def test_rule_config_rejects_null_ids_and_deep_freezes_parameters() -> None:
+    for bad_field in ("rule_id", "service_type", "zone_id"):
+        payload: dict[str, object] = {
+            "rule_id": "rule-1",
+            "service_type": "fire",
+            "zone_id": "zone-1",
+            "parameters": {"debounce": {"n": 2, "m": 3}},
+        }
+        payload[bad_field] = None
+        with pytest.raises(ValueError, match=bad_field):
+            RuleConfig.from_dict(payload)
+
+    source_params: dict[str, object] = {
+        "debounce": {"n": 2, "m": 3},
+        "tags": ["a", "b"],
+        "modes": {"fast"},
+    }
+    cfg = RuleConfig.from_dict(
+        {
+            "rule_id": "rule-1",
+            "service_type": "fire",
+            "zone_id": "zone-1",
+            "parameters": source_params,
+        }
+    )
+
+    # Mutating the caller's nested containers must not affect RuleConfig
+    source_params["debounce"]["n"] = 99  # type: ignore[index]
+    source_params["tags"].append("c")  # type: ignore[attr-defined]
+    assert cfg.parameters["debounce"]["n"] == 2  # type: ignore[index]
+    assert cfg.parameters["tags"] == ("a", "b")
+    assert cfg.parameters["modes"] == frozenset({"fast"})
+
+    # Direct mutation of nested mapping raises TypeError
+    with pytest.raises(TypeError):
+        cfg.parameters["debounce"]["n"] = 10  # type: ignore[index]
 
 
 @pytest.mark.parametrize(
@@ -552,18 +609,75 @@ def test_cooldown_suppression_and_retrigger_after_expiry() -> None:
     first = rule.evaluate(_make_packet(1, seconds_offset=1.0), [_fire_det()], zone)
     assert first is not None
 
-    # Suppressed during cooldown (t = 10s, 11s, 30.5s — elapsed < 30s)
+    # Suppressed during cooldown (t = 10s, 30.5s, and 30.999s — elapsed < 30.0s)
     assert rule.evaluate(_make_packet(2, seconds_offset=10.0), [_fire_det()], zone) is None
-    assert rule.evaluate(_make_packet(3, seconds_offset=11.0), [_fire_det()], zone) is None
-    assert rule.evaluate(_make_packet(4, seconds_offset=30.5), [_fire_det()], zone) is None
+    assert rule.evaluate(_make_packet(3, seconds_offset=30.5), [_fire_det()], zone) is None
+    assert rule.evaluate(_make_packet(4, seconds_offset=30.999), [_fire_det()], zone) is None
 
-    # Negative frame at t = 31.0s (elapsed == 30.0s) must NOT emit even though prior frames were positive
-    assert rule.evaluate(_make_packet(5, seconds_offset=31.0), [], zone) is None
-
-    # Positive frame at t = 31.5s (window is [T(30.5), F(31.0), T(31.5)] -> 2-of-3, elapsed >= 30s) -> emits!
-    second = rule.evaluate(_make_packet(6, seconds_offset=31.5), [_fire_det()], zone)
+    # Exact cooldown boundary: positive frame at t = 31.0s (elapsed == 30.0s) MUST emit
+    second = rule.evaluate(_make_packet(5, seconds_offset=31.0), [_fire_det()], zone)
     assert second is not None
     assert second.event_id != first.event_id
+
+    # Negative frame after cooldown expiry must still NOT emit
+    assert rule.evaluate(_make_packet(6, seconds_offset=60.0), [_fire_det()], zone) is None
+    assert rule.evaluate(_make_packet(7, seconds_offset=60.5), [_fire_det()], zone) is None
+    assert rule.evaluate(_make_packet(8, seconds_offset=61.0), [], zone) is None
+
+
+def test_shared_zone_cooldown_prevents_duplicate_alerts_across_rules() -> None:
+    zone = _make_zone()
+    registry = default_rule_registry()
+    params = {
+        "confidence": 0.45,
+        "smoke_policy": "ignore",
+        "debounce": {"n": 1, "m": 1},
+        "cooldown_sec": 30,
+    }
+    cfg1 = RuleConfig.from_dict(
+        {
+            "rule_id": "rule-fire-a",
+            "service_type": "fire",
+            "zone_id": zone.zone_id,
+            "parameters": params,
+        }
+    )
+    cfg2 = RuleConfig.from_dict(
+        {
+            "rule_id": "rule-fire-b",
+            "service_type": "fire",
+            "zone_id": zone.zone_id,
+            "parameters": params,
+        }
+    )
+
+    tracker = ZoneCooldownTracker()
+    rule_a, rule_b = registry.build_all([cfg1, cfg2], cooldown_tracker=tracker)
+
+    # First rule emits at t = 0.0s; second rule for the same zone must be suppressed at t = 0.0s & t = 15.0s
+    alert_a = rule_a.evaluate(_make_packet(0, seconds_offset=0.0), [_fire_det()], zone)
+    assert alert_a is not None
+    assert rule_b.evaluate(_make_packet(0, seconds_offset=0.0), [_fire_det()], zone) is None
+    assert rule_b.evaluate(_make_packet(1, seconds_offset=15.0), [_fire_det()], zone) is None
+
+    # After cooldown expires (t = 30.0s), second rule can emit
+    alert_b = rule_b.evaluate(_make_packet(2, seconds_offset=30.0), [_fire_det()], zone)
+    assert alert_b is not None
+
+    # Global tracker clear allows immediate re-emission
+    tracker.clear()
+    assert rule_a.evaluate(_make_packet(3, seconds_offset=31.0), [_fire_det()], zone) is not None
+
+
+def test_fire_rule_enforces_snapshot_size_and_q80_contract() -> None:
+    with pytest.raises(ValueError, match="snapshot_max_width"):
+        FireRule("r1", "z1", snapshot_max_width=1920)
+    with pytest.raises(ValueError, match="snapshot_max_height"):
+        FireRule("r1", "z1", snapshot_max_height=1080)
+    with pytest.raises(ValueError, match="snapshot_quality"):
+        FireRule("r1", "z1", snapshot_quality=95)
+    with pytest.raises(ValueError, match="snapshot_quality"):
+        FireRule("r1", "z1", snapshot_quality=60)
 
 
 def test_zone_mismatch_raises_and_camera_mismatch_ignored() -> None:
@@ -784,6 +898,11 @@ def test_rule_registry_supports_pluggable_evaluators_without_core_edits() -> Non
     assert isinstance(evaluator, IRuleEvaluator)
     assert evaluator.service_type == "access"
     assert evaluator.evaluate(_make_packet(0), [], _make_zone(zone_id="zone-restricted")) is None
+
+    # build_all works with custom factories that do not accept cooldown_tracker
+    built = registry.build_all([access_cfg])
+    assert len(built) == 1
+    assert isinstance(built[0], DummyAccessRule)
 
     # Duplicate registration rejected unless override=True
     with pytest.raises(ValueError, match="already registered"):

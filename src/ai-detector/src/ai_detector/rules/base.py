@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 import math
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Mapping, Sequence
@@ -20,6 +21,24 @@ DEFAULT_FULL_FRAME_ROI: tuple[tuple[float, float], ...] = (
     (1.0, 1.0),
     (0.0, 1.0),
 )
+
+
+def validate_strict_str(value: object, name: str) -> str:
+    """Validate that ``value`` is a non-empty, non-whitespace ``str`` (never ``None`` or coerced)."""
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{name} must be a non-empty string, got {value!r}")
+    return value
+
+
+def _freeze_value(value: object) -> object:
+    """Recursively copy and freeze nested mappings, sequences, and sets for true immutability."""
+    if isinstance(value, Mapping):
+        return MappingProxyType({k: _freeze_value(v) for k, v in value.items()})
+    if isinstance(value, (list, tuple)):
+        return tuple(_freeze_value(item) for item in value)
+    if isinstance(value, (set, frozenset)):
+        return frozenset(_freeze_value(item) for item in value)
+    return value
 
 
 def validate_strict_int(value: object, name: str, *, minimum: int | None = None) -> int:
@@ -89,12 +108,9 @@ class ZoneConfig:
     is_restricted: bool = False
 
     def __post_init__(self) -> None:
-        if not self.zone_id or not self.zone_id.strip():
-            raise ValueError("zone_id must be a non-empty string")
-        if not self.camera_id or not self.camera_id.strip():
-            raise ValueError("camera_id must be a non-empty string")
-        if not self.name or not self.name.strip():
-            raise ValueError("name must be a non-empty string")
+        validate_strict_str(self.zone_id, "zone_id")
+        validate_strict_str(self.camera_id, "camera_id")
+        validate_strict_str(self.name, "name")
         if not isinstance(self.is_restricted, bool):
             raise ValueError(f"is_restricted must be a bool, got {self.is_restricted!r}")
         object.__setattr__(self, "roi_polygon", validate_roi_polygon(self.roi_polygon))
@@ -102,23 +118,28 @@ class ZoneConfig:
     @classmethod
     def from_dict(cls, data: Mapping[str, object]) -> ZoneConfig:
         """Build a ``ZoneConfig`` from an ``openapi.yaml`` ``Zone`` dictionary."""
-        raw_roi = data.get("roi_polygon")
         roi_seq: Sequence[Sequence[float]] | None
-        if raw_roi is None:
+        if "roi_polygon" not in data:
             roi_seq = None
-        elif isinstance(raw_roi, Sequence) and not isinstance(raw_roi, (str, bytes)):
-            roi_seq = raw_roi  # type: ignore[assignment]
         else:
-            raise ValueError(f"roi_polygon must be a sequence of [x, y] pairs, got {raw_roi!r}")
+            raw_roi = data["roi_polygon"]
+            if raw_roi is None:
+                raise ValueError(
+                    "roi_polygon cannot be null; omit the field to default to full frame"
+                )
+            if isinstance(raw_roi, Sequence) and not isinstance(raw_roi, (str, bytes)):
+                roi_seq = raw_roi  # type: ignore[assignment]
+            else:
+                raise ValueError(f"roi_polygon must be a sequence of [x, y] pairs, got {raw_roi!r}")
 
         is_restricted = data.get("is_restricted", False)
         if not isinstance(is_restricted, bool):
             raise ValueError(f"is_restricted must be a bool, got {is_restricted!r}")
 
         return cls(
-            zone_id=str(data.get("zone_id", "")),
-            camera_id=str(data.get("camera_id", "")),
-            name=str(data.get("name", "")),
+            zone_id=validate_strict_str(data.get("zone_id"), "zone_id"),
+            camera_id=validate_strict_str(data.get("camera_id"), "camera_id"),
+            name=validate_strict_str(data.get("name"), "name"),
             roi_polygon=validate_roi_polygon(roi_seq),
             is_restricted=is_restricted,
         )
@@ -134,17 +155,14 @@ class RuleConfig:
     parameters: Mapping[str, object]
 
     def __post_init__(self) -> None:
-        if not self.rule_id or not self.rule_id.strip():
-            raise ValueError("rule_id must be a non-empty string")
-        normalized_type = self.service_type.strip().lower()
-        if not normalized_type:
-            raise ValueError("service_type must be a non-empty string")
-        if not self.zone_id or not self.zone_id.strip():
-            raise ValueError("zone_id must be a non-empty string")
+        validate_strict_str(self.rule_id, "rule_id")
+        raw_service_type = validate_strict_str(self.service_type, "service_type")
+        normalized_type = raw_service_type.strip().lower()
+        validate_strict_str(self.zone_id, "zone_id")
         if not isinstance(self.parameters, Mapping):
             raise ValueError("parameters must be a mapping")
         object.__setattr__(self, "service_type", normalized_type)
-        object.__setattr__(self, "parameters", MappingProxyType(dict(self.parameters)))
+        object.__setattr__(self, "parameters", _freeze_value(self.parameters))
 
     @classmethod
     def from_dict(cls, data: Mapping[str, object]) -> RuleConfig:
@@ -153,9 +171,9 @@ class RuleConfig:
         if not isinstance(raw_params, Mapping):
             raise ValueError(f"parameters must be a JSON object/mapping, got {raw_params!r}")
         return cls(
-            rule_id=str(data.get("rule_id", "")),
-            service_type=str(data.get("service_type", "")),
-            zone_id=str(data.get("zone_id", "")),
+            rule_id=validate_strict_str(data.get("rule_id"), "rule_id"),
+            service_type=validate_strict_str(data.get("service_type"), "service_type"),
+            zone_id=validate_strict_str(data.get("zone_id"), "zone_id"),
             parameters=raw_params,
         )
 
@@ -266,6 +284,66 @@ class IRuleEvaluator(ABC):
 RuleFactory = Callable[..., IRuleEvaluator]
 
 
+class ZoneCooldownTracker:
+    """Shared per-(camera_id, zone_id, service_type) alert cooldown state (OPR-02).
+
+    Prevents multiple configured rules targeting the same zone and service type from emitting
+    duplicate alerts for the same incident within ``cooldown_sec``.
+    """
+
+    def __init__(self) -> None:
+        self._last_alert: dict[tuple[str, str, str], datetime] = {}
+
+    def is_in_cooldown(
+        self,
+        camera_id: str,
+        zone_id: str,
+        service_type: str,
+        timestamp_utc: datetime,
+        cooldown_sec: int,
+    ) -> bool:
+        """Return True if an alert for ``(camera_id, zone_id, service_type)`` is still cooling down."""
+        last = self._last_alert.get((camera_id, zone_id, service_type))
+        if last is None:
+            return False
+        return (timestamp_utc - last).total_seconds() < cooldown_sec
+
+    def record_alert(
+        self,
+        camera_id: str,
+        zone_id: str,
+        service_type: str,
+        timestamp_utc: datetime,
+    ) -> None:
+        """Record the timestamp of a confirmed alert for ``(camera_id, zone_id, service_type)``."""
+        self._last_alert[(camera_id, zone_id, service_type)] = timestamp_utc
+
+    def clear(
+        self,
+        *,
+        zone_id: str | None = None,
+        service_type: str | None = None,
+    ) -> None:
+        """Clear tracked cooldown timestamps globally or filtered by ``zone_id`` / ``service_type``."""
+        if zone_id is None and service_type is None:
+            self._last_alert.clear()
+            return
+        to_remove = [
+            key
+            for key in self._last_alert
+            if (zone_id is None or key[1] == zone_id)
+            and (service_type is None or key[2] == service_type)
+        ]
+        for key in to_remove:
+            del self._last_alert[key]
+
+
+def _factory_accepts_kwarg(factory: RuleFactory, kwarg_name: str) -> bool:
+    """Return True if ``factory`` accepts ``kwarg_name`` explicitly or via ``**kwargs``."""
+    params = inspect.signature(factory).parameters.values()
+    return any(p.kind is inspect.Parameter.VAR_KEYWORD or p.name == kwarg_name for p in params)
+
+
 class RuleRegistry:
     """Extensible registry mapping ``service_type`` slugs to ``IRuleEvaluator`` factories."""
 
@@ -301,3 +379,26 @@ class RuleRegistry:
                 f"(available: {', '.join(self.registered_types) or 'none'})"
             )
         return factory(config, **kwargs)
+
+    def build_all(
+        self,
+        configs: Sequence[RuleConfig],
+        *,
+        cooldown_tracker: ZoneCooldownTracker | None = None,
+        **kwargs: object,
+    ) -> list[IRuleEvaluator]:
+        """Build evaluators for a full rule list sharing one per-zone ``ZoneCooldownTracker``."""
+        tracker = cooldown_tracker if cooldown_tracker is not None else ZoneCooldownTracker()
+        evaluators: list[IRuleEvaluator] = []
+        for cfg in configs:
+            factory = self._factories.get(cfg.service_type)
+            if factory is None:
+                raise KeyError(
+                    f"No rule evaluator registered for service_type={cfg.service_type!r} "
+                    f"(available: {', '.join(self.registered_types) or 'none'})"
+                )
+            call_kwargs = dict(kwargs)
+            if _factory_accepts_kwarg(factory, "cooldown_tracker"):
+                call_kwargs["cooldown_tracker"] = tracker
+            evaluators.append(factory(cfg, **call_kwargs))
+        return evaluators

@@ -28,7 +28,7 @@ Source: [`ai-detector/rules-engine.puml`](./ai-detector/rules-engine.puml)
 
 | Role | Implemented Class / DTO | Source File |
 |---|---|---|
-| Provided contract, DTOs & registry (`IRuleEvaluator`) | `IRuleEvaluator` (`ABC`), `ZoneConfig`, `RuleConfig`, `AlertEvent`, `RuleRegistry` | [`base.py`](../../../src/ai-detector/src/ai_detector/rules/base.py) |
+| Provided contract, DTOs & registry (`IRuleEvaluator`) | `IRuleEvaluator` (`ABC`), `ZoneConfig`, `RuleConfig`, `AlertEvent`, `RuleRegistry`, `ZoneCooldownTracker` | [`base.py`](../../../src/ai-detector/src/ai_detector/rules/base.py) |
 | Fire rule evaluator (`ROI`, `smoke_policy`, `N-of-M`, `cooldown`) | `FireRule`, `FireRuleParams`, `DebounceConfig`, `SmokePolicy` | [`fire_rule.py`](../../../src/ai-detector/src/ai_detector/rules/fire_rule.py) |
 | ROI polygon & proximity geometry helpers | `normalized_polygon_to_pixels()`, `bbox_intersects_polygon()`, `boxes_are_nearby()` | [`geometry.py`](../../../src/ai-detector/src/ai_detector/rules/geometry.py) |
 | 1-JPEG annotated snapshot encoder (`<=1280x720`, Q80) | `encode_annotated_snapshot()` | [`snapshot.py`](../../../src/ai-detector/src/ai_detector/rules/snapshot.py) |

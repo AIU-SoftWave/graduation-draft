@@ -11,6 +11,7 @@ from ai_detector.rules.base import (
     RuleFactory,
     RuleRegistry,
     ZoneConfig,
+    ZoneCooldownTracker,
     format_utc_timestamp,
 )
 from ai_detector.rules.fire_rule import (
@@ -59,6 +60,7 @@ __all__ = [
     "RuleRegistry",
     "SmokePolicy",
     "ZoneConfig",
+    "ZoneCooldownTracker",
     "bbox_intersects_polygon",
     "boxes_are_nearby",
     "default_rule_registry",
