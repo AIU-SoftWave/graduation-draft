@@ -11,7 +11,7 @@ Which concrete runtime stack (Backend API, Events DB, 1-JPEG Snapshot Store, Ope
   - `Open #2` (Alert latency target `p95 <= 5 s`) & Stack/Repo → [`adr-006-tech-stack-and-latency.md`](../../03-decisions/adr-006-tech-stack-and-latency.md)
   - `Open #4`, `Open #7` (1-JPEG evidence & on-premise privacy) → [`adr-002-evidence-and-privacy.md`](../../03-decisions/adr-002-evidence-and-privacy.md)
   - `Open #8` (Deployment topology) → [`adr-001-deployment-topology.md`](../../03-decisions/adr-001-deployment-topology.md)
-- **Machine-Readable Contract:** [`openapi-mvp.yaml`](../../02-architecture/openapi-mvp.yaml)
+- **Machine-Readable Contract:** [`openapi.yaml`](../../02-architecture/openapi.yaml)
 
 ## 3. Evaluation Criteria
 1. **Single-device footprint:** Must run reliably alongside YOLO + ByteTrack on a single developer workstation/laptop during GP1.
@@ -83,7 +83,7 @@ Measured via `X-Trace-T0..T2` HTTP headers on `POST /api/events` plus Backend `T
 | **Total (`T0 → T4`)** | **End-to-End Alert Latency** | **`~0.5–1.3 s` (target `p95 ≤ 5.0 s`)** | **> 3.5 s headroom for hardware variance** |
 
 ## 6. Risks & Mitigations
-- **C# / Python language split:** Mitigated by locking [`openapi-mvp.yaml`](../../02-architecture/openapi-mvp.yaml) + JSON samples first and scaffolding clean ASP.NET Core conventions in `T5`.
+- **C# / Python language split:** Mitigated by locking [`openapi.yaml`](../../02-architecture/openapi.yaml) + JSON samples first and scaffolding clean ASP.NET Core conventions in `T5`.
 - **Single-device RAM & disk pressure:** Mitigated by eliminating object-store daemon overhead via a local Docker volume, keeping `ai-detector` on a slim `-runtime`/ONNX image with `:ro` host mounts and explicit Compose memory/`shm_size` limits, and keeping WSL2 repos in native `ext4`.
 - **Volume permissions & path safety:** Mitigated by validating `event_id` (UUID) and `camera_id` slugs inside `LocalSnapshotStore` before writing to `/data/snapshots` and `/data/reference-frames` and exposing volume writability in `GET /api/health`.
 

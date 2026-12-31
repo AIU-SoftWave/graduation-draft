@@ -40,7 +40,7 @@ Every **task** issue must fit on **half a screen** in plain English using our 3 
 ## 3. Daily & Weekly Rules (4 Non-Negotiables)
 
 1. **Max 1 task `In Progress` per person:** Finish, review, and merge before pulling another card from `Ready`.
-2. **`openapi-mvp.yaml` is the handshake:** Backend, Frontend, and AI code in parallel using mocks on Day 1. Never change a route or payload field without updating [`docs/02-architecture/openapi-mvp.yaml`](../02-architecture/openapi-mvp.yaml) first.
+2. **`openapi.yaml` is the handshake:** Backend, Frontend, and AI code in parallel using mocks on Day 1. Never change a route or payload field without updating [`docs/02-architecture/openapi.yaml`](../02-architecture/openapi.yaml) first.
 3. **Small PRs reviewed within 24 hours:** Branch off `main` (`<type>/<issue-id>-<short-slug>`), run local checks (`python3 .github/scripts/check-docs.py` + `gitleaks`), open a PR with `Closes #<id>`, get **1 peer approval** + green CI (`Docs`, `CI Hygiene`, `Ruff`, `SonarCloud`, `Cubic`), then **Squash and Merge**.
 4. **One 20-minute weekly sync:** Demo running code merged on `main` (no slides) → move next week's unblocked tasks from `Backlog` to `Ready` on [Project #14](https://github.com/orgs/AIU-SoftWave/projects/14).
 
@@ -53,7 +53,7 @@ Every **task** issue must fit on **half a screen** in plain English using our 3 
 
 ## 4. Architecture Diagrams Rule ("Design Boundaries First, Refine Internals With Code")
 
-- **Before coding (High-Level & Contracts — DONE):** Use Case, Level 0 Context, Level 1 Containers, Happy-Path Sequence (`T0–T4`), Deployment, and `openapi-mvp.yaml`.
+- **Before coding (High-Level & Contracts — DONE):** Use Case, Level 0 Context, Level 1 Containers, Happy-Path Sequence (`T0–T4`), Deployment, and `openapi.yaml`.
 - **Before Sprint 2 coding (Clean 5-Box L2 Maps):** `backend-api-components.drawio.svg` and `ai-detector-components.drawio.svg` map 1-to-1 to Sprint 2 tasks so teammates never collide; update them in place if a module shifts during coding.
 - **With code PRs (As-Built Internals):**
   - **ERD (`erd.puml`)** → added in the Backend DB migration PR.

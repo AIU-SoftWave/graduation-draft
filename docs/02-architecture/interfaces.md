@@ -1,8 +1,8 @@
 # Interface Catalog & Contract Cheat Sheet (MVP)
 
-**Machine-Readable API Contract:** [`openapi-mvp.yaml`](./openapi-mvp.yaml) · **Requirements:** [`requirements.md`](../01-requirements/requirements.md) · **Diagrams:** [Architecture Hub](./README.md) · **Decisions:** [`ADR-001`](../03-decisions/adr-001-deployment-topology.md), [`ADR-002`](../03-decisions/adr-002-evidence-and-privacy.md), [`ADR-003`](../03-decisions/adr-003-config-and-shift-model.md), [`ADR-006`](../03-decisions/adr-006-tech-stack-and-latency.md)
+**Machine-Readable API Contract:** [`openapi.yaml`](./openapi.yaml) · **Requirements:** [`requirements.md`](../01-requirements/requirements.md) · **Diagrams:** [Architecture Hub](./README.md) · **Decisions:** [`ADR-001`](../03-decisions/adr-001-deployment-topology.md), [`ADR-002`](../03-decisions/adr-002-evidence-and-privacy.md), [`ADR-003`](../03-decisions/adr-003-config-and-shift-model.md), [`ADR-006`](../03-decisions/adr-006-tech-stack-and-latency.md)
 
-Every UML 2.5 interface shown on our Draw.io diagrams maps 1-to-1 to a row below. For exact HTTP status codes, headers, and JSON schemas, treat [`openapi-mvp.yaml`](./openapi-mvp.yaml) as canonical.
+Every UML 2.5 interface shown on our Draw.io diagrams maps 1-to-1 to a row below. For exact HTTP status codes, headers, and JSON schemas, treat [`openapi.yaml`](./openapi.yaml) as canonical.
 
 **Hard Guardrails (`MVP-C01`–`MVP-C14`):** View-only alerts (no confirm/dismiss/escalate) · Strictly **1 JPEG per alert** (no live/replay video player) · Existing cameras only (no biometrics/thermal/RFID) · Outbound events only (no PLC/access actuation) · Single shared LAN access (no RBAC) · No event bus or LLM in MVP.
 
@@ -10,7 +10,7 @@ Every UML 2.5 interface shown on our Draw.io diagrams maps 1-to-1 to a row below
 
 ## 1. System Boundary Interfaces (Level 0 & Level 1)
 
-Shown on [`system-context.drawio.svg`](./02-system-context/system-context.drawio.svg) and delegated on [`containers-mvp.drawio.svg`](./03-containers/containers-mvp.drawio.svg).
+Shown on [`system-context.drawio.svg`](./02-system-context/system-context.drawio.svg) and delegated on [`containers.drawio.svg`](./03-containers/containers.drawio.svg).
 
 | Interface | Provider → Consumer | Transport / Route | GP1 (40% Fire) | GP2 (100% MVP) |
 |---|---|---|---|---|
@@ -25,7 +25,7 @@ Shown on [`system-context.drawio.svg`](./02-system-context/system-context.drawio
 
 ## 2. Inter-Container Interfaces (Level 1)
 
-Shown inside [`containers-mvp.drawio.svg`](./03-containers/containers-mvp.drawio.svg). `AI Detector` never connects directly to `PostgreSQL` or `Snapshots` — all central persistence flows through `Backend API`.
+Shown inside [`containers.drawio.svg`](./03-containers/containers.drawio.svg). `AI Detector` never connects directly to `PostgreSQL` or `Snapshots` — all central persistence flows through `Backend API`.
 
 | Interface | Provider → Consumer | Protocol / Routes | Key Contract Rule |
 |---|---|---|---|
@@ -82,7 +82,7 @@ Strictly **7 fields** — never include alert-action fields, biometrics, video c
 
 ### Configuration Entities (`IPlatformConfig`, `IConfigSync`)
 
-Full JSON schemas live in [`openapi-mvp.yaml`](./openapi-mvp.yaml) (sample: [`sample-fire-config.json`](../../experiments/fire-detection/samples/sample-fire-config.json)):
+Full JSON schemas live in [`openapi.yaml`](./openapi.yaml) (sample: [`sample-fire-config.json`](../../experiments/fire-detection/samples/sample-fire-config.json)):
 
 | Entity | Key Fields | Notes |
 |---|---|---|

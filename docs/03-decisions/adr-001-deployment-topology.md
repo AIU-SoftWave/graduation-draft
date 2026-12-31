@@ -1,41 +1,37 @@
-[← Decisions Hub](./README.md) | [Deployment Diagrams](../02-architecture/07-deployment/README.md)
+[← Decisions Hub](./README.md) | [Deployment Diagram](../02-architecture/07-deployment/README.md)
 
 # ADR-001: Deployment Topology & Pilot Camera Capacity
 
 | Field | Value |
 |---|---|
-| **Status** | Accepted (GP1 Single-Device Baseline; Edge–Cloud Split for GP2) |
+| **Status** | Accepted |
 | **Owner** | `@AbooSalh` (`squad:software`) |
-| **Linked BRD Items** | `Open #8` (Deployment model), `Open #9` (Concurrent cameras), `Open #10` (Recorded video), `FR-01`, `BR-02`, `MVP-C01`, `MVP-C04` |
+| **Linked Items** | `Open #8` (Deployment model), `Open #9` (Concurrent cameras), `Open #10` (Recorded video), `FR-01`, `BR-02`, `MVP-C01`, `MVP-C04` |
 | **Research Input** | [`tech-stack-spike.md`](../04-research/04-deployment-and-stack/tech-stack-spike.md) |
 
 ## 1. Context
-The MVP must run on existing site cameras with no new sensors (`MVP-C01`) and tolerate WAN drops while keeping raw video on-site (`Open #7`). Three candidate topologies are modeled in [`docs/02-architecture/03-containers/`](../02-architecture/03-containers/README.md) and [`docs/02-architecture/07-deployment/`](../02-architecture/07-deployment/README.md): Edge–Cloud split, Fog (Edge/Fog/Cloud), and Cloud-based.
-
-For **GP1 (Jan 21 defense)**, the team must deliver a deterministic, single-device Fire Detection E2E vertical slice (`p95 <= 5 s`) without blocking on live RTSP camera hardware or MediaMTX streaming setup.
+The platform must run on existing site cameras with no new sensors (`MVP-C01`), keep raw video on-premise (`Open #7`), and tolerate transient backend or network interruptions without losing alerts (`FR-09.3`). We need a simple, deterministic deployment topology that works on a single on-site Linux host (CPU or NVIDIA GPU) while keeping clean HTTP boundaries if compute is split across nodes later.
 
 ## 2. Options Considered
 | Option | Pros | Cons |
 |---|---|---|
-| **A. Edge–Cloud Split (with GP1 Single-Device Instantiation)** *(Selected)* | Raw video stays on-site; lowest WAN bandwidth; offline resilience via `Edge Local Store`; GP1 runs all components on one workstation over loopback HTTP with zero contract changes when split in GP2 | Requires on-site compute PC/GPU per site |
-| **B. Fog Computing (3-tier)** | Offloads heavy AI to one shared on-site fog server; motion-gated candidate frames | Extra moving parts (`Edge Capture Agent` + `ICaptureControl`/`ICaptureTelemetry`) |
+| **A. Single-Host 4-Container Docker Compose (HTTP-Decoupled)** *(Selected)* | Raw video stays on-site; simplest deployment & ops; deterministic local E2E verification; offline resilience via AI-local SQLite buffer; clean HTTP contracts allow splitting `ai-detector` onto a separate edge GPU node later with zero code changes | Single host must size CPU/GPU for concurrent cameras |
+| **B. Fog Computing (3-tier)** | Offloads heavy AI to one shared on-site fog server; motion-gated candidate frames | Extra moving parts (`Edge Capture Agent`, extra control/telemetry contracts) |
 | **C. Cloud-Based** | Simplest site setup (no on-site compute) | Raw RTSP over WAN; highest bandwidth & latency risk; zero offline resilience |
 
 ## 3. Decision
-1. **Target MVP Topology (`Open #8`):** Adopt **Edge–Cloud Split**, instantiated in **GP1 as a single-device local deployment** where all services communicate over standard HTTP contracts ([`openapi-mvp.yaml`](../02-architecture/openapi-mvp.yaml)). Splitting `ai-detector` onto a dedicated Edge GPU node in GP2 requires only changing `BACKEND_URL` with zero code changes.
-2. **GP1 Single-Device Packaging (4-Container Docker Compose + GPU Override):**
-   - `infra/docker-compose.yml` runs **`postgres`**, **`backend`** (persistent volume for snapshots/reference frames), **`web`** (Nginx serving React + `/api/*` SSE proxy), and **`ai-detector`** (CPU-safe default with `shm_size: "2gb"` and `:ro` host mounts for `data/weights/` and `data/videos/`).
-   - `infra/docker-compose.gpu.yml` enables NVIDIA GPU acceleration on Linux/WSL2 (`driver: nvidia`, `count: all`); host `.venv` remains optional for quick AI experiments.
-   - See [`tech-stack-spike.md` §4.6](../04-research/04-deployment-and-stack/tech-stack-spike.md#46-single-device-packaging--ai-in-docker-trade-offs-linux--wsl2) for the Linux/WSL2 drawbacks, mitigations, and external references.
-3. **Explicit GP1 Exception to `FR-01` & `Open #10` (Direct-`.mp4` Video-First Baseline):**
-   - In **GP1**, `ai-detector` ingests **1 direct local `.mp4` video file** (`source_type: "mp4_file"`) to guarantee repeatable Fire Detection benchmarks and deterministic E2E latency measurement (`p95 <= 5 s`).
-   - **Live RTSP camera feeds (`FR-01`) and MediaMTX RTSP simulation are explicitly deferred to GP2.** The camera configuration schema already supports `source_type: "mp4_file" | "rtsp"` so GP2 activates RTSP without breaking the API contract.
-4. **Pilot Camera Capacity (`Open #9`):**
-   - **GP1:** `1` concurrent `.mp4` feed validated end-to-end.
-   - **GP2:** Multi-camera concurrent 1080p RTSP capacity will be benchmarked and recorded on pilot hardware.
+1. **Canonical Deployment Topology (`Open #8`):** Adopt a **single-host 4-container Docker Compose** stack where all runtime services communicate over standard HTTP contracts ([`openapi.yaml`](../02-architecture/openapi.yaml)):
+   - `infra/docker-compose.yml` runs **`postgres`**, **`backend`** (private persistent volume for snapshots/reference frames), **`web`** (Nginx serving React + `/api/*` SSE proxy), and **`ai-detector`** (CPU-safe default with `shm_size: "2gb"`, AI-local SQLite retry buffer volume, and `:ro` host mounts for `data/weights/` and `data/videos/`).
+   - `infra/docker-compose.gpu.yml` enables NVIDIA GPU acceleration on Linux/WSL2 (`driver: nvidia`, `count: all`).
+   - **Future multi-node scaling:** Because `ai-detector` communicates with `backend` solely over HTTP (`IEventSync`, `IConfigSync`) and owns its own SQLite retry buffer, moving `ai-detector` to a dedicated on-site Edge GPU host requires only changing `BACKEND_URL` with zero application code changes.
+2. **Dual Video Input Support (`FR-01`, `Open #10`):**
+   - `ai-detector` supports both live RTSP camera feeds (`source_type: "rtsp"`) and authorized local `.mp4` files (`source_type: "mp4_file"`) through the same `IFrameStream` contract, enabling deterministic benchmarks and demos without violating `MVP-C13` (no user-facing video player).
+3. **Pilot Camera Capacity (`Open #9`):**
+   - Multi-camera concurrent 1080p capacity is benchmarked and recorded on target pilot hardware.
 
 ## 4. Impacted Artifacts
-- [x] [`docs/02-architecture/openapi-mvp.yaml`](../02-architecture/openapi-mvp.yaml) (`source_type: mp4_file | rtsp`)
+- [x] [`docs/02-architecture/openapi.yaml`](../02-architecture/openapi.yaml) (`source_type: mp4_file | rtsp`)
+- [x] [`docs/02-architecture/07-deployment/deployment.drawio.svg`](../02-architecture/07-deployment/deployment.drawio.svg)
 - [x] [`docs/04-research/04-deployment-and-stack/tech-stack-spike.md`](../04-research/04-deployment-and-stack/tech-stack-spike.md)
-- [ ] [`docs/02-architecture/interfaces.md`](../02-architecture/interfaces.md) (sync GP1 direct-`.mp4` exception)
-- [ ] [`docs/01-requirements/requirements.md`](../01-requirements/requirements.md) (close `Open #8`, note GP1 exception on `Open #10`)
+- [x] [`docs/02-architecture/interfaces.md`](../02-architecture/interfaces.md)
+- [x] [`docs/01-requirements/requirements.md`](../01-requirements/requirements.md)

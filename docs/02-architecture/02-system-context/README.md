@@ -22,7 +22,7 @@ Following the accepted T4 baseline ([#119](https://github.com/AIU-SoftWave/gradu
 | `IRtspStream` | Authorized local RGB `.mp4` input (`source_type: "mp4_file"`, canonical name retained) | Live RTSP camera streams over site LAN |
 | `IStandardEvent` | Read-only HTTP/JSON polling (`GET /api/events`, 7 fields) | Site integration / optional webhook (still zero actuation) |
 
-A separate on-site offline fallback interface (`ILocalSiteOps`) activates in GP2 under the distributed Edge–Cloud deployment (`ADR-001`). See [semester delivery scope](../../01-requirements/requirements.md#11-semester-delivery-scope).
+A separate on-site offline fallback interface (`ILocalSiteOps`) activates in GP2 under the distributed Edge–Cloud deployment (`ADR-001`). See [semester delivery scope](../../01-requirements/requirements.md).
 
 ---
 

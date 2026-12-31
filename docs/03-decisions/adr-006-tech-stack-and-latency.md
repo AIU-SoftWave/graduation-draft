@@ -1,4 +1,4 @@
-[← Decisions Hub](./README.md) | [Tech Stack Spike](../04-research/04-deployment-and-stack/tech-stack-spike.md) | [OpenAPI Contract](../02-architecture/openapi-mvp.yaml)
+[← Decisions Hub](./README.md) | [Tech Stack Spike](../04-research/04-deployment-and-stack/tech-stack-spike.md) | [OpenAPI Contract](../02-architecture/openapi.yaml)
 
 # ADR-006: Tech Stack, Latency Budget & Monorepo Folder Contract
 
@@ -38,7 +38,7 @@ Before `T5` (scaffold) and Sprint 2 (`T9`–`T12`) can execute in parallel, the 
 | `Reverse Proxy` | Dedicated Traefik/Caddy vs. Nginx in `web` container | **Nginx inside `web` container (no extra proxy container)** | Vite dev proxy locally; lightweight Nginx in Docker serves React and proxies `/api/*` with `proxy_buffering off;` for instant SSE |
 
 ### 2.3 Code Repository Strategy & Monorepo Folder Contract
-- **Chosen Strategy:** **Monorepo inside this repository** (`AIU-SoftWave/graduation-draft`, optionally renameable on GitHub to e.g. `safesite-platform` later without breaking paths). Keeps code, `openapi-mvp.yaml`, `interfaces.md`, ADRs, and UML diagrams synchronized in single atomic PRs.
+- **Chosen Strategy:** **Monorepo inside this repository** (`AIU-SoftWave/graduation-draft`, optionally renameable on GitHub to e.g. `safesite-platform` later without breaking paths). Keeps code, `openapi.yaml`, `interfaces.md`, ADRs, and UML diagrams synchronized in single atomic PRs.
 - **Locked Folder Contract (for `T5` scaffold):**
   ```text
   graduation-draft/
@@ -55,7 +55,7 @@ Before `T5` (scaffold) and Sprint 2 (`T9`–`T12`) can execute in parallel, the 
 - **Hygiene Rule:** Never commit raw videos (`.mp4`/`.avi`), datasets, model weights (`.pt`/`.onnx`), or `.env` secrets to Git; store heavy media on Google Drive.
 
 ## 3. Impacted Artifacts
-- [x] [`docs/02-architecture/openapi-mvp.yaml`](../02-architecture/openapi-mvp.yaml)
+- [x] [`docs/02-architecture/openapi.yaml`](../02-architecture/openapi.yaml)
 - [x] [`docs/04-research/04-deployment-and-stack/tech-stack-spike.md`](../04-research/04-deployment-and-stack/tech-stack-spike.md)
 - [x] [`experiments/fire-detection/samples/sample-fire-event.json`](../../experiments/fire-detection/samples/sample-fire-event.json)
 - [x] [`experiments/fire-detection/samples/sample-fire-config.json`](../../experiments/fire-detection/samples/sample-fire-config.json)

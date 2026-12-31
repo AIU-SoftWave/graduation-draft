@@ -1,8 +1,8 @@
-# Use Case Diagram — MVP
+# Use Case Diagram
 
-**Diagram:** [`use-case-mvp.drawio.svg`](./use-case-mvp.drawio.svg) *(editable in VS Code Draw.io Integration; renders natively on GitHub)*
+**Diagram:** [`use-case.drawio.svg`](./use-case.drawio.svg) *(editable in VS Code Draw.io Integration; renders natively on GitHub)*
 
-![Use Case Diagram — AI Safety & Surveillance Platform (MVP)](./use-case-mvp.drawio.svg)
+![Use Case Diagram — AI Safety & Surveillance Platform](./use-case.drawio.svg)
 
 **Source of truth:** [`docs/01-requirements/requirements.md`](../../01-requirements/requirements.md). The diagram shows **MVP-only features** — no dashed future elements. Deferred capabilities are listed at the bottom of this page, in text only.
 
@@ -112,4 +112,4 @@ The BRD-v1.3-based version of this diagram (13 use cases, 7 actors) is recoverab
 
 ## Editing & Validation
 
-Edit [`use-case-mvp.drawio.svg`](./use-case-mvp.drawio.svg) directly in VS Code using **Draw.io Integration** (or at `app.diagrams.net`) using the shared `#1D4ED8` / `#EFF6FF` palette and zero-clutter rules. Run `python3 .github/scripts/check-docs.py` before committing.
+Edit [`use-case.drawio.svg`](./use-case.drawio.svg) directly in VS Code using **Draw.io Integration** (or at `app.diagrams.net`) using the shared `#1D4ED8` / `#EFF6FF` palette and zero-clutter rules. Run `python3 .github/scripts/check-docs.py` before committing.

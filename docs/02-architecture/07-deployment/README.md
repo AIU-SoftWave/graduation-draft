@@ -1,40 +1,24 @@
 # Deployment Topology (UML 2.5)
 
-**Diagram:** [`deployment-gp1.drawio.svg`](./deployment-gp1.drawio.svg) *(editable in VS Code Draw.io Integration; renders natively on GitHub)*
+**Diagram:** [`deployment.drawio.svg`](./deployment.drawio.svg) *(editable in VS Code Draw.io Integration; renders natively on GitHub)*
 
-![GP1 Single-Host Deployment Diagram](./deployment-gp1.drawio.svg)
+![Deployment Topology Diagram](./deployment.drawio.svg)
 
-[`ADR-001`](../../03-decisions/adr-001-deployment-topology.md) accepts **Edge–Cloud split** for the full MVP and instantiates **GP1** as a single-device 4-container Docker Compose stack. Trade-off context from the topology decision is retained below.
+[`ADR-001`](../../03-decisions/adr-001-deployment-topology.md) defines the canonical **single-host 4-container Docker Compose** deployment (with an optional NVIDIA GPU override) where all services communicate over clean HTTP contracts ([`../openapi.yaml`](../openapi.yaml)).
 
-## GP1 Single-Device Deployment
+## Runtime Containers & Volumes
 
-The [semester scope](../../01-requirements/requirements.md#11-semester-delivery-scope) and [accepted T4 contracts](https://github.com/AIU-SoftWave/graduation-draft/pull/119) specify exactly four Compose containers:
-
-| Container | Runtime / responsibility | Storage / boundary |
+| Container | Runtime / Responsibility | Storage / Boundary |
 |---|---|---|
-| `ai-detector` | Python, OpenCV, YOLO/ByteTrack design; Fire inference/rules; direct input | Read-only `data/videos/` and `data/weights/`, SQLite retry database and pending JPEGs on a dedicated read/write persistent Docker volume mounted into `ai-detector` (survives recreation), `shm_size: 2gb` |
-| `backend` | ASP.NET Core, EF Core/Npgsql; event/config endpoints, SSE, zone risk | Private local JPEG volume: `/data/snapshots/{camera_id}/{event_id}.jpg`, `/data/reference-frames/{camera_id}.jpg` |
-| `postgres` | PostgreSQL | Persistent database volume; events, config, separate telemetry |
-| `web` | Nginx serves React/Vite/TypeScript/Tailwind SPA, proxies `/api/*` and non-buffered SSE | Browser on same workstation, trusted local access |
+| `ai-detector` | Python, OpenCV, YOLO/ByteTrack inference, pluggable rules, RTSP or local `.mp4` ingestion | Read-only `data/videos/` and `data/weights/`, dedicated persistent volume (`sqlite-buffer`) for durable SQLite retry queue + pending JPEGs, `shm_size: 2gb` |
+| `backend` | ASP.NET Core, EF Core/Npgsql; event/config APIs, SSE live push, risk summary, external read-only feed | Private persistent volume (`snapshots`) for `/data/snapshots/{camera_id}/{event_id}.jpg` and `/data/reference-frames/{camera_id}.jpg` |
+| `postgres` | PostgreSQL 16 | Persistent `pgdata` volume; events, config, shift schedules, isolated `event_telemetry` |
+| `web` | Nginx serving React/Vite/TypeScript/Tailwind SPA and proxying `/api/*` (including non-buffered SSE) | Operator browser on trusted factory LAN |
 
-CPU-safe baseline; optional GPU override `infra/docker-compose.gpu.yml` for NVIDIA Linux/WSL2. This is a design mapping; container availability and throughput require implementation/E2E verification. No MinIO, MediaMTX, RTSP server, extra camera or WAN/cloud dependency in GP1. SQLite retry volume, PostgreSQL data volume, backend evidence volume and browser are not additional containers. Keep the AI retry database and pending JPEGs together on the persistent mount; ordinary container restart/recreation must not discard them. Do not remove the volume while validation data is pending. Delete acknowledged queue entries only after the backend returns 201 or idempotent 200. The final volume name and mount path belong to the implementation. Event and JPEG writes go through backend; retry after backend outages uses the same `event_id`. Optional external consumer polls read-only events, never acts on machinery. Raw video and model weights stay in approved local/Drive storage, not Git.
-
-## Tier split (fog style)
-
-- **Edge (at the cameras):** motion/change gating, keyframe extraction, zone masking, snapshot buffer — no heavy AI.
-- **Fog (on-site server):** AI detection (YOLO + ByteTrack) triggered by change, rules + event generation, local store, local site UI.
-- **Cloud:** Backend API, events database, snapshot store, operator web UI, external event interface.
-
-## Trade-offs
-
-| Criterion | Edge–cloud | Fog | Cloud-based |
-|---|---|---|---|
-| WAN bandwidth | Lowest (events only) | Low (candidate frames on change) | Highest (all video) |
-| Alert latency | Best | Good | Most exposed to WAN latency (NFR-01, Open #2) |
-| On-site compute | Most | Medium | None |
-| Operational complexity | Highest (many edge nodes) | Medium | Lowest |
-| Offline behaviour | Full (edge keeps working) | Full at site (fog keeps working) | None (loss of WAN stops alerts) |
+- **CPU-safe default + GPU override:** `infra/docker-compose.yml` runs on CPU by default; `infra/docker-compose.gpu.yml` enables NVIDIA GPU acceleration on Linux/WSL2.
+- **Future multi-node scaling:** Because `ai-detector` communicates with `backend` solely over HTTP (`IEventSync`, `IConfigSync`) and owns its own durable SQLite retry buffer, splitting `ai-detector` onto a dedicated on-site Edge GPU host requires only updating `BACKEND_URL` with zero code changes.
+- **Privacy & storage hygiene:** Raw video and model weights stay on approved local/Drive storage (never committed to Git). All event and JPEG writes go through `backend`; external tools poll read-only `GET /api/events` and never actuate machinery (`MVP-C03`).
 
 ## Editing & Validation
 
-Edit [`deployment-gp1.drawio.svg`](./deployment-gp1.drawio.svg) directly in VS Code using **Draw.io Integration** with formal 3D UML deployment nodes (`<<device>>`, `<<executionEnvironment>>`) and project-stereotyped `<<container>>` runtime units. Evolves from GP1 1-host Compose to GP2 Edge–Cloud split when distributed edge deployment lands. Run `python3 .github/scripts/check-docs.py` before committing.
+Edit [`deployment.drawio.svg`](./deployment.drawio.svg) directly in VS Code using **Draw.io Integration** (`.vscode/settings.json` preloads the `AIU-SoftWave UML 2.5` library) or export via Draw.io CLI (`--embed-diagram --uncompressed --theme light --optimize-svg`). Run `python3 .github/scripts/check-docs.py` before committing.

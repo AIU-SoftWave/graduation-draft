@@ -34,7 +34,7 @@ Supervisors need visual proof to judge alerts quickly (`CR-02`) without live or 
    - Site supervisor/legal sign-off remains required before running on real factory footage in GP2.
 
 ## 4. Impacted Artifacts
-- [x] [`docs/02-architecture/openapi-mvp.yaml`](../02-architecture/openapi-mvp.yaml) (`POST /api/events`, `GET /api/snapshots/{event_id}.jpg`, `GET /api/cameras/{camera_id}/reference-frame`)
+- [x] [`docs/02-architecture/openapi.yaml`](../02-architecture/openapi.yaml) (`POST /api/events`, `GET /api/snapshots/{event_id}.jpg`, `GET /api/cameras/{camera_id}/reference-frame`)
 - [x] [`experiments/fire-detection/samples/sample-fire-event.json`](../../experiments/fire-detection/samples/sample-fire-event.json)
 - [ ] [`docs/02-architecture/interfaces.md`](../02-architecture/interfaces.md) (sync snapshot proxy & reference-frame endpoints)
 - [ ] [`docs/01-requirements/requirements.md`](../01-requirements/requirements.md) (close `Open #4`, update `Open #7`)

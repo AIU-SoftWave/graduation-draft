@@ -12,4 +12,4 @@ Relational schema documentation for the **Events & Configuration Database** (`Po
 - `events` — Canonical 7-field safety alerts (`event_id` unique constraint)
 - `event_telemetry` — Isolated `T0`–`T3` latency timestamps (never exposed in public alert payloads)
 
-**Contracts:** [`../openapi-mvp.yaml`](../openapi-mvp.yaml) · [`../interfaces.md`](../interfaces.md)
+**Contracts:** [`../openapi.yaml`](../openapi.yaml) · [`../interfaces.md`](../interfaces.md)

@@ -53,7 +53,7 @@ reviews:
         For backend API, storage, and container files:
         - Verify event persistence is idempotent by event_id (FR-09.1).
         - Verify JPEG snapshot handling validates content type/size and prevents path traversal.
-        - Keep routes and schemas aligned with docs/02-architecture/interfaces.md (and docs/02-architecture/openapi-mvp.yaml when present).
+        - Keep routes and schemas aligned with docs/02-architecture/interfaces.md (and docs/02-architecture/openapi.yaml when present).
         - Flag hardcoded secrets, committed .env files, or missing container healthchecks.
       include:
         - "src/backend/**"
