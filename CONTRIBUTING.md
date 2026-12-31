@@ -10,7 +10,7 @@ Standard workflow for all **6 engineers (3 AI + 3 SWE)** working on `AIU-SoftWav
 2. **Issue first, branch second.** Create or claim a GitHub Issue before coding or writing an ADR/spike. Link blocking relationships natively with GitHub `blocked_by` dependencies.
 3. **No personal branches.** Never create branches like `Saleh` or `fekry`. Branch names map to a single issue and are deleted on merge.
 4. **Zero secrets or heavy binaries in Git.** Never commit `.env` files (only `.env.example`), API keys, `.pem`/`.key` files, personal emails, raw videos (`.mp4`/`.avi`), datasets, or weights (`.pt`/`.onnx`).
-5. **Engineering docs only in `docs/`.** Top-level folders in `docs/` must stay numbered (`01-` through `07-`). `docs/07-deliverables/` is reserved for editable GP1 report and defense-slide Markdown drafts. Business research, finalized slide decks, PDFs, and raw media belong in Google Drive.
+5. **Engineering docs only in `docs/`.** Top-level folders in `docs/` must stay numbered (`01-` through `07-`). `docs/07-deliverables/` is reserved for editable project report and defense-slide Markdown drafts. Business research, finalized slide decks, PDFs, and raw media belong in Google Drive.
 
 ---
 
@@ -71,7 +71,13 @@ python3 .github/scripts/check-docs.py
 gitleaks detect --source . --verbose --redact
 ```
 
-If you edit any `.puml` diagram under [`docs/02-architecture/`](./docs/02-architecture/README.md), re-render PNG + SVG using PlantUML `1.2023+`:
+If you edit any **Draw.io** diagram (`.drawio.svg`) under [`docs/02-architecture/`](./docs/02-architecture/README.md), edit it in VS Code with **Draw.io Integration** (`hediet.vscode-drawio` — `.vscode/settings.json` auto-loads the `AIU-SoftWave UML 2.5` shape library, `#1D4ED8` palette, and light-mode SVG output) or export natively via Draw.io Desktop CLI so the embedded `<mxfile>` and `<svg>` stay 100% in sync:
+
+```bash
+drawio -x -f svg --embed-diagram --uncompressed --theme light --optimize-svg --border 12 -o <out>.drawio.svg <in>.drawio
+```
+
+If you edit any **PlantUML** diagram (`.puml`) under [`docs/02-architecture/`](./docs/02-architecture/README.md), re-render PNG + SVG using PlantUML `1.2023+`:
 
 ```bash
 plantuml -tpng -o rendered <file>.puml

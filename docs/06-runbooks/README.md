@@ -6,6 +6,6 @@ Step-by-step commands to run, deploy, and validate the system. Populated via Spr
 
 | Runbook | Owner | Added When |
 |---|---|---|
-| [`local-dev.md`](./local-dev.md) — Booting the 4-container GP1 stack locally with Docker Compose (CPU & NVIDIA GPU) | Software Team | **Live (`#102`)** |
+| [`local-dev.md`](./local-dev.md) — Booting the 4-container stack locally with Docker Compose (CPU & NVIDIA GPU) | Software Team | **Live (`#102`)** |
 | `deployment.md` — On-premise / Edge-Cloud pilot installation & camera onboarding | Software Team | Sprint 2 integration |
 | `validation-testing.md` — Running accuracy, false-alert, and `p95 ≤ 5 s` latency benchmarks | AI Team + Software Team | Fire-first validation |

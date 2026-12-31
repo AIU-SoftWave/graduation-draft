@@ -1,4 +1,4 @@
-# Level 0: System Context Diagram (UML 2.5) — MVP
+# Level 0: System Context Diagram (UML 2.5)
 
 **Diagram:** [`system-context.drawio.svg`](./system-context.drawio.svg) *(editable in VS Code Draw.io Integration; renders natively on GitHub)*
 
@@ -6,23 +6,21 @@
 
 **Source of truth:** [`docs/01-requirements/requirements.md`](../../01-requirements/requirements.md) · **Canonical contracts:** [`../interfaces.md`](../interfaces.md)
 
-The Level 0 System Context diagram models the MVP platform as a single `<<system>>` component with five explicit UML 2.5 boundary ports and ball-and-socket lollipop (`O`) / socket (`(`) interfaces. One canonical diagram covers both **GP1** (40% Fire vertical slice) and **GP2** (100% MVP) — the outer boundary never changes.
+The Level 0 System Context diagram models the platform as a single `<<system>>` component with five explicit UML 2.5 boundary ports and ball-and-socket lollipop (`O`) / socket (`(`) interfaces.
 
 ---
 
-## GP1 (40% Fire Slice) vs. GP2 (100% MVP) Boundary Mapping
+## Boundary Port Mapping
 
-Following the accepted T4 baseline ([#119](https://github.com/AIU-SoftWave/graduation-draft/pull/119): [`ADR-001`](../../03-decisions/adr-001-deployment-topology.md), [`ADR-002`](../../03-decisions/adr-002-evidence-and-privacy.md), [`ADR-003`](../../03-decisions/adr-003-config-and-shift-model.md), [`ADR-006`](../../03-decisions/adr-006-tech-stack-and-latency.md)):
+Following [`ADR-001`](../../03-decisions/adr-001-deployment-topology.md), [`ADR-002`](../../03-decisions/adr-002-evidence-and-privacy.md), [`ADR-003`](../../03-decisions/adr-003-config-and-shift-model.md), and [`ADR-006`](../../03-decisions/adr-006-tech-stack-and-latency.md):
 
-| Boundary Port | GP1 Active Behavior (Fire Vertical Slice) | GP2 Full-MVP Extension |
-|---|---|---|
-| `IAlertView` | Supervisor view-only Fire alerts + 1 annotated JPEG snapshot | Adds Access Control and Housekeeping alerts |
-| `IRiskView` | Supervisor zone-only risk summary | Adds per-shift and per-crew aggregation & trends |
-| `IPlatformConfig` | IT source, ROI polygon & Fire rule config + static reference JPEG | Adds live RTSP cameras, shift schedules & all rule sets |
-| `IRtspStream` | Authorized local RGB `.mp4` input (`source_type: "mp4_file"`, canonical name retained) | Live RTSP camera streams over site LAN |
-| `IStandardEvent` | Read-only HTTP/JSON polling (`GET /api/events`, 7 fields) | Site integration / optional webhook (still zero actuation) |
-
-A separate on-site offline fallback interface (`ILocalSiteOps`) activates in GP2 under the distributed Edge–Cloud deployment (`ADR-001`). See [semester delivery scope](../../01-requirements/requirements.md#11-semester-delivery-scope).
+| Boundary Port | Behavior & Contract |
+|---|---|
+| `IAlertView` | Supervisor view-only safety alerts (Fire, Access, Housekeeping) + 1 annotated JPEG snapshot |
+| `IRiskView` | Supervisor risk views & trends by zone, shift, and crew (degrades to zone-only when shift schedules are unconfigured) |
+| `IPlatformConfig` | IT direct LAN source, ROI polygon (on 1 static reference JPEG), rule, and shift configuration |
+| `IRtspStream` | Live RTSP camera streams (`rtsp`) or authorized local RGB `.mp4` inputs (`mp4_file`); raw video stays on-site |
+| `IStandardEvent` | Read-only HTTP/JSON polling (`GET /api/events`, 7 fields) + optional webhook (zero actuation) |
 
 ---
 
@@ -33,7 +31,7 @@ A separate on-site offline fallback interface (`ILocalSiteOps`) activates in GP2
 | **AI Safety & Surveillance Platform** | `<<system>>` | Config-driven detection & rules platform (`fire`, `access`, `housekeeping`), operator alert/risk UI, and standard event interface. | `MVP-C06`, `MVP-C08`, `BR-01`, `BR-03`–`BR-05` |
 | **Supervisor** | Actor | Reviews view-only safety alerts (with 1 JPEG snapshot) and risk views. Acts **outside** the system — no confirm/dismiss/escalate controls or live/replay video. | `CR-01`–`CR-04`, `MVP-C12`, `MVP-C13` |
 | **IT / Maintenance** | Actor | Registers/troubleshoots existing video sources and configures zones, rules, and shifts directly without code changes (single shared access; no RBAC or approval workflow). | `CR-06`, `CR-08`, `FR-01`, `FR-19`, `MVP-C14`, `Open #6` |
-| **Existing CCTV / Video Sources** | `<<external>>` | Provides `IRtspStream` into the platform (local `.mp4` in GP1; live RTSP in GP2). Existing cameras only; raw video stays on-site. | `MVP-C01`, `FR-01`, `BR-02`, `Open #10` |
+| **Existing CCTV / Video Sources** | `<<external>>` | Provides `IRtspStream` into the platform (live RTSP or authorized local `.mp4`). Existing cameras only; raw video stays on-site. | `MVP-C01`, `FR-01`, `BR-02`, `Open #10` |
 | **External Alarm & Reporting Systems** | `<<external>>` | Consumes `IStandardEvent` (outbound safety events only; strictly no access denial, PLC actuation, or machinery shutdown). | `CR-12`, `FR-08`, `NFR-10`, `BR-09`, `MVP-C03` |
 
 ---

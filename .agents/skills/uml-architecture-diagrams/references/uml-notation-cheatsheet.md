@@ -52,18 +52,69 @@ Every `.drawio.svg` file must be valid SVG XML embedding an escaped `<mxfile>` i
 
 ---
 
-## 3. PlantUML (`.puml`) — Behavioral & Data Views
+## 3. PlantUML (`.puml`) — Code, Data & Behavioral Views
 
-Use for `08-sequence/`, ERD, selective State Machine, and selective Level 3 Class diagrams (requires PlantUML `1.2023+`, tested on `1.2026.10`).
+Use for `05-code/`, `06-data-model/`, `08-sequence/`, and selective State Machine diagrams (requires PlantUML `1.2023+`, tested on `1.2026.10`).
 
 ### Starter Templates (`./templates/`)
-- Sequence (happy-path critical path): [`sequence-critical-path.puml`](../templates/sequence-critical-path.puml)
-- Database ERD: [`erd-schema.puml`](../templates/erd-schema.puml)
+- Level 3 Class (as-built component code): [`level3-class.puml`](../templates/level3-class.puml)
+- Database ERD (`06-data-model/`): [`erd-schema.puml`](../templates/erd-schema.puml)
+- Sequence (`08-sequence/`): [`sequence-critical-path.puml`](../templates/sequence-critical-path.puml)
 - State Machine (debounce / cooldown / retry): [`state-machine.puml`](../templates/state-machine.puml)
-- Selective Level 3 Class: [`level3-class.puml`](../templates/level3-class.puml)
+
+### Level 3 Class Diagram Standard (`05-code/<container>/<component>.puml`)
+
+Canonical reference example: `docs/02-architecture/05-code/ai-detector/frame-ingestor.puml`.
+
+#### Stereotype Color Palette (`!define`)
+| Stereotype | Macro | Fill Color | Used For |
+|---|---|---|---|
+| `<<interface>>` | `INTERFACE_COLOR` | `#E8F5E9` | Provided ABCs (`abstract class I...`) & stubbed external boundary interfaces (`interface I...`) |
+| `<<service>>` | `SERVICE_COLOR` | `#F3E5F5` | Stateful coordinators, trackers, and orchestrating services |
+| `<<entity>>` | `ENTITY_COLOR` | `#E3F2FD` | Immutable DTOs, data contracts, packets, and snapshots |
+| `<<enum>>` | `ENUM_COLOR` | `#E0F7FA` | Enums & finite mode/state values |
+| `<<adapter>>` | `ADAPTER_COLOR` | `#FFE0B2` | Concrete implementations wrapping runtime/IO/DB/HTTP backends |
+| `<<external>>` | `EXTERNAL_COLOR` | `#ECEFF1` | Third-party/runtime library symbols wrapped by an adapter (e.g., `cv2.VideoCapture`, `ort.InferenceSession`) |
+
+#### Standard Header & `skinparam` Block
+```plantuml
+@startuml <exact-file-stem>
+
+!define INTERFACE_COLOR #E8F5E9
+!define SERVICE_COLOR #F3E5F5
+!define ENTITY_COLOR #E3F2FD
+!define ENUM_COLOR #E0F7FA
+!define ADAPTER_COLOR #FFE0B2
+!define EXTERNAL_COLOR #ECEFF1
+
+top to bottom direction
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam classAttributeIconSize 0
+skinparam nodesep 45
+skinparam ranksep 45
+skinparam packagePadding 14
+skinparam class {
+    BackgroundColor<<interface>> INTERFACE_COLOR
+    BackgroundColor<<service>> SERVICE_COLOR
+    BackgroundColor<<entity>> ENTITY_COLOR
+    BackgroundColor<<enum>> ENUM_COLOR
+    BackgroundColor<<adapter>> ADAPTER_COLOR
+    BackgroundColor<<external>> EXTERNAL_COLOR
+}
+```
+*(Compact diagrams without nested sub-packages may tighten `nodesep` to `35`.)*
+
+#### Component Package & Boundary Conventions
+1. **Provided contract inside:** Wrap the component's classes in `package "<Component Name> Component" { ... }`. Keep the provided `abstract class I<Contract> <<interface>>` (using `+{abstract}` on abstract methods/properties) and its owned DTOs (`<<entity>>`) **inside** the package.
+2. **Consumed boundary interfaces outside:** Declare every consumed Level 2 / boundary interface (`interface I<Consumed> <<interface>>`) **outside** the component package with **no body** (placed above or below) and connect it with `: consumes`.
+3. **Sub-packages for patterns:** Group adapter implementations or cohesive helpers in nested packages (e.g., `package "Stream Source Adapters"`, `package "ONNX Runtime Adapter"`, `package "Source Health Tracking"`).
+4. **Accurate `<<external>>` typing:** Alias wrapped third-party types with `class "lib.Symbol" as Symbol <<external>>` and list only the methods actually invoked, using exact library return types (e.g., `ort.ModelMetadata`, never conflating external runtime types with internal DTOs).
+5. **Standard relationship labels:** Use `<|--` (`: implements`), `..>` (`: yields` / `: produces` / `: exposes` / `: reports` / `: creates`), and `-->` (`: wraps` / `: uses` / `: tracks via` / `: consumes`).
+6. **Index in `05-code/README.md`:** Add a subsection under the container heading in [`docs/02-architecture/05-code/README.md`](../../../../docs/02-architecture/05-code/README.md) with the `.puml` source link, embedded `./<container>/rendered/<component>.svg`, and a `Role | Implemented Class / DTO | Source File` table.
 
 ### Rendering & Hygiene
-- Always omit the name after `@startuml` so output filenames match `<stem>.png` and `<stem>.svg`.
+- Keep `@startuml` bare or set `@startuml <exact-file-stem>` so rendered outputs always match `rendered/<stem>.png` and `rendered/<stem>.svg` (enforced by `check-docs.py`).
 - Never embed `note ... end note` essays or `legend ... endlegend` tables; put traceability and edge-case notes in the folder's `README.md`.
 - Render **both** PNG and SVG into `rendered/`:
   ```bash
@@ -73,7 +124,19 @@ Use for `08-sequence/`, ERD, selective State Machine, and selective Level 3 Clas
 
 ---
 
-## 4. Pre-PR Verification Checklist
+## 4. Mermaid Blueprints in GitHub Issues & PR Comments
+
+When sketching quick visual blueprints in GitHub Issues or PR comments (which users view in both **Dark Mode** and **Light Mode**):
+- **Theme-safe `rect` backgrounds:** Never use opaque light-mode `rect rgb(...)` fills (GitHub Dark Mode renders Mermaid labels/arrows in light gray, making text unreadable over bright pastel boxes). Always use low-opacity `rgba(...)` tints:
+  - Happy path / primary flow: `rect rgba(59, 130, 246, 0.14)`
+  - Retry / offline / error path: `rect rgba(245, 158, 11, 0.14)`
+- **No `;` in `sequenceDiagram` `Note` text:** Mermaid treats `;` as a statement separator and throws a parse error; use parentheses or commas instead.
+- **Prevent note overflow:** Break long `Note over A,B:` strings onto multiple lines with `<br/>`.
+- **Safe type hints in `classDiagram`:** Use `Optional~int~` instead of `int | None` so pipes never break Mermaid's parser.
+
+---
+
+## 5. Pre-PR Verification Checklist
 
 - [ ] `python3 .github/scripts/check-docs.py` passes (`0` broken links, `100%` PlantUML PNG+SVG parity, `100%` valid `.drawio.svg` XML with `<mxfile>`).
 - [ ] Every structural diagram uses strict 90° orthogonal connectors and zero sticky notes / legends / inline FR-ID walls.

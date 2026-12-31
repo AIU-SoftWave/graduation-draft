@@ -25,9 +25,9 @@ body:
     id: contract
     attributes:
       label: Contract / Folder
-      description: Exact route(s) in docs/02-architecture/openapi-mvp.yaml, target folder, and Parent Epic (if any).
+      description: Exact route(s) in docs/02-architecture/openapi.yaml, target folder, and Parent Epic (if any).
       placeholder: |
-        - Contract: docs/02-architecture/openapi-mvp.yaml (POST /api/events)
+        - Contract: docs/02-architecture/openapi.yaml (POST /api/events)
         - Folder: src/backend/
         - Parent Epic: #107
     validations:
@@ -38,7 +38,7 @@ body:
       label: Don't build (Out of Scope)
       description: 1-2 explicit scope limits so the PR stays small and respects MVP guardrails.
       placeholder: |
-        - No MinIO or S3 client in GP1
+        - No MinIO or S3-compatible storage client; use `LocalSnapshotStore`
         - No login/RBAC or alert action buttons
     validations:
       required: false
@@ -48,7 +48,7 @@ body:
       label: Done when (3-5 testable checks)
       description: Concrete behaviors, tests, or commands that prove this task is complete.
       value: |
-        - [ ] Core behavior works locally and matches `openapi-mvp.yaml`
+        - [ ] Core behavior works locally and matches `openapi.yaml`
         - [ ] Unit/integration tests pass in CI
         - [ ] Hygiene checks (`check-docs.py`, `gitleaks`, linter) pass
     validations:

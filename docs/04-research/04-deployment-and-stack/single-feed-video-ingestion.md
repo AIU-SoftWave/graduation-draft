@@ -1,14 +1,14 @@
-[← Deployment & Stack Research](./README.md) | [Research Hub](../README.md) | [Interface Catalog](../../02-architecture/interfaces.md) | [OpenAPI Contract](../../02-architecture/openapi-mvp.yaml)
+[← Deployment & Stack Research](./README.md) | [Research Hub](../README.md) | [Interface Catalog](../../02-architecture/interfaces.md) | [OpenAPI Contract](../../02-architecture/openapi.yaml)
 
-# Research Study: Single-Feed Video Ingestion Abstraction (GP1 Direct `.mp4`)
+# Research Study: Single-Feed Video Ingestion Abstraction (Direct `.mp4`)
 
 ## 1. Research Question
 
-How should GP1 ingest a single camera feed from local `.mp4` files so that:
+How should the ingestion layer read a single camera feed from local `.mp4` files so that:
 1. Offline accuracy benchmarks (`T1`/`T8`) are 100% reproducible,
 2. Live-like real-time looping runs across `>= 5` consecutive EOF wraps with zero stalls, bounded frame latency under slower AI inference, and flat memory,
-3. IT ROI polygon configuration stays strictly compliant with `MVP-C13` and `openapi-mvp.yaml` (single `<= 1280x720`, quality `80` JPEG reference frame, no live video stream), and
-4. GP2 can swap in `RtspFrameSource` (`IRtspStream` / MediaMTX) with **zero rewrite** to downstream YOLO, ByteTrack, or rules modules?
+3. IT ROI polygon configuration stays strictly compliant with `MVP-C13` and `openapi.yaml` (single `<= 1280x720`, quality `80` JPEG reference frame, no live video stream), and
+4. Live `RtspFrameSource` (`IRtspStream`) can drop in with **zero rewrite** to downstream YOLO, ByteTrack, or rules modules?
 
 ## 2. Linked Requirements & Open Items
 
@@ -23,11 +23,11 @@ How should GP1 ingest a single camera feed from local `.mp4` files so that:
 All downstream AI components consume only [`IFrameStream`](../../../src/ai-detector/src/ai_detector/ingest/frame_stream.py), [`FramePacket`](../../../src/ai-detector/src/ai_detector/ingest/frame_stream.py), and [`SourceHealth`](../../../src/ai-detector/src/ai_detector/ingest/health.py):
 
 - **`FramePacket(frame, timestamp_utc, frame_idx, source_id)`** — immutable-contract packet carrying read-only BGR uint8 frame, timezone-aware UTC timestamp, zero-based monotonic frame index, and camera/source ID (plus monotonic `capture_perf_s` for sub-millisecond latency profiling).
-- **`SourceState`** (`connecting`, `online`, `offline`, `failed`) and **`SourceHealth`** — thread-safe connectivity and throughput/drop/loop counters matching `Camera.status` in [`openapi-mvp.yaml`](../../02-architecture/openapi-mvp.yaml) verbatim (`FR-01.3`).
+- **`SourceState`** (`connecting`, `online`, `offline`, `failed`) and **`SourceHealth`** — thread-safe connectivity and throughput/drop/loop counters matching `Camera.status` in [`openapi.yaml`](../../02-architecture/openapi.yaml) verbatim (`FR-01.3`).
 - **`VideoFileSource`** ([`video_file_source.py`](../../../src/ai-detector/src/ai_detector/ingest/video_file_source.py)) implements two modes:
   - **`IngestMode.OFFLINE`:** synchronous sequential decode producing exact reproducible `frame_idx` (`0..N-1`) and deterministic `timestamp_utc = base_timestamp_utc + frame_idx / native_fps`.
   - **`IngestMode.REALTIME_LOOP`:** background reader thread paced via `time.perf_counter()` to `target_fps`, writing into a **single-slot latest-frame dropper** (overwriting unread stale frames) and rewinding at EOF (`CAP_PROP_POS_FRAMES = 0` with automatic capture reopen fallback).
-- **`capture_reference_jpeg(max_width=1280, max_height=720, quality=80)`:** returns a single aspect-preserving JPEG (`<= 1280x720`, quality `80`, never upscaled) from either the latest buffered read-only frame (when running) or a one-shot frame-0 grab (when closed), enforcing `MVP-C13` and matching [`openapi-mvp.yaml`](../../02-architecture/openapi-mvp.yaml).
+- **`capture_reference_jpeg(max_width=1280, max_height=720, quality=80)`:** returns a single aspect-preserving JPEG (`<= 1280x720`, quality `80`, never upscaled) from either the latest buffered read-only frame (when running) or a one-shot frame-0 grab (when closed), enforcing `MVP-C13` and matching [`openapi.yaml`](../../02-architecture/openapi.yaml).
 
 ### 3.2 Buffering Strategies Benchmarked
 
@@ -71,12 +71,12 @@ All downstream AI components consume only [`IFrameStream`](../../../src/ai-detec
 
 - **Codec seek quirks:** Some `.mp4` containers/codecs do not cleanly honor `cv2.CAP_PROP_POS_FRAMES = 0` at EOF. `VideoFileSource` mitigates this with an automatic release-and-reopen fallback in `_rewind_capture_local()`.
 - **OS timer jitter:** Python `Event.wait()` pacing exhibits `~1–5 ms` jitter under CPU load; `next_deadline = max(next_deadline + frame_interval, now)` prevents burst catch-up after transient stalls.
-- **Single-camera scope:** GP1 profiles a single camera stream per process; multi-camera CPU/memory scaling will be measured in GP2 once `ADR-001` locks pilot camera count (`Open #9`).
+- **Single-camera scope:** This study profiles a single camera stream per process; multi-camera CPU/memory scaling will be measured once `ADR-001` benchmarks pilot camera count (`Open #9`).
 
-## 7. Recommendation & GP2 `RtspFrameSource` Migration Path
+## 7. Recommendation & `RtspFrameSource` Migration Path
 
-- **Recommendation (Go):** Adopt `IFrameStream` + `VideoFileSource` (offline + single-slot `realtime_loop` modes) under `src/ai-detector/` for all GP1 benchmarks (`T1`/`T8`) and the Sprint 2 Fire Detection service (`#106`).
-- **GP2 Drop-In Plan (`RtspFrameSource`):**
+- **Recommendation (Go):** Adopt `IFrameStream` + `VideoFileSource` (offline + single-slot `realtime_loop` modes) under `src/ai-detector/` for all benchmarks (`T1`/`T8`) and the Fire Detection service (`#106`).
+- **Live RTSP Drop-In Plan (`RtspFrameSource`):**
   1. Subclass `IFrameStream` in `src/ai-detector/src/ai_detector/ingest/rtsp_source.py` emitting the exact same `FramePacket` and `SourceHealth` types.
   2. Configure FFmpeg/OpenCV with TCP RTSP transport (`rtsp_transport;tcp`) over MediaMTX or factory NVR sub-streams (`IRtspStream`, `FR-01`).
   3. Reuse the single-slot latest-frame dropper and add bounded exponential-backoff reconnection mapping directly onto `SourceState` (`connecting → online → offline → failed`).

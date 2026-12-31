@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "ai-detector"
 version = "0.1.0"
-description = "AI-Powered Industrial Safety & Surveillance System — AI detection and video ingestion service (GP1 MVP)"
+description = "AI-Powered Industrial Safety & Surveillance System — AI detection and video ingestion service"
 requires-python = ">=3.11"
 dependencies = [
     "numpy>=1.26,<3.0",

@@ -1,4 +1,4 @@
-"""Unit and integration tests for GP1 single-camera video ingestion (issue #100)."""
+"""Unit and integration tests for single-camera video ingestion (issue #100)."""
 
 from __future__ import annotations
 
@@ -104,10 +104,10 @@ def test_health_states_and_serialization() -> None:
     assert payload["loop_count"] == 2
 
 
-def test_gp2_rtsp_design_note_documented() -> None:
+def test_rtsp_design_note_documented() -> None:
     doc = frame_stream_module.__doc__ or ""
     assert "RtspFrameSource" in doc
-    assert "GP2" in doc
+    assert "IFrameStream" in doc
 
 
 @pytest.mark.parametrize(

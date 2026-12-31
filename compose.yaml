@@ -1,4 +1,4 @@
-# Single-device GP1 4-container stack (ADR-001, ADR-006)
+# Single-host 4-container Docker Compose stack (ADR-001, ADR-006)
 # Usage:
 #   CPU baseline: docker compose --env-file .env.example up --build
 #   NVIDIA GPU:   docker compose -f compose.yaml -f infra/docker-compose.gpu.yml up --build

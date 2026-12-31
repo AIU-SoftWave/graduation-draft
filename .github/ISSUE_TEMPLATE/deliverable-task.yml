@@ -18,7 +18,7 @@ body:
     attributes:
       label: Goal & Due Date
       description: What deliverable is produced and its hard deadline.
-      placeholder: Draft GP1 Report Sections 1-3 using merged repo diagrams and specs (Due Jan 14).
+      placeholder: Draft Project Report Sections 1-3 using merged repo diagrams and specs (Due Jan 14).
     validations:
       required: true
   - type: textarea
