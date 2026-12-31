@@ -25,7 +25,7 @@ Apply **one type label**, **one priority label**, and **one squad label** on eve
 | **State** | `blocked` |
 
 - **Issue Templates (`.github/ISSUE_TEMPLATE/`):** `coding-task.yml`, `research-task.yml`, `deliverable-task.yml`, and `decision-adr.md`.
-- **Active Milestone:** `GP1 Final (Jan 21)` (next: `M2`–`M4`).
+- **Active Milestone:** Assign the current active milestone (`M1`–`M4` or semester milestone).
 - **Project #14 Backlog vs. Sprint Rule:** Keep `Sprint` **empty** on `Backlog`/blocked issues; assign the active `Sprint` only when an unblocked issue moves to `Ready`.
 
 ---
@@ -44,7 +44,7 @@ gh project item-list 14 --owner AIU-SoftWave --limit 50
 gh issue create \
   --title "[TASK] <imperative title>" \
   --label "type:chore" --label "priority:p1" --label "squad:software" \
-  --milestone "GP1 Final (Jan 21)" \
+  --milestone "<active-milestone>" \
   --body "..."
 ```
 

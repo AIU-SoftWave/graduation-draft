@@ -12,7 +12,7 @@ Every top-level folder is numbered in reading and execution order:
 | **04** | [`04-research/`](./04-research/README.md) | Time-boxed technical spikes (Fire-first validation, Access, Housekeeping, Stack/Edge, Datasets) |
 | **05** | [`05-team-and-workflow/`](./05-team-and-workflow/README.md) | 6-person squad structure (`3 AI + 3 SWE`), lightweight roles, sprint cadence, and roster |
 | **06** | [`06-runbooks/`](./06-runbooks/README.md) | Operational runbooks for local development, deployment, and validation testing |
-| **07** | `07-deliverables/` (planned) | Editable GP1 report and defense-slide Markdown drafts; final PDF/slide exports are kept on Drive |
+| **07** | `07-deliverables/` (planned) | Editable project report and defense-slide Markdown drafts; final PDF/slide exports are kept on Drive |
 
 ## What Does NOT Live Here
 

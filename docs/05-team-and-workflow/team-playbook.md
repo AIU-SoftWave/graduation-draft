@@ -14,7 +14,7 @@ Everyone owns a clear lane and can jump across lanes during exams or integration
 |---|---|---|---|
 | **Software (`3`)** | `squad:software` | **SWE 1:** Docker/Infra (`compose.yaml`) + Backend DB & Event Ingest<br>**SWE 2:** Backend SSE Alerts, IT Config Push & Zone Risk<br>**SWE 3:** Web UI (Live Alert Feed, Zone Risk, IT Config / ROI Drawer) | `compose.yaml`, `src/backend/`, `src/frontend/`, `docs/06-runbooks/` |
 | **AI (`3`)** | `squad:ai` | **AI 1:** Datasets, Leakage Audit & Hard-Negative Eval<br>**AI 2:** Model Benchmarks & ONNX Detector Adapters<br>**AI 3:** Video Ingestion, Fire Rules, SQLite Buffer & Service Wiring | `src/ai-detector/`, `docs/04-research/`, `notebooks/` |
-| **All (`6`)** | `squad:all` | E2E verification, GP1/GP2 reports, defense slides & dry runs | `docs/01-requirements/`, `docs/02-architecture/`, `docs/07-deliverables/` |
+| **All (`6`)** | `squad:all` | E2E verification, project reports, defense slides & dry runs | `docs/01-requirements/`, `docs/02-architecture/`, `docs/07-deliverables/` |
 
 ---
 
@@ -33,7 +33,7 @@ Every **task** issue must fit on **half a screen** in plain English using our 3 
 2. **Research Task (`[RESEARCH]`):** *Question to answer · Experiment setup · Output (1 short report + decision table) · Done when.*
 3. **Deliverable / Ops Task (`[REPORT]` / `[SLIDES]` / `[E2E]` / `[OPS]`):** *Goal & Due Date · Checklist · Done when.*
 
-**Just-in-time planning rule:** Only break the **active Milestone** into small 1–3 day tasks. For future work (GP2 services like Access Control, Housekeeping, Shift/Crew Risk, Live RTSP), keep 1-line placeholder Epics in `Backlog` until 1 week before starting.
+**Just-in-time planning rule:** Only break the **active Milestone** into small 1–3 day tasks. For upcoming work (such as Access Control, Housekeeping, Shift/Crew Risk, and Live RTSP), keep 1-line placeholder Epics in `Backlog` until 1 week before starting.
 
 ---
 

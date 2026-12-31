@@ -38,7 +38,7 @@ body:
       label: Don't build (Out of Scope)
       description: 1-2 explicit scope limits so the PR stays small and respects MVP guardrails.
       placeholder: |
-        - No MinIO or S3 client in GP1
+        - No MinIO or external S3 server required (use `LocalSnapshotStore`)
         - No login/RBAC or alert action buttons
     validations:
       required: false

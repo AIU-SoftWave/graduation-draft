@@ -1,4 +1,4 @@
-"""Unit tests for the minimal GP1 ai-detector health server stub (#102)."""
+"""Unit tests for the minimal ai-detector health server stub (#102)."""
 
 from __future__ import annotations
 
