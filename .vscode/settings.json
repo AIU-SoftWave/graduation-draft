@@ -1,0 +1,46 @@
+{
+  "hediet.vscode-drawio.customLibraries": [
+    {
+      "entryId": "aiu-softwave-uml25",
+      "libName": "AIU-SoftWave UML 2.5",
+      "file": "${workspaceFolder}/.vscode/drawio-uml-library.xml"
+    }
+  ],
+  "hediet.vscode-drawio.config": {
+    "defaultVertexStyle": {
+      "rounded": "1",
+      "arcSize": "8",
+      "whiteSpace": "wrap",
+      "html": "1",
+      "fillColor": "#EFF6FF",
+      "strokeColor": "#1D4ED8",
+      "strokeWidth": "1.5",
+      "fontColor": "#0F172A",
+      "fontSize": "11.5"
+    },
+    "defaultEdgeStyle": {
+      "edgeStyle": "orthogonalEdgeStyle",
+      "rounded": "0",
+      "html": "1",
+      "strokeColor": "#334155",
+      "strokeWidth": "1.4",
+      "fontColor": "#1E3A8A",
+      "fontStyle": "1",
+      "fontSize": "10"
+    },
+    "presetColors": [
+      "1D4ED8",
+      "EFF6FF",
+      "DBEAFE",
+      "F8FAFF",
+      "0F172A",
+      "1E3A8A",
+      "334155",
+      "64748B",
+      "F8FAFC",
+      "475569",
+      "F1F5F9",
+      "FFFFFF"
+    ]
+  }
+}
