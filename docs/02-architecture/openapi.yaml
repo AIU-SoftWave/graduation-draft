@@ -1,10 +1,10 @@
 openapi: 3.1.0
 info:
-  title: AI-Powered Industrial Safety & Surveillance System — MVP API
-  version: 0.1.0-gp1
+  title: AI-Powered Industrial Safety & Surveillance System — API
+  version: 0.1.0
   description: |
-    Canonical OpenAPI 3.1 contract for the single-device GP1 Fire Detection vertical slice
-    and shared MVP platform (ASP.NET Core Backend API + Python AI Detection Service).
+    Canonical OpenAPI 3.1 contract for the AI-Powered Industrial Safety & Surveillance System
+    (ASP.NET Core Backend API + Python AI Detection Service).
 
     **Hard MVP Guardrails Enforced by This Contract:**
     - `MVP-C12`: View-only alerts — no confirm, dismiss, escalate, or action-record endpoints.
@@ -34,8 +34,8 @@ tags:
   - name: Config Sync (IConfigSync)
     description: Startup pull (AI -> Backend) and push-on-save (Backend -> AI)
   - name: Risk View (IRiskView)
-    description: Zone-level risk summaries (shift/crew attribution added in GP2 per ADR-003)
-  - name: Telemetry (GP1 Validation)
+    description: Risk summaries aggregated by zone (with shift/crew attribution per ADR-003)
+  - name: Telemetry
     description: Isolated latency telemetry for proving p95 <= 5 s (never exposed in IStandardEvent)
 
 paths:
@@ -273,7 +273,7 @@ paths:
     post:
       tags: [IT Configuration (IPlatformConfig)]
       operationId: createCamera
-      summary: Register a video source (`.mp4` in GP1; `rtsp` in GP2) and push config to AI service
+      summary: Register a video source (`rtsp` or local `mp4_file`) and push config to AI service
       requestBody:
         required: true
         content:
@@ -425,7 +425,7 @@ paths:
     post:
       tags: [IT Configuration (IPlatformConfig)]
       operationId: createRule
-      summary: Create a detection rule (`IRuleEvaluator` / `FireRule` in GP1) and push config to AI service
+      summary: Create a detection rule (`IRuleEvaluator`) and push config to AI service
       requestBody:
         required: true
         content:
@@ -542,7 +542,7 @@ paths:
     get:
       tags: [Risk View (IRiskView)]
       operationId: getRiskSummary
-      summary: Aggregated risk summary by zone (shift/crew attribution deferred to GP2 per ADR-003)
+      summary: Aggregated risk summary by zone (with optional shift/crew attribution per ADR-003)
       responses:
         "200":
           description: Zone-level risk summaries
@@ -555,7 +555,7 @@ paths:
 
   /api/telemetry/latency:
     get:
-      tags: [Telemetry (GP1 Validation)]
+      tags: [Telemetry]
       operationId: getLatencyTelemetry
       summary: Server-side ingest-to-SSE latency percentiles (`T0 -> T3`, p50 / p95) from isolated `event_telemetry` table
       description: |
@@ -608,7 +608,7 @@ components:
         event_type:
           type: string
           enum: [fire, access, housekeeping]
-          description: In GP1, fire detection emits strictly `"fire"`.
+          description: Canonical hazard event type (`fire`, `access`, or `housekeeping`).
           example: fire
         timestamp:
           type: string
@@ -675,7 +675,7 @@ components:
         source_type:
           type: string
           enum: [mp4_file, rtsp]
-          description: GP1 locks `mp4_file`; `rtsp` is activated in GP2 (ADR-001).
+          description: Video source protocol (`rtsp` for live cameras or `mp4_file` for local validation clips per ADR-001).
         source_uri:
           type: string
           example: data/videos/warehouse-fire-sample.mp4
@@ -801,7 +801,7 @@ components:
         service_type:
           type: string
           enum: [fire]
-          description: GP1 locks `fire`; `access` and `housekeeping` schemas extend this in GP2.
+          description: Pluggable detection rule service type (`fire`, `access`, or `housekeeping`).
         zone_id:
           type: string
           example: zone-storage-a

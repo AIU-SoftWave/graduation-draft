@@ -1,11 +1,12 @@
 # Code Ownership & Auto-Reviewers (AIU-SoftWave)
 # GitHub automatically requests review from the owners listed below (skipping the PR author).
 
-# Governance, Requirements, Architecture, ADRs & CI (Software Lead + AI Lead)
+# Governance, Requirements, Architecture, ADRs, Skills & CI (Software Lead + AI Lead)
 /docs/01-requirements/   @AbooSalh @adhamashraf7788
 /docs/02-architecture/   @AbooSalh @adhamashraf7788
 /docs/03-decisions/      @AbooSalh @adhamashraf7788
 /docs/05-team-and-workflow/ @AbooSalh @adhamashraf7788
+/.agents/                @AbooSalh @adhamashraf7788
 /.github/                @AbooSalh @adhamashraf7788
 
 # Software Stack: Backend API, Web UI, Docker Compose & Runbooks
@@ -15,7 +16,8 @@
 /src/web/                @AbooSalh @Mostafa-abozead @muhammedhanii
 /docs/06-runbooks/       @AbooSalh @Mostafa-abozead
 
-# AI Stack: Fire Detection Service, Benchmarks & Technical Research
+# AI Stack: Fire Detection Service, Experiments, Benchmarks & Technical Research
 /src/ai-detector/        @adhamashraf7788 @AboFekry @Omaral-Mukhtar
+/experiments/            @adhamashraf7788 @AboFekry @Omaral-Mukhtar
 /docs/04-research/       @adhamashraf7788 @AboFekry @Omaral-Mukhtar
 /notebooks/              @adhamashraf7788 @AboFekry @Omaral-Mukhtar

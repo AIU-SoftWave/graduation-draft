@@ -4,7 +4,7 @@
 
 ## 1. Research Question
 
-How do we establish a **leakage-free, reproducible image + video evaluation foundation** for GP1 Fire & Smoke detection (`FR-25`, `MVP-C09`, `ADR-004`) so that `YOLO11s`, `YOLO26s`, and `DEIM-D-FINE-S` (`#104`) and temporal debounce rules (`#105`) are measured honestly without train/test contamination?
+How do we establish a **leakage-free, reproducible image + video evaluation foundation** for Fire & Smoke detection (`FR-25`, `MVP-C09`, `ADR-004`) so that `YOLO11s`, `YOLO26s`, and `DEIM-D-FINE-S` (`#104`) and temporal debounce rules (`#105`) are measured honestly without train/test contamination?
 
 ## 2. Linked Requirements & Open Items
 

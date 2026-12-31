@@ -27,7 +27,7 @@ Produce clean, publication-grade UML 2.5 architecture diagrams using a **Hybrid 
 ## Zero-Clutter Design Rules (Mandatory)
 
 1. **No essays on diagrams:** Never add yellow sticky notes, multi-row legend tables, or parenthetical FR/BR/ADR IDs inside boxes. All prose, guardrails, and requirement traceability belong in the folder's `README.md` and `interfaces.md`.
-2. **One canonical diagram per level:** Never maintain parallel GP1 vs. Full-MVP duplicates or obsolete `TBD` topologies; explain GP1 vs. GP2 evolution in `README.md`.
+2. **One canonical diagram per level:** Never maintain parallel prototype vs. full-system duplicates or obsolete `TBD` topologies; explain phased delivery or future scaling in `README.md`.
 3. **Max 2–3 short lines per box (L0–L2 structural views):** `<<stereotype>>` + clean Name + optional 1-line tech tag (`[React SPA]`, `[ASP.NET Core]`).
 4. **Unified visual palette:**
    - **L0–L2 Structural (Draw.io) & Sequence / ERD / State (PlantUML):**

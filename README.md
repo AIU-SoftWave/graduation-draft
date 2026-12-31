@@ -6,21 +6,15 @@ Graduation Project (`CSE493/AIE493`) · [AIU-SoftWave](https://github.com/AIU-So
 
 ---
 
-## Semester Scope
-
-**GP1 (first semester):** one local device, one authorized recorded RGB `.mp4` feed read directly by the detection service, Fire-only detection, configurable ROI/rules, 7-field safety events, one JPEG per alert, a view-only alert UI, and zone-only risk summary. The T4 design uses four Docker Compose containers on one device; shift and crew risk are GP2. This is a demonstrator, not a validated fire alarm or a live camera deployment.
-
-**GP2 (second semester):** extend to live RTSP/MediaMTX, multi-camera operation within one site, access control, housekeeping, risk views, and shift/crew configuration, subject to validation and approved ADRs. See the [semester scope in the requirements](./docs/01-requirements/requirements.md#11-semester-delivery-scope).
-
-## Architecture at a Glance (Full MVP)
+## Architecture at a Glance
 
 ```text
-Existing RTSP Cameras → Shared YOLO + ByteTrack Pipeline → Config-Driven Rules Engine
+Existing CCTV / Video Sources → Shared YOLO + ByteTrack Pipeline → Config-Driven Rules Engine
   → Debounce & Cooldown → Structured Safety Event + 1 JPEG Snapshot
   → Event API (IStandardEvent) → View-Only Alert Stream + Risk Quantification Dashboard
 ```
 
-## MVP Services (One Shared Platform; GP2 Completes Scope)
+## Core Services (One Shared Platform)
 
 | Service | Scope | Priority / Gate |
 |---|---|---|
@@ -45,15 +39,15 @@ Only living engineering artifacts live in Git. Start at [`docs/README.md`](./doc
 | **04** | [`docs/04-research/`](./docs/04-research/README.md) | Technical R&D spikes (Fire, Access, Housekeeping, Stack/Edge, Datasets) |
 | **05** | [`docs/05-team-and-workflow/`](./docs/05-team-and-workflow/README.md) | 2-team playbook (`3 AI + 3 Software`, flexible), lightweight hats, and team roster |
 | **06** | [`docs/06-runbooks/`](./docs/06-runbooks/README.md) | Local development, deployment, and validation runbooks |
-| **07** | `docs/07-deliverables/` (planned) | GP1 report and defense-slide Markdown drafts; final PDFs/slides remain on Drive |
+| **07** | `docs/07-deliverables/` (planned) | Project report and defense-slide Markdown drafts; final PDFs/slides remain on Drive |
 
-> **Off-Repo Storage (Google Drive):** Factory video clips, labeled datasets, model weights (`.pt`/`.onnx`), market/business research, and academic slide decks live in the team's shared Google Drive — never commit them to Git. Pre-reset GP1 history is tagged at `archive/gp1-pre-clean`.
+> **Off-Repo Storage (Google Drive):** Factory video clips, labeled datasets, model weights (`.pt`/`.onnx`), market/business research, and academic slide decks live in the team's shared Google Drive — never commit them to Git. Pre-reset history is tagged at `archive/gp1-pre-clean`.
 
 ---
 
-## Delivery Milestones (Full MVP Roadmap)
+## Delivery Milestones
 
-GP1 delivery follows the active sprint issues on [Project #14](https://github.com/orgs/AIU-SoftWave/projects/14); the broader milestones below describe the full MVP roadmap, not promises that GP1 delivers all four services.
+Active sprint work is tracked on [Project #14](https://github.com/orgs/AIU-SoftWave/projects/14); the milestones below track the full platform roadmap across semesters.
 
 | Milestone | Goal | Status |
 |---|---|---|
