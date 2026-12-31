@@ -1,14 +1,8 @@
 """HTTP sync client for posting buffered events to the backend API (Issue #131).
 
-Sends pending safety events to ``POST /api/events`` as ``multipart/form-data`` with
+Sends pending safety events to POST /api/events as multipart/form-data with
 the 7-field event JSON and the single annotated JPEG snapshot. Propagates the
-``X-Trace-T0..T2`` latency-tracing headers from the AI service.
-
-Delivery outcomes:
-  - ``201 Created``      -> event delivered, queue entry acknowledged (deleted)
-  - ``200 OK``           -> idempotent duplicate already ingested, acknowledged
-  - ``400 Bad Request``  -> invalid payload, dropped without retry
-  - ``5xx`` / connection error -> kept in queue for next replay cycle
+X-Trace-T0..T2 latency-tracing headers.
 """
 
 from __future__ import annotations
@@ -18,7 +12,6 @@ import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
-from typing import Any
 
 
 @dataclass(frozen=True)
@@ -31,8 +24,8 @@ class SyncResult:
     error: str | None  # Human-readable error message, if any
 
 
-class EventSyncClient:
-    """Posts buffered events to the backend ``POST /api/events`` endpoint."""
+class HttpEventSyncClient:
+    """Posts buffered events to the backend POST /api/events endpoint."""
 
     def __init__(
         self,
@@ -50,30 +43,26 @@ class EventSyncClient:
 
     def send_event(
         self,
-        event_id: str,
-        event_dict: dict[str, Any],
+        alert_envelope_dict: dict,
         snapshot_bytes: bytes,
-        trace_t0: int | None = None,
-        trace_t1: int | None = None,
-        trace_t2: int | None = None,
-        retry_count: int = 0,
+        trace_t0_ms: int | None = None,
+        trace_t1_ms: int | None = None,
     ) -> SyncResult:
         """Attempt to deliver one event to the backend.
 
-        Returns a ``SyncResult`` describing the outcome. The caller decides whether
-        to ``ack()`` (delivered/dropped) or ``nack()`` (retryable failure).
+        Returns a SyncResult describing the outcome.
         """
         boundary = "----AIEventBoundary"
         parts: list[bytes] = []
 
         # Event JSON part
-        event_json = json.dumps(event_dict, separators=(",", ":"))
+        event_json = json.dumps(alert_envelope_dict, separators=(",", ":"))
         parts.append(f"--{boundary}\r\n".encode())
         parts.append(
             b'Content-Disposition: form-data; name="event"\r\n'
             b"Content-Type: application/json\r\n\r\n"
         )
-        parts.append(event_json.encode("utf-8"))
+        parts.append(event_json.encode())
         parts.append(b"\r\n")
 
         # Snapshot JPEG part
@@ -89,15 +78,11 @@ class EventSyncClient:
         body = b"".join(parts)
         content_type = f"multipart/form-data; boundary={boundary}"
 
-        headers: dict[str, str] = {
-            "Content-Type": content_type,
-        }
-        if trace_t0 is not None:
-            headers["X-Trace-T0"] = str(trace_t0)
-        if trace_t1 is not None:
-            headers["X-Trace-T1"] = str(trace_t1)
-        if trace_t2 is not None:
-            headers["X-Trace-T2"] = str(trace_t2)
+        headers: dict[str, str] = {"Content-Type": content_type}
+        if trace_t0_ms is not None:
+            headers["X-Trace-T0"] = str(trace_t0_ms)
+        if trace_t1_ms is not None:
+            headers["X-Trace-T1"] = str(trace_t1_ms)
 
         req = urllib.request.Request(  # noqa: S310
             self.events_url,
@@ -132,7 +117,6 @@ class EventSyncClient:
                     status_code=status,
                     error=exc.read().decode("utf-8", errors="replace")[:200],
                 )
-            # Any other non-2xx response is retryable
             return SyncResult(
                 delivered=False,
                 dropped=False,
@@ -150,32 +134,23 @@ class EventSyncClient:
 
     def send_with_retries(
         self,
-        event_id: str,
-        event_dict: dict[str, Any],
+        alert_envelope_dict: dict,
         snapshot_bytes: bytes,
-        trace_t0: int | None = None,
-        trace_t1: int | None = None,
-        trace_t2: int | None = None,
+        trace_t0_ms: int | None = None,
+        trace_t1_ms: int | None = None,
     ) -> SyncResult:
-        """Send an event with exponential backoff on retryable failures.
-
-        Returns the final ``SyncResult`` after all retries are exhausted or the
-        event is delivered/dropped.
-        """
+        """Send an event with exponential backoff on retryable failures."""
         last_result: SyncResult | None = None
         for attempt in range(self.max_retries):
             result = self.send_event(
-                event_id=event_id,
-                event_dict=event_dict,
+                alert_envelope_dict=alert_envelope_dict,
                 snapshot_bytes=snapshot_bytes,
-                trace_t0=trace_t0,
-                trace_t1=trace_t1,
-                trace_t2=trace_t2,
+                trace_t0_ms=trace_t0_ms,
+                trace_t1_ms=trace_t1_ms,
             )
             last_result = result
             if result.delivered or result.dropped:
                 return result
-            # Retryable failure — back off before next attempt
             if attempt < self.max_retries - 1:
                 delay = self.backoff_base_s * (2**attempt)
                 time.sleep(delay)
