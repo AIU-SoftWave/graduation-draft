@@ -54,7 +54,13 @@ Produce clean, publication-grade UML 2.5 architecture diagrams using a **Hybrid 
 
 ## Validation & Rendering
 
-- **Draw.io (`.drawio.svg`):** Must be valid XML with `<svg ... content="...&lt;mxfile...&gt;...">` so GitHub renders it natively and VS Code (*Draw.io Integration*) opens it for editing.
+- **Draw.io (`.drawio.svg`):** Must be valid XML with `<svg ... content="...&lt;mxfile...&gt;...">` so GitHub renders it natively and VS Code (*Draw.io Integration*, `hediet.vscode-drawio`) opens it for editing.
+  - **Never hand-write the `<svg>` body separately from `<mxfile>`** (causes VS Code vs. GitHub drift). Always edit native Draw.io XML (in VS Code using the repo's preconfigured `AIU-SoftWave UML 2.5` library in `.vscode/settings.json`, or via `.drawio` source) and export natively with Draw.io Desktop CLI:
+    ```bash
+    drawio -x -f svg --embed-diagram --uncompressed --theme light --optimize-svg --border 12 -o <out>.drawio.svg <in>.drawio
+    drawio -x -f png --scale 1.5 --border 12 -o /tmp/preview.png <out>.drawio.svg
+    ```
+  - Always inspect the exported PNG visually to verify zero label overlaps, clipped text, or wires crossing boxes.
 - **PlantUML (`.puml`):** Requires PlantUML `1.2023+` (tested on `1.2026.10`). Render both PNG and SVG:
   ```bash
   plantuml -tpng -o rendered <file>.puml

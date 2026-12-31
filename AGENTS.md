@@ -57,7 +57,11 @@ If a request conflicts with `docs/01-requirements/requirements.md`, flag the con
 
 1. Follow [`.agents/skills/uml-architecture-diagrams/SKILL.md`](./.agents/skills/uml-architecture-diagrams/SKILL.md).
 2. **Tool Split (Unified `#1D4ED8` / `#EFF6FF` Palette):**
-   - **Draw.io UML 2.5 (`.drawio.svg` with embedded `<mxfile>` XML):** Structural 2D views where boundary ports, lollipop (`O`) & socket (`(`) notation, and strict 90° orthogonal routing matter (`01-use-case`, `02-system-context`, `03-containers`, `04-components`, `07-deployment`).
+   - **Draw.io UML 2.5 (`.drawio.svg` with embedded `<mxfile>` XML):** Structural 2D views where boundary ports, lollipop (`O`) & socket (`(`) notation, and strict 90° orthogonal routing matter (`01-use-case`, `02-system-context`, `03-containers`, `04-components`, `07-deployment`). Workspace settings in [`.vscode/settings.json`](./.vscode/settings.json) preconfigure `hediet.vscode-drawio` with the `AIU-SoftWave UML 2.5` custom shape library and light-mode SVG defaults. Never hand-edit the raw `<svg>` layer separately from `<mxfile>` — export natively via Draw.io Desktop CLI and visually inspect a PNG preview:
+     ```bash
+     drawio -x -f svg --embed-diagram --uncompressed --theme light --optimize-svg --border 12 -o <out>.drawio.svg <in>.drawio
+     drawio -x -f png --scale 1.5 --border 12 -o /tmp/preview.png <out>.drawio.svg
+     ```
    - **PlantUML (`.puml` + `rendered/*.{png,svg}`):** Behavioral & data views where text-as-code shines (`08-sequence`, ERD, selective State Machine / Class diagrams). Render with PlantUML `1.2023+`:
      ```bash
      plantuml -tpng -o rendered <file>.puml
