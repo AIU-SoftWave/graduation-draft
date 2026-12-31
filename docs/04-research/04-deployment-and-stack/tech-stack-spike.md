@@ -1,9 +1,9 @@
 [← Deployment & Stack Research](./README.md) | [Research Hub](../README.md) | [ADR-006](../../03-decisions/adr-006-tech-stack-and-latency.md)
 
-# Research Study: GP1 Tech Stack, Packaging & Real-Time Delivery Spike
+# Research Study: Tech Stack, Packaging & Real-Time Delivery Spike
 
 ## 1. Research Question
-Which concrete runtime stack (Backend API, Events DB, 1-JPEG Snapshot Store, Operator Web UI, real-time alert push, and single-device packaging) best delivers the GP1 Fire Detection E2E vertical slice (`p95 <= 5 s`, Jan 21 defense) while scaling cleanly to the GP2 Edge–Cloud RTSP architecture with zero core rewrites?
+Which concrete runtime stack (Backend API, Events DB, 1-JPEG Snapshot Store, Operator Web UI, real-time alert push, and single-host packaging) best delivers the Fire Detection E2E vertical slice (`p95 <= 5 s`) while scaling cleanly to live RTSP and multi-node deployments with zero core rewrites?
 
 ## 2. Linked Requirements & Open Items
 - **BRD IDs:** `FR-07`, `FR-08`, `FR-09`, `FR-11`, `FR-14`, `FR-19`, `CR-02`, `NFR-01`, `NFR-09`, `NFR-10`, `OPR-01`, `MVP-C08`, `MVP-C12`–`MVP-C14`
@@ -14,10 +14,10 @@ Which concrete runtime stack (Backend API, Events DB, 1-JPEG Snapshot Store, Ope
 - **Machine-Readable Contract:** [`openapi.yaml`](../../02-architecture/openapi.yaml)
 
 ## 3. Evaluation Criteria
-1. **Single-device footprint:** Must run reliably alongside YOLO + ByteTrack on a single developer workstation/laptop during GP1.
+1. **Single-host footprint:** Must run reliably alongside YOLO + ByteTrack on a single developer workstation/laptop or on-site host.
 2. **Latency overhead:** Backend ingest + persistence + real-time UI push must stay `< 100 ms` so `p95 <= 5 s` headroom belongs to visual detection & temporal debounce.
 3. **Architecture fidelity:** Clean 1-to-1 mapping to UML Level 2 interfaces (`IEventWriter`, `ISnapshotPersistence`, `IConfigManager`, `IRiskAggregator`) in [`interfaces.md`](../../02-architecture/interfaces.md).
-4. **GP1 → GP2 continuity:** Zero database, storage, or API rewrites when transitioning from direct `.mp4` to live RTSP/MediaMTX and multi-service MVP.
+4. **Forward continuity:** Zero database, storage, or API rewrites when transitioning from direct `.mp4` to live RTSP and multi-service workloads.
 5. **Team velocity:** Easy for a 6-engineer flexible team (`3 AI + 3 Software`) to scaffold in `T5` and build in parallel in Sprint 2 (`T9`–`T12`).
 
 ## 4. Component Evaluations & Locked Choices
@@ -28,20 +28,20 @@ Which concrete runtime stack (Backend API, Events DB, 1-JPEG Snapshot Store, Ope
 | **ASP.NET Core (C#)** | ~80–150 MB | `< 10 ms` | Strong typing & built-in DI map 1-to-1 to UML L2 interfaces; EF Core + Npgsql + native SSE + clean `ISnapshotPersistence` abstraction; enterprise-grade structure for defense | Separate language from Python AI service (mitigated by clean `T5` scaffold & OpenAPI 3.1 contract) | **Selected** |
 | **FastAPI (Python)** | ~50–100 MB | `< 15 ms` | Shares Python/Pydantic with AI squad; minimal boilerplate | Looser structural enforcement on larger multi-dev repos | Runner-up |
 | **NestJS (TypeScript)** | ~120–200 MB | `< 15 ms` | Shares TS with React UI; modular DI | Extra boilerplate for OpenAPI & multipart uploads | Rejected |
-| **Spring Boot (Java)** | ~300–500 MB+ | `< 15 ms` | Mature enterprise ecosystem | Heaviest RAM and startup time on a single-device GP1 machine | Rejected |
+| **Spring Boot (Java)** | ~300–500 MB+ | `< 15 ms` | Mature enterprise ecosystem | Heaviest RAM and startup time on a single-host machine | Rejected |
 
 ### 4.2 Events Database (`IEventPersistence`)
 | Option | Pros | Cons | Verdict |
 |---|---|---|---|
-| **PostgreSQL (Docker)** | Production-ready SQL; concurrent writes for `events` + `event_telemetry`; native time-range & zone/shift/crew aggregations (`IRiskAggregator`); zero GP1→GP2 migration | +1 lightweight Docker container (~50–100 MB RAM) | **Selected** |
-| **SQLite (WAL mode)** | Zero-container local file DB | Requires migration to PostgreSQL in GP2; weaker concurrent write & aggregation tooling | Rejected |
+| **PostgreSQL (Docker)** | Production-ready SQL; concurrent writes for `events` + `event_telemetry`; native time-range & zone/shift/crew aggregations (`IRiskAggregator`); zero future DB migration | +1 lightweight Docker container (~50–100 MB RAM) | **Selected** |
+| **SQLite (WAL mode)** | Zero-container local file DB | Requires migration to PostgreSQL later; weaker concurrent write & aggregation tooling | Rejected |
 
 ### 4.3 1-JPEG Snapshot Store (`ISnapshotPersistence`)
 | Option | Pros | Cons | Verdict |
 |---|---|---|---|
-| **Local Filesystem Volume (`LocalSnapshotStore`)** | **Zero extra containers**, **~0 MB idle RAM** (uses Linux kernel page cache directly), zero bucket-init scripts, fastest I/O for small `<100 KB` JPEGs; hidden behind `ISnapshotPersistence` and proxied by Backend at `/api/snapshots/{event_id}.jpg` so swapping to an S3 store in GP2 requires zero API/UI changes | Tied to single-node Docker volume until swapped to a maintained S3 store if multi-node scaling is needed in GP2 | **Selected (GP1)** |
+| **Local Filesystem Volume (`LocalSnapshotStore`)** | **Zero extra containers**, **~0 MB idle RAM** (uses Linux kernel page cache directly), zero bucket-init scripts, fastest I/O for small `<100 KB` JPEGs; hidden behind `ISnapshotPersistence` and proxied by Backend at `/api/snapshots/{event_id}.jpg` so swapping to an S3 store later requires zero API/UI changes | Tied to single-node Docker volume until swapped to a maintained S3 store if multi-node scaling is needed | **Selected** |
 | **MinIO (Community Edition)** | Familiar S3 API | **End-of-life / archived:** MinIO stripped CE Web Console admin features (May 2025), stopped publishing official CE binaries/Docker images (Oct 2025), entered maintenance mode (Dec 2025), and officially **archived [`minio/minio`](https://github.com/minio/minio)** (read-only, Apr 2026) with no upstream CVE patches; also adds ~250 MB–1 GB+ RAM and metadata overhead for small JPEGs | **Rejected** |
-| **Maintained Open-Source S3 ([RustFS](https://github.com/rustfs/rustfs) / [SeaweedFS](https://github.com/seaweedfs/seaweedfs) / [Garage](https://garagehq.deuxfleurs.fr/))** | Actively maintained Apache 2.0 / AGPLv3 S3-compatible stores (SeaweedFS excels at small files; RustFS offers a Web UI) | Unnecessary extra container & S3 signing overhead for a single-device GP1 MVP storing 1 JPEG per fire alert | **Deferred to GP2 (if multi-node S3 needed)** |
+| **Maintained Open-Source S3 ([RustFS](https://github.com/rustfs/rustfs) / [SeaweedFS](https://github.com/seaweedfs/seaweedfs) / [Garage](https://garagehq.deuxfleurs.fr/))** | Actively maintained Apache 2.0 / AGPLv3 S3-compatible stores (SeaweedFS excels at small files; RustFS offers a Web UI) | Unnecessary extra container & S3 signing overhead for a single-host deployment storing 1 JPEG per alert | **Deferred (if multi-node S3 needed)** |
 
 ### 4.4 Operator Web UI (`IAlertView`, `IRiskView`, `IPlatformConfig`)
 | Option | Pros | Cons | Verdict |
@@ -64,7 +64,7 @@ Which concrete runtime stack (Backend API, Events DB, 1-JPEG Snapshot Store, Ope
 | Linux / WSL2 Drawback | Mitigation Baked Into `infra/` | Evidence / Reference |
 |---|---|---|
 | **64 MB `/dev/shm` crashes** (`Bus error` in PyTorch/OpenCV workers) | Set `shm_size: "2gb"` in Compose | [Ultralytics Docker Quickstart](https://docs.ultralytics.com/guides/docker-quickstart/) *(§ `--ipc=host`)*, [PyTorch DataLoader Docs](https://pytorch.org/docs/stable/data.html) *(§ Single- and Multi-process Data Loading)* |
-| **5–12 GB image & slow rebuilds** | Use `-runtime` base + `opencv-python-headless` (ONNX Runtime preferred in GP1: ~1.5–2.5 GB vs. 6–10 GB PyTorch); bind-mount `./src/ai-detector:/app` in dev | [Ultralytics Docker Quickstart](https://docs.ultralytics.com/guides/docker-quickstart/) *(§ Image Tags / GPU & CPU)* |
+| **5–12 GB image & slow rebuilds** | Use `-runtime` base + `opencv-python-headless` (ONNX Runtime preferred: ~1.5–2.5 GB vs. 6–10 GB PyTorch); bind-mount `./src/ai-detector:/app` in dev | [Ultralytics Docker Quickstart](https://docs.ultralytics.com/guides/docker-quickstart/) *(§ Image Tags / GPU & CPU)* |
 | **Baking heavy weights/videos** | Mount gitignored host dirs read-only (`../data/weights:/app/weights:ro`, `../data/videos:/app/videos:ro`); loaded once at boot (0 FPS penalty, 0 s model swaps); set `YOLO_CONFIG_DIR`/`TORCH_HOME` volume | [Ultralytics Docker Quickstart](https://docs.ultralytics.com/guides/docker-quickstart/) *(§ Volume Mounting `-v`)* |
 | **Non-NVIDIA laptops & Linux GPU setup** | CPU-safe base Compose + opt-in `docker-compose.gpu.yml`; one-time `nvidia-container-toolkit` on native Linux GPU hosts | [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/index.html) *(§ Configuring Docker / CDI)* |
 | **WSL2 GPU-PV & `ext4.vhdx` disk bloat** | Use `--gpus all` only (no device index filter), never install Linux GPU drivers inside WSL2, enable sparse VHDX / `Optimize-VHD` | [NVIDIA CUDA on WSL](https://docs.nvidia.com/cuda/wsl-user-guide/index.html) *(§ Known Limitations for Linux CUDA Applications & Features Not Yet Supported)*, [microsoft/WSL#4699](https://github.com/microsoft/WSL/issues/4699) *(VHDX compaction)* |
@@ -89,5 +89,5 @@ Measured via `X-Trace-T0..T2` HTTP headers on `POST /api/events` plus Backend `T
 
 ## 7. Recommendation & Next Action
 1. Lock the chosen stack, monorepo folder contract (`src/backend`, `src/ai-detector`, `src/web`, `infra/`, `experiments/`), and latency budget in [`adr-006-tech-stack-and-latency.md`](../../03-decisions/adr-006-tech-stack-and-latency.md).
-2. Lock the GP1 single-device direct-`.mp4` baseline and 4-container Docker Compose packaging (`+ docker-compose.gpu.yml`) in [`adr-001-deployment-topology.md`](../../03-decisions/adr-001-deployment-topology.md).
+2. Lock the single-host 4-container Docker Compose packaging (`+ docker-compose.gpu.yml`) and dual `.mp4`/RTSP support in [`adr-001-deployment-topology.md`](../../03-decisions/adr-001-deployment-topology.md).
 3. Proceed immediately to `T5` monorepo scaffold and Sprint 2 parallel implementation (`T9`–`T12`).
