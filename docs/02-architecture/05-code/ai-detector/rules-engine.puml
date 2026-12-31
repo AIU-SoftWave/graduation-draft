@@ -1,0 +1,155 @@
+@startuml rules-engine
+
+!define INTERFACE_COLOR #E8F5E9
+!define SERVICE_COLOR #F3E5F5
+!define ENTITY_COLOR #E3F2FD
+!define ENUM_COLOR #E0F7FA
+!define ADAPTER_COLOR #FFE0B2
+!define EXTERNAL_COLOR #ECEFF1
+
+top to bottom direction
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam classAttributeIconSize 0
+skinparam nodesep 45
+skinparam ranksep 45
+skinparam packagePadding 14
+skinparam class {
+    BackgroundColor<<interface>> INTERFACE_COLOR
+    BackgroundColor<<service>> SERVICE_COLOR
+    BackgroundColor<<entity>> ENTITY_COLOR
+    BackgroundColor<<enum>> ENUM_COLOR
+    BackgroundColor<<adapter>> ADAPTER_COLOR
+    BackgroundColor<<external>> EXTERNAL_COLOR
+}
+
+package "Rules Engine Component" {
+
+    ' Provided Main Contract (rules/base.py)
+    abstract class IRuleEvaluator <<interface>> {
+        +{abstract} rule_id: str
+        +{abstract} service_type: str
+        +{abstract} zone_id: str
+        +{abstract} evaluate(packet: FramePacket, detections: Sequence<Detection>, zone: ZoneConfig): AlertEvent | None
+        +{abstract} reset(): None
+    }
+
+    ' Owned Data Contracts (rules/base.py)
+    class ZoneConfig <<entity>> {
+        +zone_id: str
+        +camera_id: str
+        +name: str
+        +roi_polygon: Tuple<Tuple<float, float>, ...>
+        +is_restricted: bool
+        +from_dict(data: Mapping): ZoneConfig
+    }
+
+    class RuleConfig <<entity>> {
+        +rule_id: str
+        +service_type: str
+        +zone_id: str
+        +parameters: Mapping<str, object>
+        +from_dict(data: Mapping): RuleConfig
+    }
+
+    class AlertEvent <<entity>> {
+        +event_id: str
+        +event_type: str
+        +timestamp_utc: datetime
+        +camera_id: str
+        +zone_id: str
+        +source: str
+        +snapshot_ref: str
+        +snapshot_jpeg: bytes
+        +rule_id: str
+        +triggering_detections: Tuple<Detection, ...>
+        +timestamp: str
+        +to_event_dict(): Dict<str, str>
+    }
+
+    class RuleRegistry <<service>> {
+        -factories: Dict<str, RuleFactory>
+        +registered_types: Tuple<str, ...>
+        +register(service_type: str, factory: RuleFactory, override: bool): None
+        +build(config: RuleConfig): IRuleEvaluator
+    }
+
+    ' ==================== PLUGGABLE FIRE RULE ====================
+    package "Fire Rule Evaluator" {
+
+        class FireRule <<adapter>> {
+            -rule_id: str
+            -zone_id: str
+            -params: FireRuleParams
+            -source: str
+            -window: deque<bool>
+            -last_alert_utc: datetime | None
+            +from_config(config: RuleConfig): FireRule
+            +evaluate(packet: FramePacket, detections: Sequence<Detection>, zone: ZoneConfig): AlertEvent | None
+            +reset(): None
+        }
+
+        class FireRuleParams <<entity>> {
+            +confidence: float
+            +smoke_policy: SmokePolicy
+            +smoke_confidence: float
+            +debounce: DebounceConfig
+            +cooldown_sec: int
+            +from_dict(data: Mapping): FireRuleParams
+        }
+
+        class DebounceConfig <<entity>> {
+            +n: int
+            +m: int
+            +from_dict(data: Mapping): DebounceConfig
+        }
+
+        enum SmokePolicy <<enum>> {
+            IGNORE
+            CORROBORATE_ONLY
+            SEPARATE_THRESHOLD
+        }
+
+        FireRule -down-> FireRuleParams : configured by
+        FireRuleParams -down-> SmokePolicy : policy
+        FireRuleParams -down-> DebounceConfig : debounce
+    }
+
+    ' ==================== GEOMETRY & 1-JPEG SNAPSHOT ====================
+    package "ROI Geometry & 1-JPEG Snapshot" {
+
+        class "geometry (rules/geometry.py)" as GeometryHelper <<service>> {
+            +normalized_polygon_to_pixels(roi_polygon, width, height): NDArray
+            +bbox_intersects_polygon(bbox_xyxy, polygon_px): bool
+            +boxes_are_nearby(bbox_a, bbox_b, expand_ratio): bool
+        }
+
+        class "snapshot (rules/snapshot.py)" as SnapshotEncoder <<service>> {
+            +encode_annotated_snapshot(frame, detections, roi_polygon, max_width, max_height, quality): bytes
+        }
+
+        class "cv2 (OpenCV)" as OpenCV <<external>> {
+            +pointPolygonTest(contour, pt, measureDist): float
+            +resize(src, dsize, interpolation): NDArray
+            +rectangle(img, pt1, pt2, color, thickness): NDArray
+            +polylines(img, pts, isClosed, color, thickness): NDArray
+            +putText(img, text, org, font, scale, color): NDArray
+            +imencode(ext, img, params): Tuple<bool, NDArray>
+        }
+
+        GeometryHelper -down-> OpenCV : uses
+        SnapshotEncoder -down-> OpenCV : encodes via
+        SnapshotEncoder -left..> GeometryHelper : scales ROI
+    }
+
+    ' Main Component Relationships
+    IRuleEvaluator <|-down- FireRule : implements
+    IRuleEvaluator -right..> ZoneConfig : evaluates with
+    IRuleEvaluator -down..> AlertEvent : emits
+    RuleRegistry -left..> RuleConfig : parses
+    RuleRegistry -down..> IRuleEvaluator : instantiates
+    FireRule -right..> GeometryHelper : ROI & proximity
+    FireRule -right..> SnapshotEncoder : 1-JPEG capture
+}
+
+@enduml

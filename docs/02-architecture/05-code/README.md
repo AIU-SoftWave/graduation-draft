@@ -19,3 +19,16 @@ Source: [`ai-detector/frame-ingestor.puml`](./ai-detector/frame-ingestor.puml)
 | Provided contract & packet (`IFrameStream`) | `IFrameStream` (`ABC`), `FramePacket` | [`frame_stream.py`](../../../src/ai-detector/src/ai_detector/ingest/frame_stream.py) |
 | Direct `.mp4` stream adapter | `VideoFileSource`, `IngestMode`, `encode_reference_jpeg()` | [`video_file_source.py`](../../../src/ai-detector/src/ai_detector/ingest/video_file_source.py) |
 | Connectivity & drop/loop health tracking | `HealthTracker`, `SourceHealth`, `SourceState` | [`health.py`](../../../src/ai-detector/src/ai_detector/ingest/health.py) |
+
+### Rules Engine (`src/ai-detector/src/ai_detector/rules/`)
+
+Source: [`ai-detector/rules-engine.puml`](./ai-detector/rules-engine.puml)
+
+![Level 3: Rules Engine Class Diagram](./ai-detector/rendered/rules-engine.svg)
+
+| Role | Implemented Class / DTO | Source File |
+|---|---|---|
+| Provided contract, DTOs & registry (`IRuleEvaluator`) | `IRuleEvaluator` (`ABC`), `ZoneConfig`, `RuleConfig`, `AlertEvent`, `RuleRegistry` | [`base.py`](../../../src/ai-detector/src/ai_detector/rules/base.py) |
+| Fire rule evaluator (`ROI`, `smoke_policy`, `N-of-M`, `cooldown`) | `FireRule`, `FireRuleParams`, `DebounceConfig`, `SmokePolicy` | [`fire_rule.py`](../../../src/ai-detector/src/ai_detector/rules/fire_rule.py) |
+| ROI polygon & proximity geometry helpers | `normalized_polygon_to_pixels()`, `bbox_intersects_polygon()`, `boxes_are_nearby()` | [`geometry.py`](../../../src/ai-detector/src/ai_detector/rules/geometry.py) |
+| 1-JPEG annotated snapshot encoder (`<=1280x720`, Q80) | `encode_annotated_snapshot()` | [`snapshot.py`](../../../src/ai-detector/src/ai_detector/rules/snapshot.py) |
