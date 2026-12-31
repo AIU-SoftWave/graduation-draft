@@ -45,7 +45,7 @@ Shown inside [`containers.drawio.svg`](./03-containers/containers.drawio.svg). `
 |---|---|---|
 | `IFrameStream` | `Pipeline Runner` → `Frame Ingestor` | Yields decoded `FramePacket` + `T0` timestamp and static reference JPEGs (`rtsp` or local `mp4_file`) |
 | `IObjectDetector` | `Pipeline Runner` → `Object Detector` | Pluggable object detection contract (ONNX Runtime adapter loading configured `.onnx` models → `list[Detection]`) |
-| `IRuleEvaluator` | `Pipeline Runner` → `Rules Engine` | Generalized plug-in rule interface (`FireRule`, `AccessRule`, `HousekeepingRule` with ROI polygon, debounce/persistence & cooldown) |
+| `IRuleEvaluator` | `Pipeline Runner` → `Rules Engine` | Generalized plug-in rule interface (`FireRule` defined in `openapi.yaml` v0.1.0; `AccessRule` and `HousekeepingRule` plug-in schemas extend `openapi.yaml` when added) |
 | `IAlertEmit` | `Pipeline Runner` → `Event Publisher` | Passes confirmed hazard + 1 annotated JPEG to SQLite retry buffer & `IEventSync` |
 | `IRuleConfig` | `Pipeline Runner` → `Config Manager` | Thread-safe in-memory camera/ROI/rule lookup reloaded on `IConfigSync` |
 
@@ -57,7 +57,7 @@ Shown inside [`containers.drawio.svg`](./03-containers/containers.drawio.svg). `
 | `IEventQuery` | `Alerts & SSE API`, `Config & Risk Service` → `EF Core Repository` | Read-only event history, risk aggregation, and external `GET /api/events` queries |
 | `IEventWriter` | `Event Ingest Receiver` → `EF Core Repository` | Idempotent `event_id` insert + isolated `event_telemetry` write |
 | `IConfigRepo` | `Config & Risk Service` → `EF Core Repository` | Persists & reads cameras, normalized ROI zones, rules, and shift schedules |
-| `ISnapshotWriter` | `Event Ingest Receiver` → `Snapshot Client` | Validates JPEG content/size and writes 1 evidence blob via `ISnapshotStore` |
+| `ISnapshotWriter` / `ISnapshotReader` | `Event Ingest Receiver`, `Alerts & SSE API` → `Snapshot Client` | Validates/writes 1 evidence JPEG on ingest and streams private JPEGs via `GET /api/snapshots/{event_id}.jpg` |
 
 ---
 

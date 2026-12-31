@@ -20,10 +20,10 @@ The platform must run on existing site cameras with no new sensors (`MVP-C01`), 
 | **C. Cloud-Based** | Simplest site setup (no on-site compute) | Raw RTSP over WAN; highest bandwidth & latency risk; zero offline resilience |
 
 ## 3. Decision
-1. **Canonical Deployment Topology (`Open #8`):** Adopt a **single-host 4-container Docker Compose** stack where all runtime services communicate over standard HTTP contracts ([`openapi.yaml`](../02-architecture/openapi.yaml)):
-   - `infra/docker-compose.yml` runs **`postgres`**, **`backend`** (private persistent volume for snapshots/reference frames), **`web`** (Nginx serving React + `/api/*` SSE proxy), and **`ai-detector`** (CPU-safe default with `shm_size: "2gb"`, AI-local SQLite retry buffer volume, and `:ro` host mounts for `data/weights/` and `data/videos/`).
+1. **Canonical Deployment Topology (`Open #8`):** Adopt a **single-host 4-container Docker Compose** stack where application services (`web`, `backend`, `ai-detector`) communicate over standard HTTP contracts ([`openapi.yaml`](../02-architecture/openapi.yaml)) and `backend` connects to `postgres` over the PostgreSQL wire protocol (`IEventPersistence`):
+   - Root [`compose.yaml`](../../compose.yaml) runs **`postgres`**, **`backend`** (private persistent `snapshots` and `reference-frames` volumes), **`web`** (Nginx serving React + `/api/*` SSE proxy), and **`ai-detector`** (CPU-safe default with `shm_size: "2gb"`, AI-local SQLite retry buffer volume `ai-buffer`, and `:ro` host mounts for `data/weights/` and `data/videos/`).
    - `infra/docker-compose.gpu.yml` enables NVIDIA GPU acceleration on Linux/WSL2 (`driver: nvidia`, `count: all`).
-   - **Future multi-node scaling:** Because `ai-detector` communicates with `backend` solely over HTTP (`IEventSync`, `IConfigSync`) and owns its own SQLite retry buffer, moving `ai-detector` to a dedicated on-site Edge GPU host requires only changing `BACKEND_URL` with zero application code changes.
+   - **Future multi-node scaling:** Because `ai-detector` communicates with `backend` solely over HTTP (`IEventSync`, `IConfigSync`) and owns its own SQLite retry buffer, moving `ai-detector` to a dedicated on-site Edge GPU host requires only changing `BACKEND_API_URL` with zero application code changes.
 2. **Dual Video Input Support (`FR-01`, `Open #10`):**
    - `ai-detector` supports both live RTSP camera feeds (`source_type: "rtsp"`) and authorized local `.mp4` files (`source_type: "mp4_file"`) through the same `IFrameStream` contract, enabling deterministic benchmarks and demos without violating `MVP-C13` (no user-facing video player).
 3. **Pilot Camera Capacity (`Open #9`):**

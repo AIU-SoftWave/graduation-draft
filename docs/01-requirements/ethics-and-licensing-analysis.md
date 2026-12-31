@@ -2,7 +2,7 @@
 
 [← Requirements Hub](./README.md) | [MVP Requirements](./requirements.md) | [Privacy ADR](../03-decisions/adr-002-evidence-and-privacy.md)
 
-**Scope and status:** Covers the AI-Powered Industrial Safety & Surveillance System (single-host 4-container Docker Compose stack, local `.mp4` / RTSP RGB inputs, view-only alerts with 1 JPEG snapshot, and zone/shift/crew risk views) aligned with accepted ADRs (`ADR-001`–`ADR-006`). This is the engineering analysis for Issue [#103](https://github.com/AIU-SoftWave/graduation-draft/issues/103); the university's report template and artifact-level license manifest must be checked before final report assembly. The controls below are design commitments and verification actions, not a claim of successful testing, legal clearance, or certified fire detection.
+**Scope and status:** Covers the AI-Powered Industrial Safety & Surveillance System (single-host 4-container Docker Compose stack, local `.mp4` / RTSP RGB inputs, view-only alerts with 1 JPEG snapshot, and zone/shift/crew risk views) aligned with ADRs (`ADR-001`–`ADR-006`; `ADR-004` and `ADR-005` remain proposed). This is the engineering analysis for Issue [#103](https://github.com/AIU-SoftWave/graduation-draft/issues/103); the university's report template and artifact-level license manifest must be checked before final report assembly. The controls below are design commitments and verification actions, not a claim of successful testing, legal clearance, or certified fire detection.
 
 ## 5.1 Adopted Software Engineering and AI Ethics Principles
 

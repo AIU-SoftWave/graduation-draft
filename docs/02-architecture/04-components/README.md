@@ -20,7 +20,7 @@ Clean Draw.io UML 2.5 component blueprints for the two core runtime services. Up
 | Component | Responsibility | Interfaces | Traces to |
 |---|---|---|---|
 | **Frame Ingestor** | Connects to live RTSP streams or authorized local `.mp4` files, decodes frames, reports `SourceHealth`, and captures on-demand static reference JPEGs (`MVP-C13`). | Requires `IRtspStream` (port); provides `IFrameStream` | `FR-01`, `MVP-C01`, `Open #10` |
-| **Object Detector** | Runs pluggable self-hosted detection models (YOLO / ByteTrack) and returns class labels, bounding boxes, and confidence scores. | Provides `IObjectDetector` | `FR-02` |
+| **Object Detector** | Runs pluggable self-hosted detection models (e.g., YOLO) and returns class labels, bounding boxes, and confidence scores (multi-object tracking such as ByteTrack runs downstream for tracking-dependent rules per `FR-02.2`). | Provides `IObjectDetector` | `FR-02` |
 | **Pipeline Runner** | Orchestrates frame loop, detector execution, rule evaluation, and alert emission without coupling components. | Requires `IFrameStream`, `IObjectDetector`, `IRuleEvaluator`, `IRuleConfig`, `IAlertEmit` | `MVP-C08` |
 | **Rules Engine** | Executes pluggable `IRuleEvaluator` rule sets (`FireRule`, `AccessRule`, `HousekeepingRule`) with ROI polygons, temporal debounce/persistence, and cooldown suppression. | Provides `IRuleEvaluator` | `FR-04`, `FR-25`, `FR-26`, `OPR-02` |
 | **Event Publisher** | Captures strictly 1 annotated JPEG (`<= 1280x720`, Q80), buffers pending events in durable SQLite on failures, and syncs idempotently via multipart `POST /api/events`. | Provides `IAlertEmit`; requires `IEventSync`, `ILocalBuffer` (ports) | `FR-07`, `FR-09`, `OPR-01` |
@@ -36,11 +36,11 @@ All operator queries, upstream event sync, downstream config push, database writ
 
 | Component | Responsibility | Interfaces | Traces to |
 |---|---|---|---|
-| **Alerts & SSE API** | Exposes view-only alert lists, live SSE stream (`GET /api/events/stream`), snapshot proxy (`GET /api/snapshots/{event_id}.jpg`), and read-only external feed (`GET /api/events`). | Provides `IOperatorAPI`, `IStandardEvent` (ports), provides `IAlertBroadcast`; requires `IEventQuery` | `FR-08`, `FR-11`, `MVP-C12`, `MVP-C13` |
+| **Alerts & SSE API** | Exposes view-only alert lists, live SSE stream (`GET /api/events/stream`), snapshot proxy (`GET /api/snapshots/{event_id}.jpg`), and read-only external feed (`GET /api/events`). | Provides `IOperatorAPI`, `IStandardEvent` (ports), provides `IAlertBroadcast`; requires `IEventQuery`, `ISnapshotReader` | `FR-08`, `FR-11`, `MVP-C12`, `MVP-C13` |
 | **Event Ingest Receiver** | Accepts idempotent multipart `POST /api/events` (event JSON + 1 JPEG), persists event & snapshot, and triggers live SSE broadcast. | Provides `IEventSync` (port); requires `IEventWriter`, `ISnapshotWriter`, `IAlertBroadcast` | `FR-07`, `FR-09`, `OPR-01` |
 | **Config & Risk Service** | Manages cameras, zones, rules, and shift schedules over trusted LAN, pushes hot-reload config (`POST /internal/config`), and computes zone/shift/crew risk summaries. | Realizes `IOperatorAPI` config/risk routes; requires `IConfigRepo`, `IConfigSync` (port) | `FR-12`, `FR-14`, `FR-19`, `ADR-003` |
 | **EF Core Repository** | Abstracts PostgreSQL read/write persistence for events, cameras, zones, rules, shift schedules, and isolated `event_telemetry`. | Provides `IEventQuery`, `IEventWriter`, `IConfigRepo`; requires `IEventPersistence` (port) | `FR-09`, `ADR-006` |
-| **Snapshot Client** | Abstracts write/read access to private local alert JPEGs and static reference frames (`LocalSnapshotStore`). | Provides `ISnapshotWriter`; requires `ISnapshotPersistence` (port) | `FR-07`, `FR-09`, `ADR-002` |
+| **Snapshot Client** | Abstracts write/read access to private local alert JPEGs and static reference frames (`LocalSnapshotStore`). | Provides `ISnapshotWriter`, `ISnapshotReader`; requires `ISnapshotPersistence` (port) | `FR-07`, `FR-09`, `ADR-002` |
 
 ---
 

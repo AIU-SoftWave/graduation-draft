@@ -21,7 +21,7 @@
 
 ## 3. Decision
 1. **Direct LAN IT Configuration (`Open #6`, `MVP-C14`):**
-   - IT / Maintenance manages cameras/video sources (`/api/cameras`), zones (`/api/zones`), rules (`/api/rules`), and shift schedules directly on the trusted LAN with **no RBAC and no approval workflow**.
+   - IT / Maintenance manages cameras/video sources (`/api/cameras`), zones (`/api/zones`), and rules (`/api/rules`) directly on the trusted LAN with **no RBAC and no approval workflow**. Shift-schedule CRUD routes (`/api/shifts`) extend [`openapi.yaml`](../02-architecture/openapi.yaml) when shift/crew attribution is implemented.
 2. **Hybrid Config Sync (`IConfigSync`):**
    - **Push on save:** Whenever IT creates, updates, or deletes a camera, zone, or rule, Backend increments `config_version` and pushes the full `RuntimeConfig` bundle to `ai-detector` via `POST /internal/config`.
    - **Pull on startup:** Whenever `ai-detector` starts or reconnects, it pulls the active `RuntimeConfig` from Backend via `GET /api/config/runtime` so restarts never drift out of sync.
