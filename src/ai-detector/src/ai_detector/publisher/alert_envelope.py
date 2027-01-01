@@ -8,6 +8,11 @@ single JPEG snapshot as raw bytes.
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Final
+
+# JPEG magic bytes for validation
+_JPEG_MAGIC: Final[bytes] = b"\xff\xd8\xff"
+_VALID_EVENT_TYPES: Final[frozenset[str]] = frozenset({"fire", "smoke", "access", "housekeeping"})
 
 
 class AlertEnvelope:
@@ -15,7 +20,7 @@ class AlertEnvelope:
 
     Attributes:
         event_id: Globally unique event identifier (UUID string).
-        event_type: Service/violation class: 'fire' | 'housekeeping' | 'access'.
+        event_type: Service/violation class: 'fire' | 'smoke' | 'access' | 'housekeeping'.
         timestamp_utc: ISO-8601 UTC detection time.
         camera_id: Identifier of the existing CCTV/IP camera.
         zone_id: Identifier of the configured monitored zone.
@@ -37,6 +42,24 @@ class AlertEnvelope:
         trace_t0_ms: int | None = None,
         trace_t1_ms: int | None = None,
     ) -> None:
+        if not event_id:
+            raise ValueError("event_id must not be empty")
+        if event_type not in _VALID_EVENT_TYPES:
+            raise ValueError(f"event_type must be one of {_VALID_EVENT_TYPES}, got {event_type!r}")
+        if not camera_id:
+            raise ValueError("camera_id must not be empty")
+        if not zone_id:
+            raise ValueError("zone_id must not be empty")
+        if not source:
+            raise ValueError("source must not be empty")
+        if not snapshot_jpeg:
+            raise ValueError("snapshot_jpeg must not be empty")
+        if not snapshot_jpeg.startswith(_JPEG_MAGIC):
+            raise ValueError(
+                f"snapshot_jpeg must start with JPEG magic bytes {_JPEG_MAGIC!r}, "
+                f"got {snapshot_jpeg[:4]!r}"
+            )
+
         self.event_id = event_id
         self.event_type = event_type
         self.timestamp_utc = timestamp_utc
@@ -48,7 +71,11 @@ class AlertEnvelope:
         self.trace_t1_ms = trace_t1_ms
 
     def to_dict(self) -> dict:
-        """Serialize to the StandardEventIngest JSON payload format."""
+        """Serialize to the StandardEventIngest JSON payload format.
+
+        snapshot_ref is intentionally omitted: it is optional in the MVP schema
+        and canonicalized by the Backend to /api/snapshots/{event_id}.jpg.
+        """
         return {
             "event_id": self.event_id,
             "event_type": self.event_type,
@@ -56,7 +83,6 @@ class AlertEnvelope:
             "camera_id": self.camera_id,
             "zone_id": self.zone_id,
             "source": self.source,
-            "snapshot_ref": None,  # Canonicalized by Backend to /api/snapshots/{event_id}.jpg
         }
 
     def __repr__(self) -> str:

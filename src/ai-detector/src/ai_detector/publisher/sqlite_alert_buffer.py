@@ -12,8 +12,11 @@ import sqlite3
 import threading
 import time
 from pathlib import Path
+from typing import Final
 
 from .alert_envelope import AlertEnvelope
+
+_RETRY_BACKOFF_BASE_MS: Final[int] = 1000
 
 
 class SqliteAlertBuffer:
@@ -29,7 +32,8 @@ class SqliteAlertBuffer:
             trace_t1_ms INTEGER,
             created_at REAL NOT NULL,
             attempts INTEGER NOT NULL DEFAULT 0,
-            last_error TEXT
+            last_error TEXT,
+            next_retry_ms REAL NOT NULL,   -- next retry timestamp (ms since epoch)
         )
     """
 
@@ -56,7 +60,8 @@ class SqliteAlertBuffer:
                     trace_t1_ms INTEGER,
                     created_at REAL NOT NULL,
                     attempts INTEGER NOT NULL DEFAULT 0,
-                    last_error TEXT
+                    last_error TEXT,
+                    next_retry_ms REAL NOT NULL
                 )
                 """
             )
@@ -79,32 +84,40 @@ class SqliteAlertBuffer:
             "trace_t0_ms": alert.trace_t0_ms,
             "trace_t1_ms": alert.trace_t1_ms,
             "created_at": time.time(),
+            "next_retry_ms": time.time() * 1000,
         }
         with self._lock:
             self._conn.execute(
                 """
                 INSERT OR REPLACE INTO pending_events
                     (event_id, event_json, snapshot_path, trace_t0_ms,
-                     trace_t1_ms, created_at, attempts, last_error)
+                     trace_t1_ms, created_at, attempts, last_error, next_retry_ms)
                 VALUES (:event_id, :event_json, :snapshot_path,
-                        :trace_t0_ms, :trace_t1_ms, :created_at, 0, NULL)
+                        :trace_t0_ms, :trace_t1_ms, :created_at, 0, NULL,
+                        :next_retry_ms)
                 """,
                 payload,
             )
             self._conn.commit()
 
-    def peek_pending(self, limit: int = 100) -> list[dict]:
-        """Return pending events ordered by creation time (oldest first)."""
+    def peek_pending(self, limit: int = 100, now_ms: float | None = None) -> list[dict]:
+        """Return pending events ordered by id ASC (strict FIFO).
+
+        Uses next_retry_ms to skip rows whose backoff hasn't elapsed yet,
+        avoiding head-of-line starvation on repeatedly failing rows.
+        """
+        now_ms = now_ms or time.time() * 1000
         with self._lock:
             cur = self._conn.execute(
                 """
                 SELECT id, event_id, event_json, snapshot_path, trace_t0_ms,
-                       trace_t1_ms, created_at, attempts, last_error
+                       trace_t1_ms, created_at, attempts, last_error, next_retry_ms
                 FROM pending_events
-                ORDER BY created_at ASC, id ASC
+                WHERE next_retry_ms <= ?
+                ORDER BY id ASC
                 LIMIT ?
                 """,
-                (limit,),
+                (now_ms, limit),
             )
             return [dict(row) for row in cur.fetchall()]
 
@@ -141,6 +154,32 @@ class SqliteAlertBuffer:
                     (event_id,),
                 )
                 self._conn.commit()
+
+    def increment_attempts(self, event_id: str, error: str) -> None:
+        """Increment attempts counter and schedule next retry with backoff.
+
+        Keeps the row in the queue for the next replay cycle.
+        """
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT attempts FROM pending_events WHERE event_id = ?",
+                (event_id,),
+            ).fetchone()
+            if not row:
+                return
+            attempts = row["attempts"] + 1
+            # Exponential backoff: base * 2^(attempts-1), capped at 5 minutes
+            backoff_ms = min(_RETRY_BACKOFF_BASE_MS * (2 ** (attempts - 1)), 300000)
+            next_retry_ms = time.time() * 1000 + backoff_ms
+            self._conn.execute(
+                """
+                UPDATE pending_events
+                SET attempts = ?, last_error = ?, next_retry_ms = ?
+                WHERE event_id = ?
+                """,
+                (attempts, error, next_retry_ms, event_id),
+            )
+            self._conn.commit()
 
     def pending_count(self) -> int:
         """Return the number of events waiting in the queue."""

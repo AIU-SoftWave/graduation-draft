@@ -11,6 +11,7 @@ import json
 import time
 import urllib.error
 import urllib.request
+import uuid
 from dataclasses import dataclass
 
 
@@ -52,7 +53,7 @@ class HttpEventSyncClient:
 
         Returns a SyncResult describing the outcome.
         """
-        boundary = "----AIEventBoundary"
+        boundary = f"----AIEventBoundary{uuid.uuid4().hex}"
         parts: list[bytes] = []
 
         # Event JSON part
@@ -78,8 +79,7 @@ class HttpEventSyncClient:
         body = b"".join(parts)
         content_type = f"multipart/form-data; boundary={boundary}"
 
-        # trace_t2_ms is the HTTP POST send time — refresh on every attempt
-        # so delayed retries do not report an outdated send timestamp.
+        # trace_t2 is the HTTP POST send timestamp - stamp it right before sending
         trace_t2_ms = int(time.time() * 1000)
 
         headers: dict[str, str] = {"Content-Type": content_type}
@@ -144,7 +144,11 @@ class HttpEventSyncClient:
         trace_t0_ms: int | None = None,
         trace_t1_ms: int | None = None,
     ) -> SyncResult:
-        """Send an event with exponential backoff on retryable failures."""
+        """Send an event with exponential backoff on retryable failures.
+
+        Returns the final SyncResult after all retries are exhausted or the
+        event is delivered/dropped.
+        """
         last_result: SyncResult | None = None
         for attempt in range(self.max_retries):
             result = self.send_event(
