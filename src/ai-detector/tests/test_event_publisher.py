@@ -8,6 +8,7 @@ PostgreSQL.
 from __future__ import annotations
 
 import http.server
+import json
 import threading
 from datetime import UTC, datetime
 from http import HTTPStatus
@@ -19,10 +20,16 @@ from ai_detector.publisher.event_publisher import EventPublisher
 
 
 class _CaptureHandler(http.server.BaseHTTPRequestHandler):
-    """Mock backend handler with a configurable status queue."""
+    """Mock backend handler with a configurable status queue.
+
+    Parses multipart/form-data bodies and captures the parsed event JSON
+    and snapshot bytes so tests can verify the payload matches what was sent.
+    """
 
     status_queue: list[int] = [201]
     captured_events: list[dict[str, Any]] = []
+    captured_snapshots: list[bytes] = []
+    captured_headers: list[dict[str, str]] = []
     lock: threading.Lock = threading.Lock()
 
     def do_POST(self) -> None:
@@ -31,11 +38,36 @@ class _CaptureHandler(http.server.BaseHTTPRequestHandler):
             return
 
         content_length = int(self.headers.get("Content-Length", 0))
-        self.rfile.read(content_length)  # consume body
+        body = self.rfile.read(content_length)
+
+        content_type = self.headers.get("Content-Type", "")
+        if not content_type.startswith("multipart/form-data"):
+            self.send_error(HTTPStatus.BAD_REQUEST, "Expected multipart/form-data")
+            return
+
+        boundary = content_type.split("boundary=")[-1].encode()
+        parts = body.split(b"--" + boundary)
+
+        event_dict: dict | None = None
+        snapshot: bytes | None = None
+        headers: dict[str, str] = {}
+
+        for part in parts:
+            if b'name="event"' in part:
+                _, _, json_part = part.partition(b"\r\n\r\n")
+                event_dict = json.loads(json_part.rstrip(b"\r\n"))
+            elif b'name="snapshot"' in part:
+                _, _, snap_part = part.partition(b"\r\n\r\n")
+                snapshot = snap_part.rstrip(b"\r\n")
 
         with self.lock:
+            headers = {
+                k.lower(): v for k, v in self.headers.items() if k.lower().startswith("x-trace-")
+            }
             status = self.status_queue.pop(0) if self.status_queue else 201
-            self.captured_events.append({"status": status})
+            self.captured_events.append({"status": status, "event": event_dict})
+            self.captured_snapshots.append(snapshot)
+            self.captured_headers.append(dict(headers))
 
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
@@ -53,6 +85,8 @@ def mock_backend(monkeypatch: pytest.MonkeyPatch):
 
     _CaptureHandler.status_queue = [201]
     _CaptureHandler.captured_events.clear()
+    _CaptureHandler.captured_snapshots.clear()
+    _CaptureHandler.captured_headers.clear()
 
     try:
         yield f"http://127.0.0.1:{port}"
@@ -107,7 +141,13 @@ def test_online_201_delivered_and_acked(tmp_path, mock_backend: str) -> None:
     pub.close()
 
     assert len(_CaptureHandler.captured_events) == 1
-    assert _CaptureHandler.captured_events[0]["status"] == 201
+    captured = _CaptureHandler.captured_events[0]
+    assert captured["status"] == 201
+    assert captured["event"] is not None
+    assert captured["event"]["event_id"] == "evt-online-001"
+    assert captured["event"]["event_type"] == "fire"
+    assert len(_CaptureHandler.captured_snapshots) == 1
+    assert _CaptureHandler.captured_snapshots[0] == b"\xff\xd8\xff\xe0fake-jpg"
 
 
 # ---------------------------------------------------------------------------
@@ -134,6 +174,10 @@ def test_200_idempotent_delivered_and_acked(tmp_path, mock_backend: str) -> None
     assert pub.pending_count() == 0
     pub.close()
 
+    assert len(_CaptureHandler.captured_events) == 1
+    assert _CaptureHandler.captured_events[0]["status"] == 200
+    assert _CaptureHandler.captured_events[0]["event"]["event_id"] == "evt-idem-001"
+
 
 # ---------------------------------------------------------------------------
 # Test 3: Non-retryable 400 Bad Request — quarantined/dropped
@@ -158,6 +202,10 @@ def test_400_dropped_not_queued(tmp_path, mock_backend: str) -> None:
     _time.sleep(0.5)
     assert pub.pending_count() == 0
     pub.close()
+
+    assert len(_CaptureHandler.captured_events) == 1
+    assert _CaptureHandler.captured_events[0]["status"] == 400
+    assert _CaptureHandler.captured_events[0]["event"]["event_id"] == "evt-bad-001"
 
 
 # ---------------------------------------------------------------------------
@@ -198,6 +246,14 @@ def test_offline_then_replay_on_restart(tmp_path, mock_backend: str) -> None:
     # Both events delivered (no duplicates)
     statuses = [e["status"] for e in _CaptureHandler.captured_events]
     assert statuses.count(201) == 2
+    captured_ids = [
+        e["event"]["event_id"] for e in _CaptureHandler.captured_events if e.get("event")
+    ]
+    assert "evt-offline-001" in captured_ids
+    assert "evt-offline-002" in captured_ids
+    assert len(_CaptureHandler.captured_snapshots) == 2
+    assert b"\xff\xd8\xff\xe0jpg1" in _CaptureHandler.captured_snapshots
+    assert b"\xff\xd8\xff\xe0jpg2" in _CaptureHandler.captured_snapshots
 
 
 # ---------------------------------------------------------------------------
@@ -224,6 +280,11 @@ def test_missing_snapshot_raises(tmp_path, mock_backend: str) -> None:
 
     # Empty snapshot: backend would reject, but our mock returns 201.
     # The test validates the pipeline accepts the envelope and attempts delivery.
+    assert len(_CaptureHandler.captured_events) == 1
+    assert _CaptureHandler.captured_events[0]["status"] == 201
+    assert _CaptureHandler.captured_events[0]["event"]["event_id"] == "evt-nosnap-001"
+    assert len(_CaptureHandler.captured_snapshots) == 1
+    assert _CaptureHandler.captured_snapshots[0] == b""
 
 
 def test_missing_required_fields_rejected() -> None:

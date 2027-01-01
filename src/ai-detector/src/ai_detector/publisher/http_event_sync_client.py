@@ -78,11 +78,16 @@ class HttpEventSyncClient:
         body = b"".join(parts)
         content_type = f"multipart/form-data; boundary={boundary}"
 
+        # trace_t2_ms is the HTTP POST send time — refresh on every attempt
+        # so delayed retries do not report an outdated send timestamp.
+        trace_t2_ms = int(time.time() * 1000)
+
         headers: dict[str, str] = {"Content-Type": content_type}
         if trace_t0_ms is not None:
             headers["X-Trace-T0"] = str(trace_t0_ms)
         if trace_t1_ms is not None:
             headers["X-Trace-T1"] = str(trace_t1_ms)
+        headers["X-Trace-T2"] = str(trace_t2_ms)
 
         req = urllib.request.Request(  # noqa: S310
             self.events_url,
