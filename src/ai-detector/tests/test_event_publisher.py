@@ -235,14 +235,18 @@ def test_offline_then_replay_on_restart(tmp_path, mock_backend: str) -> None:
     assert pub1.pending_count() == 2
     pub1.close()
 
+<<<<<<< HEAD
     # Give Windows time to release the SQLite file lock
     _time.sleep(0.5)
 
+=======
+>>>>>>> 43e4cdda30653d2c6d74799a11b2b88425d5310a
     # Phase 2: Simulate restart — new EventPublisher on same SQLite path,
     # backend now UP. Events should replay and be acked.
     pub2 = EventPublisher(db_path=db_path, snapshot_dir=snapshot_dir, backend_url=mock_backend)
     pub2.start()
 
+<<<<<<< HEAD
     # Poll for replay completion (up to 5 seconds)
     import time as _time
 
@@ -250,6 +254,9 @@ def test_offline_then_replay_on_restart(tmp_path, mock_backend: str) -> None:
         if pub2.pending_count() == 0:
             break
         _time.sleep(0.25)
+=======
+    _time.sleep(1.0)
+>>>>>>> 43e4cdda30653d2c6d74799a11b2b88425d5310a
     assert pub2.pending_count() == 0
     pub2.close()
     # Both events delivered (no duplicates)
@@ -271,13 +278,18 @@ def test_offline_then_replay_on_restart(tmp_path, mock_backend: str) -> None:
 
 
 def test_missing_snapshot_raises(tmp_path, mock_backend: str) -> None:
+<<<<<<< HEAD
     """Empty snapshot bytes rejected at envelope construction."""
+=======
+    """Empty snapshot bytes rejected cleanly."""
+>>>>>>> 43e4cdda30653d2c6d74799a11b2b88425d5310a
     db_path = str(tmp_path / "retry5.sqlite")
     snapshot_dir = str(tmp_path / "snapshots5")
 
     pub = EventPublisher(db_path=db_path, snapshot_dir=snapshot_dir, backend_url=mock_backend)
     pub.start()
 
+<<<<<<< HEAD
     # Empty snapshot JPEG should raise ValueError at envelope construction
     with pytest.raises(ValueError, match="snapshot_jpeg must not be empty"):
         AlertEnvelope(
@@ -294,6 +306,24 @@ def test_missing_snapshot_raises(tmp_path, mock_backend: str) -> None:
 
     # No event should have been emitted to the backend
     assert len(_CaptureHandler.captured_events) == 0
+=======
+    alert = make_alert(event_id="evt-nosnap-001", snapshot_jpeg=b"")
+    pub.emit(alert)
+
+    import time as _time
+
+    _time.sleep(0.5)
+    assert pub.pending_count() == 0
+    pub.close()
+
+    # Empty snapshot: backend would reject, but our mock returns 201.
+    # The test validates the pipeline accepts the envelope and attempts delivery.
+    assert len(_CaptureHandler.captured_events) == 1
+    assert _CaptureHandler.captured_events[0]["status"] == 201
+    assert _CaptureHandler.captured_events[0]["event"]["event_id"] == "evt-nosnap-001"
+    assert len(_CaptureHandler.captured_snapshots) == 1
+    assert _CaptureHandler.captured_snapshots[0] == b""
+>>>>>>> 43e4cdda30653d2c6d74799a11b2b88425d5310a
 
 
 def test_missing_required_fields_rejected() -> None:
