@@ -1,0 +1,153 @@
+@startuml rules-engine
+
+!define INTERFACE_COLOR #E8F5E9
+!define SERVICE_COLOR #F3E5F5
+!define ENTITY_COLOR #E3F2FD
+!define ENUM_COLOR #E0F7FA
+!define ADAPTER_COLOR #FFE0B2
+
+top to bottom direction
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam classAttributeIconSize 0
+skinparam nodesep 45
+skinparam ranksep 45
+skinparam packagePadding 14
+skinparam class {
+    BackgroundColor<<interface>> INTERFACE_COLOR
+    BackgroundColor<<service>> SERVICE_COLOR
+    BackgroundColor<<entity>> ENTITY_COLOR
+    BackgroundColor<<enum>> ENUM_COLOR
+    BackgroundColor<<adapter>> ADAPTER_COLOR
+}
+
+package "Rules Engine Component" {
+
+    ' Registry & Config Envelope (rules/base.py)
+    class RuleConfig <<entity>> {
+        +rule_id: str
+        +service_type: str
+        +zone_id: str
+        +parameters: Mapping<str, object>
+        +from_dict(data): RuleConfig
+    }
+
+    class RuleRegistry <<service>> {
+        -factories: Dict<str, RuleFactory>
+        +registered_types: Tuple<str, ...>
+        +register(service_type, factory): None
+        +build(config: RuleConfig): IRuleEvaluator
+        +build_all(configs, cooldown_tracker): List<IRuleEvaluator>
+    }
+
+    ' Provided Main Contract & DTOs (rules/base.py)
+    class AlertEvent <<entity>> {
+        +event_id: str
+        +event_type: str
+        +timestamp_utc: datetime
+        +camera_id: str
+        +zone_id: str
+        +source: str
+        +snapshot_ref: str
+        +snapshot_jpeg: bytes
+        +rule_id: str
+        +to_event_dict(): Dict<str, str>
+    }
+
+    abstract class IRuleEvaluator <<interface>> {
+        +{abstract} rule_id: str
+        +{abstract} service_type: str
+        +{abstract} zone_id: str
+        +{abstract} evaluate(packet, detections, zone): AlertEvent | None
+        +{abstract} reset(): None
+    }
+
+    class ZoneConfig <<entity>> {
+        +zone_id: str
+        +camera_id: str
+        +name: str
+        +roi_polygon: Tuple<Point2D, ...>
+        +is_restricted: bool
+        +from_dict(data): ZoneConfig
+    }
+
+    class ZoneCooldownTracker <<service>> {
+        -last_alert: Dict<Key, datetime>
+        +is_in_cooldown(cam, zone, type, ts, sec): bool
+        +record_alert(cam, zone, type, ts): None
+        +clear(zone_id, service_type): None
+    }
+
+    ' ==================== PLUGGABLE FIRE RULE ====================
+    package "Fire Rule Evaluator" {
+
+        class FireRule <<adapter>> {
+            -params: FireRuleParams
+            -window: deque<bool>
+            -cooldown_tracker: ZoneCooldownTracker
+            +from_config(config): FireRule
+            +evaluate(packet, detections, zone): AlertEvent | None
+            +reset(): None
+        }
+
+        class FireRuleParams <<entity>> {
+            +confidence: float
+            +smoke_policy: SmokePolicy
+            +smoke_confidence: float
+            +debounce: DebounceConfig
+            +cooldown_sec: int
+            +from_dict(data): FireRuleParams
+        }
+
+        class DebounceConfig <<entity>> {
+            +n: int
+            +m: int
+            +from_dict(data): DebounceConfig
+        }
+
+        enum SmokePolicy <<enum>> {
+            IGNORE
+            CORROBORATE_ONLY
+            SEPARATE_THRESHOLD
+        }
+
+        FireRule -down-> FireRuleParams : configured by
+        FireRuleParams -down-> DebounceConfig : debounce
+        FireRuleParams -down-> SmokePolicy : policy
+    }
+
+    ' ==================== GEOMETRY & 1-JPEG SNAPSHOT ====================
+    package "ROI Geometry & 1-JPEG Snapshot" {
+
+        class "snapshot (rules/snapshot.py)" as SnapshotEncoder <<service>> {
+            +encode_annotated_snapshot(frame, detections, roi): bytes
+        }
+
+        class "geometry (rules/geometry.py)" as GeometryHelper <<service>> {
+            +normalized_polygon_to_pixels(roi, w, h): NDArray
+            +bbox_intersects_polygon(bbox, polygon_px): bool
+            +boxes_are_nearby(bbox_a, bbox_b, ratio): bool
+        }
+
+        SnapshotEncoder -down..> GeometryHelper : scales ROI
+    }
+
+    ' Top & Center Relationships
+    RuleRegistry -left..> RuleConfig : builds from
+    RuleRegistry -down..> IRuleEvaluator : instantiates
+    RuleRegistry -down..> ZoneCooldownTracker : shares
+
+    IRuleEvaluator -left..> AlertEvent : emits
+    IRuleEvaluator -right..> ZoneConfig : evaluates with
+    IRuleEvaluator <|-down- FireRule : implements
+
+    ' Left-column alignment & FireRule collaborations
+    AlertEvent -[hidden]down- ZoneCooldownTracker
+    ZoneCooldownTracker -[hidden]down- SnapshotEncoder
+
+    FireRule -left-> ZoneCooldownTracker : tracks cooldown
+    FireRule -down..> SnapshotEncoder : 1-JPEG capture
+    FireRule -down..> GeometryHelper : ROI & proximity
+}
+
+@enduml
