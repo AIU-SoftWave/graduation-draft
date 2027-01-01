@@ -7,13 +7,12 @@ from typing import Any
 
 import cv2
 import numpy as np
-from numpy.typing import NDArray
-
 from ai_detector.detector.base import (
     Detection,
-    FireDetector,
+    IObjectDetector,
     ModelMetadata,
 )
+from numpy.typing import NDArray
 
 FORBIDDEN_PROVENANCE_TOKENS: tuple[str, ...] = ("obj365", "obj2coco")
 
@@ -29,8 +28,8 @@ def validate_checkpoint_provenance(checkpoint_ref: str | Path) -> None:
             )
 
 
-class DetrFireDetector(FireDetector):
-    """Research wrapper for PyTorch D-FINE / DEIM-D-FINE-S models implementing FireDetector.
+class DetrDetector(IObjectDetector):
+    """Research wrapper for PyTorch D-FINE / DEIM-D-FINE-S models implementing IObjectDetector.
 
     Prefer :meth:`from_pretrained` so checkpoint provenance is validated before loading weights.
     Direct ``__init__`` is reserved for research wrappers and unit tests with pre-built modules.
@@ -46,14 +45,14 @@ class DetrFireDetector(FireDetector):
         half: bool = True,
         input_size: tuple[int, int] = (640, 640),
         class_names: dict[int, str] | None = None,
-    ) -> DetrFireDetector:
+    ) -> DetrDetector:
         """Validate COCO-only provenance before loading a Hugging Face D-FINE checkpoint."""
         validate_checkpoint_provenance(checkpoint_ref)
         try:
             from transformers import AutoImageProcessor, DFineForObjectDetection
         except ImportError as exc:
             raise ImportError(
-                "transformers is required for DetrFireDetector.from_pretrained(). "
+                "transformers is required for DetrDetector.from_pretrained(). "
                 "Install with `uv sync --extra research`."
             ) from exc
         image_processor = AutoImageProcessor.from_pretrained(str(checkpoint_ref))
@@ -89,7 +88,7 @@ class DetrFireDetector(FireDetector):
             import torch
         except ImportError as exc:
             raise ImportError(
-                "torch is required for DetrFireDetector. Install with `uv sync --extra research`."
+                "torch is required for DetrDetector. Install with `uv sync --extra research`."
             ) from exc
 
         self._torch = torch

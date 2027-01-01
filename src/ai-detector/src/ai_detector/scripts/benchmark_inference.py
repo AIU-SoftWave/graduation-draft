@@ -1,4 +1,4 @@
-"""Benchmark FireDetector latency (p50/p95 ms, FPS) and peak VRAM/RAM."""
+"""Benchmark IObjectDetector latency (p50/p95 ms, FPS) and peak VRAM/RAM."""
 
 from __future__ import annotations
 
@@ -15,9 +15,8 @@ from typing import Literal
 import numpy as np
 import psutil
 
-from ai_detector.detector.base import FireDetector
-from ai_detector.detector.onnx_detector import OnnxFireDetector
-from ai_detector.detector.ultralytics_detector import UltralyticsFireDetector
+from ai_detector.detector.base import IObjectDetector
+from ai_detector.detector.onnx_detector import OnnxDetector
 
 BackendChoice = Literal["onnx_cuda", "onnx_cpu", "pytorch_fp16", "pytorch_cpu"]
 
@@ -129,7 +128,7 @@ def _reset_torch_peak_vram() -> None:
 
 
 def benchmark_detector(
-    detector: FireDetector,
+    detector: IObjectDetector,
     *,
     model_name: str,
     backend_label: str,
@@ -137,7 +136,7 @@ def benchmark_detector(
     timed_runs: int = 100,
     frame_shape: tuple[int, int] = (720, 1280),
 ) -> BenchmarkRow:
-    """Run deterministic latency & high-water memory profiling on a loaded FireDetector.
+    """Run deterministic latency & high-water memory profiling on a loaded IObjectDetector.
 
     Records ``peak_vram_mb`` as the maximum of PyTorch's CUDA allocator high-water mark
     (when active) and in-loop ``nvidia-smi`` GPU memory samples, and ``peak_rss_mb``
@@ -210,15 +209,17 @@ def append_benchmark_csv(csv_path: Path, row: BenchmarkRow) -> None:
         writer.writerow(asdict(row))
 
 
-def _build_detector(model_path: Path, backend: BackendChoice, imgsz: int) -> FireDetector:
+def _build_detector(model_path: Path, backend: BackendChoice, imgsz: int) -> IObjectDetector:
     size = (imgsz, imgsz)
     if backend == "onnx_cuda":
-        return OnnxFireDetector(model_path, input_size=size, prefer_cuda=True)
+        return OnnxDetector(model_path, input_size=size, prefer_cuda=True)
     if backend == "onnx_cpu":
-        return OnnxFireDetector(model_path, input_size=size, prefer_cuda=False)
+        return OnnxDetector(model_path, input_size=size, prefer_cuda=False)
+    from experiments.detectors.ultralytics_detector import UltralyticsDetector
+
     if backend == "pytorch_fp16":
-        return UltralyticsFireDetector(model_path, device="cuda:0", half=True, input_size=size)
-    return UltralyticsFireDetector(model_path, device="cpu", half=False, input_size=size)
+        return UltralyticsDetector(model_path, device="cuda:0", half=True, input_size=size)
+    return UltralyticsDetector(model_path, device="cpu", half=False, input_size=size)
 
 
 def _resolve_cli_path(path: Path) -> Path:
@@ -230,7 +231,7 @@ def _resolve_cli_path(path: Path) -> Path:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Benchmark FireDetector latency and VRAM/RAM.")
+    parser = argparse.ArgumentParser(description="Benchmark IObjectDetector latency and VRAM/RAM.")
     parser.add_argument("--model", type=Path, required=True, help="Path to .onnx or .pt weights.")
     parser.add_argument("--name", type=str, required=True, help="Model name for the CSV row.")
     parser.add_argument(

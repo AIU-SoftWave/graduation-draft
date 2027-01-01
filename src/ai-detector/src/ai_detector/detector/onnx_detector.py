@@ -1,4 +1,4 @@
-"""Production ONNX Runtime FireDetector adapter (CUDA FP16 + CPU fallback, MIT)."""
+"""Production ONNX Runtime IObjectDetector adapter (CUDA FP16 + CPU fallback, MIT)."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from numpy.typing import NDArray
 from ai_detector.detector.base import (
     CANONICAL_CLASS_NAMES,
     Detection,
-    FireDetector,
+    IObjectDetector,
     ModelMetadata,
 )
 
@@ -63,7 +63,7 @@ def _clip_box(
     return (cx1, cy1, cx2, cy2)
 
 
-class OnnxFireDetector(FireDetector):
+class OnnxDetector(IObjectDetector):
     """ONNX Runtime detector supporting CUDAExecutionProvider with CPU fallback."""
 
     def __init__(
@@ -82,7 +82,7 @@ class OnnxFireDetector(FireDetector):
             import onnxruntime as ort
         except ImportError as exc:
             raise ImportError(
-                "onnxruntime is required for OnnxFireDetector. "
+                "onnxruntime is required for OnnxDetector. "
                 "Install with `uv sync --extra onnx-gpu` or `--extra onnx-cpu`."
             ) from exc
 
