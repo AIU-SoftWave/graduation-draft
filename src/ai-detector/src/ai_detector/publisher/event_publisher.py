@@ -2,13 +2,10 @@
 
 Implements IAlertEmit. Orchestrates the SQLite retry buffer and HTTP sync
 client to deliver safety events to the backend with offline-safe buffering.
-<<<<<<< HEAD
 
 Write-ahead durability: events are persisted to SQLite BEFORE dispatch.
 If the backend is unreachable, the event survives in SQLite and is
 replayed on the background thread or after a restart.
-=======
->>>>>>> 43e4cdda30653d2c6d74799a11b2b88425d5310a
 """
 
 from __future__ import annotations
@@ -26,16 +23,9 @@ from .sqlite_alert_buffer import SqliteAlertBuffer
 class EventPublisher(IAlertEmit):
     """Event publisher with offline-safe retry buffering.
 
-<<<<<<< HEAD
     Accepts AlertEnvelope objects from the pipeline, persists them to the
     SQLite buffer first, then attempts immediate delivery to the backend.
     On failure, the event stays queued for background replay.
-=======
-    Accepts AlertEnvelope objects from the pipeline, attempts immediate
-    delivery to the backend, and falls back to persistent SQLite storage
-    on failure. A background replay thread retries pending events until
-    connectivity is restored.
->>>>>>> 43e4cdda30653d2c6d74799a11b2b88425d5310a
     """
 
     def __init__(
@@ -67,7 +57,6 @@ class EventPublisher(IAlertEmit):
     ) -> None:
         """Accept a new detection event from the pipeline.
 
-<<<<<<< HEAD
         Persists to SQLite first (write-ahead durability), then attempts
         immediate delivery to the backend. On any retryable failure, the
         event stays queued for background replay. A 400 (invalid payload)
@@ -76,12 +65,6 @@ class EventPublisher(IAlertEmit):
         # Persist first (write-ahead durability), then dispatch.
         self.buffer.enqueue(alert)
 
-=======
-        Attempts immediate delivery to the backend. On any retryable
-        failure, persists the event + JPEG snapshot to SQLite for later
-        replay. A 400 (invalid payload) is dropped without queuing.
-        """
->>>>>>> 43e4cdda30653d2c6d74799a11b2b88425d5310a
         event_dict = alert.to_dict()
         snapshot_bytes = alert.snapshot_jpeg
 
@@ -93,24 +76,13 @@ class EventPublisher(IAlertEmit):
         )
 
         if result.delivered or result.dropped:
-<<<<<<< HEAD
             self.buffer.mark_delivered(alert.event_id)
-=======
->>>>>>> 43e4cdda30653d2c6d74799a11b2b88425d5310a
             if result.delivered and self._on_event_delivered is not None:
                 self._on_event_delivered(alert.event_id)
             return
 
-<<<<<<< HEAD
         # Retryable failure — event stays in SQLite buffer for replay.
-        # Don't increment attempts here; leave next_retry_ms as set by enqueue
-        # (now) so replay_pending() picks it up immediately on the next cycle.
-        # Backoff is applied in replay_pending() via increment_attempts().
-        pass
-=======
-        # Retryable failure — persist to SQLite + disk for replay
-        self.buffer.enqueue(alert)
->>>>>>> 43e4cdda30653d2c6d74799a11b2b88425d5310a
+        self.buffer.increment_attempts(alert.event_id, result.error or "retryable failure")
 
     def pending_count(self) -> int:
         """Return the number of events currently waiting in the retry queue."""
@@ -154,12 +126,9 @@ class EventPublisher(IAlertEmit):
         """Replay all events currently in the SQLite queue.
 
         Returns a summary dict: {"delivered": N, "dropped": N, "remaining": N}.
-<<<<<<< HEAD
         Events delivered (201/200/409) are acknowledged (deleted). Events dropped
         (400) are also acknowledged. Events still failing remain queued with
         incremented attempt count and backoff.
-=======
->>>>>>> 43e4cdda30653d2c6d74799a11b2b88425d5310a
         """
         pending = self.buffer.peek_pending()
         summary = {"delivered": 0, "dropped": 0, "remaining": 0}
@@ -197,27 +166,7 @@ class EventPublisher(IAlertEmit):
                 summary["dropped"] += 1
             else:
                 # Still retryable — increment attempts, keep row in queue
-<<<<<<< HEAD
                 self.buffer.increment_attempts(event_id, result.error or "retryable failure")
                 summary["remaining"] += 1
 
         return summary
-=======
-                self._increment_attempts(event_id, result.error or "retryable failure")
-                summary["remaining"] += 1
-
-        return summary
-
-    def _increment_attempts(self, event_id: str, error: str) -> None:
-        """Increment attempts counter for a retryable failure without deleting."""
-        with self.buffer._lock:
-            self.buffer._conn.execute(
-                """
-                UPDATE pending_events
-                SET attempts = attempts + 1, last_error = ?
-                WHERE event_id = ?
-                """,
-                (error, event_id),
-            )
-            self.buffer._conn.commit()
->>>>>>> 43e4cdda30653d2c6d74799a11b2b88425d5310a

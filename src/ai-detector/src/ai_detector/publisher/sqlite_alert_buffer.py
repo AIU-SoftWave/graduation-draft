@@ -12,18 +12,12 @@ import sqlite3
 import threading
 import time
 from pathlib import Path
-<<<<<<< HEAD
 from typing import Final
 
 from .alert_envelope import AlertEnvelope
 
 _RETRY_BACKOFF_BASE_MS: Final[int] = 1000
 
-=======
-
-from .alert_envelope import AlertEnvelope
-
->>>>>>> 43e4cdda30653d2c6d74799a11b2b88425d5310a
 
 class SqliteAlertBuffer:
     """SQLite-backed alert buffer with JPEG snapshots stored on disk.
@@ -33,17 +27,13 @@ class SqliteAlertBuffer:
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             event_id TEXT NOT NULL UNIQUE,
             event_json TEXT NOT NULL,
-            snapshot_path TEXT NOT NULL,   -- path to JPEG file on disk
+            snapshot_path TEXT NOT NULL,
             trace_t0_ms INTEGER,
             trace_t1_ms INTEGER,
             created_at REAL NOT NULL,
             attempts INTEGER NOT NULL DEFAULT 0,
-<<<<<<< HEAD
             last_error TEXT,
-            next_retry_ms REAL NOT NULL,   -- next retry timestamp (ms since epoch)
-=======
-            last_error TEXT
->>>>>>> 43e4cdda30653d2c6d74799a11b2b88425d5310a
+            next_retry_ms REAL NOT NULL   -- next retry timestamp (ms since epoch)
         )
     """
 
@@ -70,12 +60,8 @@ class SqliteAlertBuffer:
                     trace_t1_ms INTEGER,
                     created_at REAL NOT NULL,
                     attempts INTEGER NOT NULL DEFAULT 0,
-<<<<<<< HEAD
                     last_error TEXT,
                     next_retry_ms REAL NOT NULL
-=======
-                    last_error TEXT
->>>>>>> 43e4cdda30653d2c6d74799a11b2b88425d5310a
                 )
                 """
             )
@@ -98,32 +84,24 @@ class SqliteAlertBuffer:
             "trace_t0_ms": alert.trace_t0_ms,
             "trace_t1_ms": alert.trace_t1_ms,
             "created_at": time.time(),
-<<<<<<< HEAD
+            "attempts": 0,
+            "last_error": None,
             "next_retry_ms": time.time() * 1000,
-=======
->>>>>>> 43e4cdda30653d2c6d74799a11b2b88425d5310a
         }
         with self._lock:
             self._conn.execute(
                 """
                 INSERT OR REPLACE INTO pending_events
                     (event_id, event_json, snapshot_path, trace_t0_ms,
-<<<<<<< HEAD
                      trace_t1_ms, created_at, attempts, last_error, next_retry_ms)
                 VALUES (:event_id, :event_json, :snapshot_path,
-                        :trace_t0_ms, :trace_t1_ms, :created_at, 0, NULL,
-                        :next_retry_ms)
-=======
-                     trace_t1_ms, created_at, attempts, last_error)
-                VALUES (:event_id, :event_json, :snapshot_path,
-                        :trace_t0_ms, :trace_t1_ms, :created_at, 0, NULL)
->>>>>>> 43e4cdda30653d2c6d74799a11b2b88425d5310a
+                        :trace_t0_ms, :trace_t1_ms, :created_at, :attempts,
+                        :last_error, :next_retry_ms)
                 """,
                 payload,
             )
             self._conn.commit()
 
-<<<<<<< HEAD
     def peek_pending(self, limit: int = 100, now_ms: float | None = None) -> list[dict]:
         """Return pending events ordered by id ASC (strict FIFO).
 
@@ -131,15 +109,10 @@ class SqliteAlertBuffer:
         avoiding head-of-line starvation on repeatedly failing rows.
         """
         now_ms = now_ms or time.time() * 1000
-=======
-    def peek_pending(self, limit: int = 100) -> list[dict]:
-        """Return pending events ordered by creation time (oldest first)."""
->>>>>>> 43e4cdda30653d2c6d74799a11b2b88425d5310a
         with self._lock:
             cur = self._conn.execute(
                 """
                 SELECT id, event_id, event_json, snapshot_path, trace_t0_ms,
-<<<<<<< HEAD
                        trace_t1_ms, created_at, attempts, last_error, next_retry_ms
                 FROM pending_events
                 WHERE next_retry_ms <= ?
@@ -147,14 +120,6 @@ class SqliteAlertBuffer:
                 LIMIT ?
                 """,
                 (now_ms, limit),
-=======
-                       trace_t1_ms, created_at, attempts, last_error
-                FROM pending_events
-                ORDER BY created_at ASC, id ASC
-                LIMIT ?
-                """,
-                (limit,),
->>>>>>> 43e4cdda30653d2c6d74799a11b2b88425d5310a
             )
             return [dict(row) for row in cur.fetchall()]
 
@@ -192,7 +157,6 @@ class SqliteAlertBuffer:
                 )
                 self._conn.commit()
 
-<<<<<<< HEAD
     def increment_attempts(self, event_id: str, error: str) -> None:
         """Increment attempts counter and schedule next retry with backoff.
 
@@ -219,8 +183,6 @@ class SqliteAlertBuffer:
             )
             self._conn.commit()
 
-=======
->>>>>>> 43e4cdda30653d2c6d74799a11b2b88425d5310a
     def pending_count(self) -> int:
         """Return the number of events waiting in the queue."""
         with self._lock:
