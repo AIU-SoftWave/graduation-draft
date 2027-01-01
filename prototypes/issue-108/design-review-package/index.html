@@ -1,0 +1,3516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Issue #108 Design Review Package — a side-by-side review of Fire Alert Feed alternatives A, B and C.">
+  <title>Issue #108 — Fire Alert Feed Design Review</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2314181c'/%3E%3Cpath d='M12 4c1.5 3 4.5 4.4 4.5 8.2A4.5 4.5 0 0 1 12 16.7a4.5 4.5 0 0 1-4.5-4.5c0-1.6.7-3 1.8-4.1.2 1.4.7 2.5 1.8 3.2.1-2.7.7-4.5.9-7.3Z' fill='%23e8703a'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f3efe7;
+      --paper-2: #eae4d9;
+      --surface: #fffdf9;
+      --surface-2: #f8f4ec;
+      --ink: #14181c;
+      --ink-2: #2c3339;
+      --muted: #566066;
+      --line: #cec6b8;
+      --line-soft: #e2dbcf;
+      --line-strong: #a89f90;
+      --accent: #b23a1f;
+      --accent-deep: #8a2a15;
+      --accent-soft: #f4ddd4;
+      --accent-pale: #fbf0eb;
+      --good-ink: #1c5a47;
+      --good-bg: #e4efe9;
+      --good-line: #a9c9bd;
+      --warn-ink: #75480a;
+      --warn-bg: #f8ecd2;
+      --warn-line: #dec58d;
+      --info-ink: #2b5373;
+      --info-bg: #e7eef4;
+      --info-line: #b3c5d3;
+      --focus: #155e8a;
+      --cover: #11161a;
+      --cover-soft: #f6f0e5;
+      --a: #18252f;
+      --a-soft: #e7ebee;
+      --a-line: #bcc6cd;
+      --b: #a83d18;
+      --b-soft: #f5e1d7;
+      --b-line: #dbb6a3;
+      --c: #3d5b70;
+      --c-soft: #e3ebf1;
+      --c-line: #b8c8d4;
+      --sans: "Inter", "Segoe UI", "Helvetica Neue", "Liberation Sans", Arial, sans-serif;
+      --serif: "Iowan Old Style", "Palatino Linotype", "Liberation Serif", Georgia, "Times New Roman", serif;
+      --mono: "JetBrains Mono", "DejaVu Sans Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --topbar-h: 52px;
+      --navbar-h: 64px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    html {
+      background: var(--paper);
+      min-width: 320px;
+    }
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    button {
+      font: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    img {
+      max-width: 100%;
+    }
+
+    p, h1, h2, h3, h4, figure, ul, ol, dl, dd {
+      margin-top: 0;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 100;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      transform: translateY(-200%);
+      transition: transform 0.15s ease;
+    }
+
+    .skip-link:focus {
+      transform: translateY(0);
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    /* ---------- Deck shell ---------- */
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .topbar {
+      position: relative;
+      z-index: 20;
+      flex: none;
+      background: rgba(243, 239, 231, 0.95);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(10px);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: var(--topbar-h);
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 clamp(14px, 3vw, 40px);
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      flex: none;
+      border-radius: 6px;
+      background: var(--ink);
+      color: #ffb07d;
+    }
+
+    .brand-mark svg {
+      display: block;
+      width: 14px;
+      height: 14px;
+    }
+
+    .brand-sep {
+      color: var(--line-strong);
+      font-weight: 500;
+    }
+
+    .topbar-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: none;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .predecision-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border: 1px solid var(--warn-line);
+      border-radius: 999px;
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      font-size: 9.5px;
+      font-weight: 700;
+    }
+
+    .predecision-chip::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .progress-track {
+      height: 2px;
+      background: rgba(20, 24, 28, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      display: block;
+      width: 6.6667%;
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.28s ease;
+    }
+
+    .stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: block;
+      overflow-x: hidden;
+      overflow-y: auto;
+      background: var(--paper);
+      scrollbar-width: thin;
+      scrollbar-color: #b8b0a2 transparent;
+    }
+
+    .slide[hidden] {
+      display: none;
+    }
+
+    .slide.is-active {
+      animation: slide-enter 0.3s ease both;
+    }
+
+    @keyframes slide-enter {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-inner {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 1280px;
+      min-height: 100%;
+      margin: 0 auto;
+      padding: clamp(14px, 2.1vh, 24px) clamp(18px, 3.2vw, 44px) 8px;
+    }
+
+    .slide-head {
+      flex: none;
+      margin-bottom: clamp(10px, 1.6vh, 18px);
+    }
+
+    .slide-kicker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 18px;
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      line-height: 1.4;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .kicker-index {
+      color: var(--accent);
+    }
+
+    .kicker-rule {
+      width: 24px;
+      height: 1px;
+      background: var(--line-strong);
+    }
+
+    .slide-head h2 {
+      margin: 6px 0 0;
+      max-width: 30ch;
+      font-size: clamp(26px, 3vw, 42px);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.04;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+
+    .slide-lede {
+      max-width: 82ch;
+      margin: 8px 0 0;
+      color: var(--ink-2);
+      font-size: clamp(13px, 1.12vw, 15.5px);
+      line-height: 1.46;
+      text-wrap: pretty;
+    }
+
+    .slide-body {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .slide-foot {
+      display: flex;
+      flex: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: clamp(8px, 1.4vh, 14px);
+      padding-top: 8px;
+      border-top: 1px solid var(--line-soft);
+      font-family: var(--mono);
+      font-size: 8.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      line-height: 1.4;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .slide-foot span:last-child {
+      text-align: right;
+    }
+
+    /* ---------- Shared components ---------- */
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      box-shadow: 0 10px 26px rgba(20, 24, 28, 0.05), 0 1px 2px rgba(20, 24, 28, 0.04);
+    }
+
+    .panel--pad {
+      padding: 16px 18px;
+    }
+
+    .mini-label {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      line-height: 1.4;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .panel-title {
+      margin: 4px 0 10px;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      color: var(--ink);
+    }
+
+    .alt-letter {
+      display: inline-grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      flex: none;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .is-a { --alt: var(--a); --alt-soft: var(--a-soft); --alt-line: var(--a-line); }
+    .is-b { --alt: var(--b); --alt-soft: var(--b-soft); --alt-line: var(--b-line); }
+    .is-c { --alt: var(--c); --alt-soft: var(--c-soft); --alt-line: var(--c-line); }
+
+    .is-a .alt-letter { background: var(--a); color: #fff; }
+    .is-b .alt-letter { background: var(--b); color: #fff; }
+    .is-c .alt-letter { background: var(--c); color: #fff; }
+
+    .alt-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+    }
+
+    .alt-tag .alt-letter {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      font-size: 10px;
+    }
+
+    code {
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: rgba(20, 24, 28, 0.07);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 0.9em;
+    }
+
+    .note-box {
+      padding: 10px 12px;
+      border: 1px solid var(--info-line);
+      border-radius: 10px;
+      background: var(--info-bg);
+      color: var(--info-ink);
+      font-size: 11.5px;
+      line-height: 1.46;
+    }
+
+    .note-box strong {
+      color: #1c3d56;
+      font-weight: 700;
+    }
+
+    .status-callout {
+      padding: 10px 12px;
+      border: 1px solid var(--warn-line);
+      border-left-width: 3px;
+      border-radius: 10px;
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      font-size: 11.5px;
+      line-height: 1.46;
+    }
+
+    .status-callout strong {
+      font-weight: 800;
+    }
+
+    .callout {
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.42;
+    }
+
+    .callout--b {
+      border-color: var(--warn-line);
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      font-weight: 600;
+    }
+    /* ---------- Cover ---------- */
+
+    .slide--cover {
+      background: var(--cover);
+      color: var(--cover-soft);
+    }
+
+    .slide--cover::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 88px 88px;
+      -webkit-mask-image: radial-gradient(circle at 74% 40%, #000 0%, transparent 72%);
+      mask-image: radial-gradient(circle at 74% 40%, #000 0%, transparent 72%);
+      pointer-events: none;
+    }
+
+    .slide--cover::after {
+      content: "";
+      position: absolute;
+      top: -190px;
+      right: -150px;
+      width: 560px;
+      height: 560px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(242, 140, 92, 0.2), transparent 68%);
+      pointer-events: none;
+    }
+
+    .slide-inner--cover {
+      position: relative;
+      z-index: 1;
+      justify-content: space-between;
+      max-width: 1360px;
+      padding: clamp(18px, 2.8vh, 34px) clamp(18px, 3.8vw, 54px) clamp(16px, 2.4vh, 26px);
+      gap: clamp(12px, 2.2vh, 20px);
+    }
+
+    .cover-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 11px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      line-height: 1.4;
+      text-transform: uppercase;
+      color: #b8c0bf;
+    }
+
+    .cover-flag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #f4efe5;
+    }
+
+    .cover-flag::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #f28c5c;
+      box-shadow: 0 0 0 4px rgba(242, 140, 92, 0.15);
+    }
+
+    .cover-main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      align-items: center;
+      gap: clamp(22px, 4vw, 56px);
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    .cover-copy {
+      min-width: 0;
+    }
+
+    .cover-eyebrow {
+      margin: 0 0 12px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      line-height: 1.4;
+      text-transform: uppercase;
+      color: #f2a17a;
+    }
+
+    .cover-copy h1 {
+      margin: 0;
+      font-family: var(--sans);
+      font-size: clamp(48px, 6.2vw, 92px);
+      font-weight: 800;
+      letter-spacing: -0.06em;
+      line-height: 0.9;
+      color: #fffaf0;
+    }
+
+    .cover-copy h1 span {
+      display: block;
+    }
+
+    .cover-copy h1 em {
+      display: inline-block;
+      margin-left: 0.02em;
+      font-family: var(--serif);
+      font-size: 0.94em;
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: -0.04em;
+      color: #f2c3a6;
+    }
+
+    .cover-thesis {
+      max-width: 50ch;
+      margin: clamp(14px, 2.1vh, 22px) 0 0;
+      font-family: var(--serif);
+      font-size: clamp(17px, 1.55vw, 23px);
+      font-style: italic;
+      font-weight: 400;
+      line-height: 1.28;
+      color: #e9e2d5;
+      text-wrap: pretty;
+    }
+
+    .cover-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: clamp(14px, 2.2vh, 24px);
+    }
+
+    .cover-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      line-height: 1.4;
+      text-transform: uppercase;
+      color: #e7e0d3;
+    }
+
+    .cover-tag--warn {
+      border-color: rgba(242, 190, 120, 0.42);
+      background: rgba(242, 190, 120, 0.11);
+      color: #f4d29f;
+    }
+
+    .cover-stack {
+      position: relative;
+      width: 100%;
+      height: clamp(320px, 50vh, 442px);
+      min-width: 0;
+    }
+
+    .cover-tile {
+      position: absolute;
+      margin: 0;
+      padding: 7px 7px 8px;
+      border-radius: 10px;
+      border-top: 4px solid var(--tile-color, #18252f);
+      background: #f7f2e8;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45), 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    .cover-tile img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      object-position: top center;
+      border-radius: 5px;
+      border: 1px solid rgba(15, 20, 24, 0.14);
+    }
+
+    .cover-tile figcaption {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 2px 0;
+      font-family: var(--mono);
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      line-height: 1.25;
+      text-transform: uppercase;
+      color: #1a2024;
+    }
+
+    .cover-tile .tile-letter {
+      display: inline-grid;
+      place-items: center;
+      width: 18px;
+      height: 18px;
+      flex: none;
+      border-radius: 5px;
+      background: var(--tile-color, #18252f);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .cover-tile--a { --tile-color: var(--a); top: 0; left: 3%; z-index: 1; width: 62%; transform: rotate(-1.8deg); }
+    .cover-tile--b { --tile-color: var(--b); top: 26%; right: 1%; z-index: 2; width: 63%; transform: rotate(1.5deg); }
+    .cover-tile--c { --tile-color: var(--c); top: 52%; left: 6%; z-index: 3; width: 61%; transform: rotate(-0.9deg); }
+
+    .cover-bottom {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 26px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .cover-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      max-width: 74ch;
+      margin: 0;
+      font-size: 11.5px;
+      line-height: 1.48;
+      color: #c4ccca;
+    }
+
+    .cover-note svg {
+      flex: none;
+      width: 15px;
+      height: 15px;
+      margin-top: 2px;
+      color: #f2a17a;
+    }
+
+    .cover-note strong {
+      color: #f4efe5;
+      font-weight: 600;
+    }
+
+    .cover-meta {
+      flex: none;
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      line-height: 1.55;
+      text-transform: uppercase;
+      text-align: right;
+      color: #aeb6b4;
+      white-space: nowrap;
+    }
+
+    /* ---------- Frame / scope slides ---------- */
+
+    .frame-grid {
+      display: grid;
+      grid-template-columns: 1.06fr 0.94fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .panel-stack {
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+
+    .check-list {
+      display: grid;
+      gap: 9px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .check-list li {
+      display: flex;
+      gap: 9px;
+      font-size: 12.5px;
+      line-height: 1.42;
+      color: var(--ink-2);
+    }
+
+    .check-list li::before {
+      content: "✓";
+      flex: none;
+      margin-top: 1px;
+      color: var(--good-ink);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .check-list strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .proposal-list {
+      display: grid;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .proposal-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border: 1px solid var(--line-soft);
+      border-radius: 10px;
+      background: var(--surface-2);
+    }
+
+    .proposal-row .alt-letter {
+      width: 27px;
+      height: 27px;
+      border-radius: 7px;
+      font-size: 12px;
+    }
+
+    .proposal-row strong {
+      display: block;
+      font-size: 12.5px;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    .proposal-row span {
+      display: block;
+      font-size: 10.5px;
+      line-height: 1.35;
+      color: var(--muted);
+    }
+
+    .scope-grid {
+      display: grid;
+      grid-template-columns: 0.94fr 1.06fr;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .scope-list {
+      margin: 8px 0 0;
+      padding-left: 16px;
+      display: grid;
+      gap: 6px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--ink-2);
+    }
+
+    .scope-list li::marker {
+      color: var(--good-ink);
+    }
+
+    .scope-list strong {
+      color: var(--ink);
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 9px;
+    }
+
+    .tag-stop {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 9px;
+      border: 1px solid #e3c1b7;
+      border-radius: 999px;
+      background: var(--accent-pale);
+      color: #7b2c1b;
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .audit-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .audit {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    .audit strong {
+      flex: none;
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: var(--accent);
+    }
+
+    .audit span {
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1.32;
+      color: var(--ink-2);
+    }
+
+    /* ---------- Alternatives at a glance ---------- */
+
+    .alt-overview {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      flex: 1 1 auto;
+    }
+
+    .overview-card {
+      display: flex;
+      flex-direction: column;
+      padding: 13px 14px 12px;
+      border-top: 4px solid var(--alt);
+    }
+
+    .overview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .overview-head .alt-letter {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      font-size: 12px;
+    }
+
+    .overview-card h3 {
+      margin: 0 0 4px;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      color: var(--ink);
+    }
+
+    .overview-card > p {
+      margin: 0 0 9px;
+      font-size: 11.5px;
+      line-height: 1.42;
+      color: var(--ink-2);
+    }
+
+    .overview-shot {
+      margin: 0 0 9px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+
+    .overview-shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .mini-facts {
+      display: grid;
+      gap: 4px;
+      margin: 0 0 10px;
+    }
+
+    .mini-facts div {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 4px;
+      border-top: 1px solid var(--line-soft);
+      font-size: 10px;
+      line-height: 1.3;
+    }
+
+    .mini-facts dt {
+      flex: none;
+      font-family: var(--mono);
+      font-size: 8.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .mini-facts dd {
+      margin: 0;
+      text-align: right;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    .card-note {
+      margin-top: auto;
+      padding: 7px 9px;
+      border: 1px solid var(--alt-line);
+      border-radius: 8px;
+      background: var(--alt-soft);
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.38;
+      color: var(--ink-2);
+    }
+
+    .card-note--warn {
+      border-color: var(--warn-line);
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+    }
+    /* ---------- Alternative desktop slides ---------- */
+
+    .alt-desktop {
+      display: grid;
+      grid-template-columns: minmax(0, 1.78fr) minmax(256px, 0.82fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .shot {
+      margin: 0;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(20, 24, 28, 0.08), 0 1px 2px rgba(20, 24, 28, 0.05);
+    }
+
+    .shot-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 11px;
+      border-bottom: 1px solid var(--line);
+      background: #f1ece2;
+      font-family: var(--mono);
+      font-size: 8.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .shot-state {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex: none;
+    }
+
+    .shot-state i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .shot-file {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .shot-img-wrap {
+      background: #0d1216;
+      line-height: 0;
+    }
+
+    .shot-img-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .shot figcaption {
+      padding: 9px 12px 10px;
+      border-top: 1px solid var(--line-soft);
+      background: var(--surface);
+      font-size: 11px;
+      line-height: 1.42;
+      color: var(--muted);
+    }
+
+    .shot figcaption strong {
+      color: var(--ink-2);
+      font-weight: 700;
+    }
+
+    .alt-side {
+      display: grid;
+      gap: 11px;
+      align-content: start;
+    }
+
+    .fact-list {
+      display: grid;
+      gap: 8px;
+      margin: 8px 0 0;
+    }
+
+    .fact-list dt {
+      font-family: var(--mono);
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      line-height: 1.35;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .fact-list dd {
+      margin: 1px 0 0;
+      font-size: 11.5px;
+      line-height: 1.38;
+      color: var(--ink-2);
+    }
+
+    .bullet-list {
+      margin: 7px 0 0;
+      padding-left: 15px;
+      display: grid;
+      gap: 6px;
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: var(--ink-2);
+    }
+
+    .bullet-list li::marker {
+      color: var(--accent);
+    }
+
+    .bullet-list strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    /* ---------- Mobile + modal triptych ---------- */
+
+    .triptych {
+      display: grid;
+      grid-template-columns: 214px minmax(0, 1.62fr) minmax(232px, 0.88fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .phone-figure {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .phone-shell {
+      width: 174px;
+      padding: 7px;
+      border: 1px solid #2e373e;
+      border-radius: 24px;
+      background: #14181c;
+      box-shadow: 0 18px 34px rgba(16, 22, 26, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+    }
+
+    .phone-screen {
+      border-radius: 17px;
+      overflow: hidden;
+      background: #0d1216;
+      line-height: 0;
+    }
+
+    .phone-screen img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .phone-figure figcaption {
+      max-width: 214px;
+      margin-top: 9px;
+      font-size: 10.5px;
+      line-height: 1.4;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .phone-figure figcaption strong {
+      display: block;
+      margin-bottom: 2px;
+      font-family: var(--mono);
+      font-size: 8.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+
+    .shot--modal .shot-img-wrap {
+      background: #232a2f;
+    }
+
+    .triptych .obs-panel {
+      padding: 14px 15px;
+    }
+
+    .obs-panel .bullet-list {
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 11px;
+    }
+
+    .obs-stat {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid var(--line-soft);
+      font-size: 10.5px;
+      line-height: 1.38;
+      color: var(--muted);
+    }
+
+    .obs-stat strong {
+      flex: none;
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
+    /* ---------- Responsive comparison ---------- */
+
+    .compare-mobiles {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      flex: 1 1 auto;
+    }
+
+    .mobile-col {
+      display: flex;
+      flex-direction: column;
+      padding: 12px 14px 13px;
+      border-top: 4px solid var(--alt);
+    }
+
+    .mobile-col-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .mobile-col-head .alt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      font-size: 11px;
+    }
+
+    .mobile-col-head h3 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .mobile-col-head span:last-child {
+      display: block;
+      font-family: var(--mono);
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .mobile-col .phone-shell {
+      width: 156px;
+      padding: 6px;
+      border-radius: 21px;
+      margin: 0 auto 9px;
+    }
+
+    .mobile-col .phone-screen {
+      border-radius: 15px;
+    }
+
+    .mobile-col .bullet-list {
+      margin-top: 2px;
+      gap: 5px;
+      font-size: 10.5px;
+      line-height: 1.38;
+    }
+
+    .mobile-col-foot {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--line-soft);
+      font-family: var(--mono);
+      font-size: 8.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      line-height: 1.4;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ---------- Matrix ---------- */
+
+    .matrix-wrap {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      overflow: hidden;
+      box-shadow: 0 10px 26px rgba(20, 24, 28, 0.05);
+    }
+
+    .matrix {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .matrix th,
+    .matrix td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--line-soft);
+      vertical-align: top;
+      text-align: left;
+      font-size: 11.3px;
+      line-height: 1.36;
+      color: var(--ink-2);
+    }
+
+    .matrix thead th {
+      background: var(--surface-2);
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+
+    .matrix thead th:first-child {
+      width: 168px;
+      color: var(--muted);
+    }
+
+    .matrix tbody th {
+      width: 168px;
+      background: #faf7f1;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .matrix tbody tr:last-child th,
+    .matrix tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .matrix .col-b {
+      background: #fdf7f2;
+    }
+
+    .matrix thead .col-b {
+      background: var(--b-soft);
+    }
+
+    .th-alt {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .th-alt .alt-letter {
+      width: 21px;
+      height: 21px;
+      border-radius: 5px;
+      font-size: 10px;
+    }
+
+    .matrix td strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+.matrix-swipe-hint {
+      display: none;
+      margin: 0 0 8px;
+      font-family: var(--mono);
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .matrix-note {
+      margin: 9px 0 0;
+      font-size: 10.5px;
+      line-height: 1.42;
+      color: var(--muted);
+    }
+
+    /* ---------- Strengths / weaknesses / trade-offs ---------- */
+
+    .sw-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 13px;
+      flex: 1 1 auto;
+    }
+
+    .sw-card {
+      display: flex;
+      flex-direction: column;
+      padding: 13px 14px 12px;
+      border-top: 4px solid var(--alt);
+    }
+
+    .sw-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .sw-head .alt-letter {
+      width: 25px;
+      height: 25px;
+      border-radius: 6px;
+      font-size: 11px;
+    }
+
+    .sw-head h3 {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      color: var(--ink);
+    }
+
+    .sw-section {
+      margin-top: 10px;
+    }
+
+    .sw-section h4 {
+      margin: 0 0 3px;
+      font-family: var(--mono);
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      line-height: 1.4;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .sw-list {
+      display: grid;
+      gap: 5px;
+      margin: 0;
+      padding-left: 14px;
+      font-size: 11px;
+      line-height: 1.42;
+      color: var(--ink-2);
+    }
+
+    .sw-list li::marker {
+      color: var(--alt);
+    }
+
+    .sw-list--weak li::marker {
+      color: var(--accent);
+    }
+
+    .sw-tradeoff {
+      margin: 9px 0 0;
+      padding-top: 8px;
+      border-top: 1px dashed var(--line);
+      font-size: 10.8px;
+      line-height: 1.42;
+      color: var(--ink-2);
+    }
+
+    .sw-tradeoff strong {
+      color: var(--ink);
+    }
+
+    .sw-fit {
+      margin: 8px 0 0;
+      font-size: 10.6px;
+      line-height: 1.42;
+      color: var(--ink-2);
+    }
+
+    .sw-fit strong {
+      color: var(--ink);
+    }
+
+    .sw-status {
+      margin-top: auto;
+      padding-top: 9px;
+      font-family: var(--mono);
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1.38;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .sw-status.is-warn {
+      margin-top: 8px;
+      padding: 6px 8px;
+      border: 1px solid var(--warn-line);
+      border-radius: 7px;
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+    }
+
+    /* ---------- Decision slide ---------- */
+
+    .decision-grid {
+      display: grid;
+      grid-template-columns: minmax(290px, 0.86fr) minmax(0, 1.14fr);
+      gap: 16px;
+      align-items: stretch;
+      flex: 1 1 auto;
+    }
+
+    .decision-panel {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 20px;
+      border-radius: 14px;
+      background: var(--cover);
+      color: var(--cover-soft);
+      overflow: hidden;
+      box-shadow: 0 16px 30px rgba(16, 22, 26, 0.18);
+    }
+
+    .decision-panel::after {
+      content: "";
+      position: absolute;
+      right: -90px;
+      bottom: -110px;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(242, 140, 92, 0.18), transparent 68%);
+      pointer-events: none;
+    }
+
+    .decision-panel .mini-label {
+      color: #e3b497;
+    }
+
+    .decision-pill {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 12px 0 9px;
+      padding: 5px 9px;
+      border: 1px solid var(--warn-line);
+      border-radius: 999px;
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      line-height: 1.35;
+      text-transform: uppercase;
+    }
+
+    .decision-main {
+      position: relative;
+      z-index: 1;
+      margin: 0 0 9px;
+      font-size: clamp(23px, 2.3vw, 31px);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.04;
+      color: #fffaf0;
+    }
+
+    .decision-main span {
+      display: block;
+      font-family: var(--serif);
+      font-size: 0.82em;
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: #f2c3a6;
+    }
+
+    .decision-copy {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      font-size: 11.8px;
+      line-height: 1.5;
+      color: #cbd2d0;
+    }
+
+    .decision-copy strong {
+      color: #fffaf0;
+      font-weight: 600;
+    }
+
+    .decision-divider {
+      position: relative;
+      z-index: 1;
+      margin: 13px 0 10px;
+      border: 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .decision-open {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      font-size: 11px;
+      line-height: 1.46;
+      color: #d8d3c8;
+    }
+
+    .decision-open strong {
+      display: block;
+      margin-bottom: 2px;
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #f2a17a;
+    }
+
+    .questions-panel {
+      padding: 16px 18px;
+    }
+
+    .q-list {
+      display: grid;
+      gap: 8px;
+      margin: 9px 0 10px;
+      padding: 0;
+      list-style: none;
+      counter-reset: question;
+    }
+
+    .q-item {
+      display: grid;
+      grid-template-columns: 22px minmax(0, 1fr);
+      gap: 8px;
+      font-size: 11.5px;
+      line-height: 1.42;
+      color: var(--ink-2);
+      counter-increment: question;
+    }
+
+    .q-item::before {
+      content: counter(question);
+      display: grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--ink);
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .q-item strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .guardrail-inline {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border: 1px solid var(--good-line);
+      border-radius: 9px;
+      background: var(--good-bg);
+      color: var(--good-ink);
+      font-size: 10.3px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .decision-panel code {
+      position: relative;
+      z-index: 1;
+      border-color: rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.09);
+      color: #ffd8bf;
+    }
+
+    .decision-next {
+      position: relative;
+      z-index: 1;
+      margin-top: auto;
+      padding-top: 11px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .decision-next .mini-label {
+      margin-bottom: 5px;
+    }
+
+    .next-list {
+      display: grid;
+      gap: 4px;
+      margin: 0;
+      padding-left: 15px;
+      font-size: 10.4px;
+      line-height: 1.42;
+      color: #d8d3c8;
+    }
+
+    .next-list li::marker {
+      color: #f2a17a;
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    .decision-panel .decision-copy,
+    .decision-panel .decision-open {
+      margin-bottom: 12px;
+    }
+
+    /* ---------- Evidence slide ---------- */
+
+    .evidence-grid {
+      display: grid;
+      grid-template-columns: 1.14fr 0.86fr;
+      min-width: 0;
+      gap: 15px;
+      align-items: start;
+    }
+
+    .manifest {
+      width: 100%;
+      margin-top: 8px;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .manifest th,
+    .manifest td {
+      padding: 5px 6px;
+      border-bottom: 1px solid var(--line-soft);
+      vertical-align: top;
+      text-align: left;
+      font-size: 10px;
+      line-height: 1.32;
+      color: var(--ink-2);
+    }
+
+    .manifest th {
+      padding-top: 0;
+      font-family: var(--mono);
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .manifest th:nth-child(1),
+    .manifest td:nth-child(1) { width: 44%; }
+    .manifest th:nth-child(2),
+    .manifest td:nth-child(2) { width: 22%; }
+
+    .manifest tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .manifest code {
+      padding: 0;
+      background: transparent;
+      font-size: 9.2px;
+      word-break: break-all;
+      color: var(--ink);
+    }
+
+    .manifest .vp {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 600;
+      white-space: nowrap;
+      color: var(--muted);
+    }
+
+    .manifest-note {
+      margin: 8px 0 0;
+      font-size: 10.3px;
+      line-height: 1.42;
+      color: var(--muted);
+    }
+
+    .file-list {
+      display: grid;
+      gap: 4px;
+      margin: 7px 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: 10.5px;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+
+    .file-list code {
+      font-size: 9.8px;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .lim-list {
+      display: grid;
+      gap: 4px;
+      margin: 7px 0 0;
+      padding-left: 14px;
+      font-size: 10.3px;
+      line-height: 1.4;
+      color: var(--ink-2);
+    }
+
+    .lim-list li::marker {
+      color: var(--accent);
+    }
+
+    .evidence-side {
+      display: grid;
+      gap: 10px;
+      align-content: start;
+      min-width: 0;
+    }
+
+    .evidence-grid > *,
+    .evidence-side > * {
+      min-width: 0;
+    }
+
+    .evidence-side .panel--pad {
+      padding: 12px 14px;
+    }
+    /* ---------- Bottom navigation ---------- */
+
+    .navbar {
+      position: relative;
+      z-index: 30;
+      flex: none;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      box-shadow: 0 -8px 24px rgba(20, 24, 28, 0.05);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      height: var(--navbar-h);
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 clamp(12px, 3vw, 40px);
+    }
+
+    .nav-side {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: none;
+    }
+
+    .nav-btn,
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 13px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface-2);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+    }
+
+    .nav-btn:hover:not(:disabled),
+    .tool-btn:hover {
+      border-color: var(--line-strong);
+      background: #f1ebdf;
+    }
+
+    .nav-btn:active:not(:disabled),
+    .tool-btn:active {
+      transform: translateY(1px);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .nav-btn--primary {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .nav-btn--primary:hover:not(:disabled) {
+      border-color: #28323a;
+      background: #28323a;
+    }
+
+    .nav-btn svg,
+    .tool-btn svg {
+      width: 15px;
+      height: 15px;
+      flex: none;
+    }
+
+    .nav-status {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .nav-count {
+      flex: none;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .nav-title {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .nav-dots {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex: none;
+      margin-left: 4px;
+    }
+
+    .nav-dot {
+      display: block;
+      width: 11px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--line);
+      transition: background 0.2s ease, width 0.2s ease;
+    }
+
+    .nav-dot.is-past {
+      background: var(--line-strong);
+    }
+
+    .nav-dot.is-current {
+      width: 19px;
+      background: var(--accent);
+    }
+
+    /* ---------- Slide index dialog ---------- */
+
+    .contents-dialog {
+      width: min(780px, calc(100vw - 28px));
+      max-height: min(86vh, 650px);
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+
+    .contents-dialog[open] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .contents-dialog::backdrop {
+      background: rgba(17, 22, 26, 0.56);
+      backdrop-filter: blur(3px);
+    }
+
+    .contents-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 17px 20px 12px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .contents-head h2 {
+      margin: 3px 0 0;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+
+    .icon-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--surface-2);
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .icon-close:hover {
+      background: #f1ebdf;
+      border-color: var(--line-strong);
+    }
+
+    .icon-close .kbd {
+      font-family: var(--mono);
+      font-size: 8.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .contents-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 10px;
+      margin: 0;
+      padding: 13px 15px;
+      overflow-y: auto;
+      list-style: none;
+    }
+
+    .contents-item {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink-2);
+      text-align: left;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.35;
+      cursor: pointer;
+    }
+
+    .contents-item:hover {
+      border-color: var(--line-soft);
+      background: var(--surface-2);
+    }
+
+    .contents-item[aria-current="true"] {
+      border-color: #e3c1b7;
+      background: var(--accent-pale);
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .contents-num {
+      flex: none;
+      width: 20px;
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .contents-foot {
+      padding: 10px 20px 13px;
+      border-top: 1px solid var(--line-soft);
+      font-family: var(--mono);
+      font-size: 8.5px;
+      letter-spacing: 0.04em;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    /* ---------- Responsive ---------- */
+
+    @media (max-width: 1160px) {
+      .nav-dots { display: none; }
+    }
+
+    @media (max-width: 1080px) {
+      .triptych { grid-template-columns: 186px minmax(0, 1fr); }
+      .triptych .obs-panel { grid-column: 1 / -1; }
+      .phone-shell { width: 164px; }
+      .alt-desktop { grid-template-columns: 1fr; }
+      .alt-side { grid-template-columns: 1fr 1fr; }
+      .alt-side .callout { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 960px) {
+      .frame-grid,
+      .scope-grid,
+      .evidence-grid,
+      .decision-grid { grid-template-columns: 1fr; }
+      .alt-overview { grid-template-columns: 1fr; }
+      .sw-grid,
+      .compare-mobiles { grid-template-columns: 1fr; }
+      .cover-main { grid-template-columns: 1fr; }
+      .cover-stack { display: none; }
+      .audit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .matrix-wrap { overflow-x: auto; }
+      .matrix { min-width: 760px; }
+      .matrix-swipe-hint { display: block; }
+      .topbar-note { display: none; }
+      .alt-overview .overview-shot img { max-height: 260px; object-fit: cover; object-position: top center; }
+    }
+
+    @media (max-width: 760px) {
+      .slide-inner { padding: 15px 16px 10px; }
+      .slide-head h2 { font-size: clamp(25px, 7vw, 36px); }
+      .slide-foot { flex-wrap: wrap; gap: 4px 10px; }
+      .triptych { grid-template-columns: 1fr; }
+      .triptych .obs-panel { grid-column: auto; }
+      .alt-side { grid-template-columns: 1fr; }
+      .alt-side .callout { grid-column: auto; }
+      .contents-list { grid-template-columns: 1fr; }
+      .cover-top { flex-wrap: wrap; gap: 4px 10px; }
+      .cover-copy h1 { font-size: clamp(42px, 12vw, 66px); }
+      .cover-bottom { flex-direction: column; gap: 8px; }
+      .cover-meta { text-align: left; white-space: normal; }
+      .cover-thesis { font-size: 17px; }
+      .cover-note { font-size: 11px; }
+      .topbar-note { display: none; }
+      .predecision-chip .chip-long { display: none; }
+      .slide--cover::after { width: 320px; height: 320px; top: -100px; right: -100px; }
+      .decision-panel { min-height: 0; }
+      .panel--pad { padding: 14px 15px; }
+    }
+
+    @media (max-width: 600px) {
+      .btn-label,
+      .tool-label { display: none; }
+      .nav-btn,
+      .tool-btn { width: 38px; padding: 0; }
+      .nav-inner { gap: 8px; padding: 0 12px; }
+      .nav-side { gap: 6px; }
+      .nav-status { gap: 6px; }
+      .nav-title { font-size: 11px; }
+      .topbar-brand { font-size: 9px; letter-spacing: 0.07em; gap: 8px; }
+      .topbar-meta { font-size: 8.5px; }
+      .brand-sep,
+      .brand-long { display: none; }
+      .audit-grid { grid-template-columns: 1fr 1fr; }
+      .slide-body { gap: 0; }
+      .slide-foot span:last-child { display: none; }
+      .contents-head { padding: 14px 15px 10px; }
+      .contents-list { padding: 10px 11px; }
+      .contents-foot { padding: 9px 15px 12px; }
+      .alt-overview .overview-shot img { max-height: none; }
+      .manifest-wrap { overflow-x: auto; }
+      .manifest { min-width: 0; }
+      .manifest th, .manifest td { padding: 5px 4px; font-size: 9.1px; }
+      .manifest th { font-size: 7.1px; letter-spacing: 0.035em; }
+      .manifest .vp { font-size: 8px; white-space: normal; }
+      .manifest code { font-size: 8.1px; }
+      .mobile-col .phone-shell { width: 170px; }
+      .phone-shell { width: 176px; }
+    }
+
+    @media (max-width: 380px) {
+      .nav-title { display: none; }
+      .slide-inner { padding-left: 13px; padding-right: 13px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* ---------- Print ---------- */
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 0;
+      }
+
+      html,
+      body {
+        height: auto !important;
+        overflow: visible !important;
+        background: var(--paper) !important;
+      }
+
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .app {
+        display: block;
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+      }
+
+      .topbar,
+      .navbar,
+      .skip-link,
+      .contents-dialog {
+        display: none !important;
+      }
+
+      .stage {
+        display: block;
+        position: static;
+        height: auto;
+        overflow: visible;
+      }
+
+      .slide {
+        position: static !important;
+        display: block !important;
+        width: auto !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        break-after: page;
+        page-break-after: always;
+        animation: none !important;
+        background: var(--paper) !important;
+      }
+
+      .slide[hidden] {
+        display: block !important;
+      }
+
+      .slide.slide--cover {
+        position: relative !important;
+        overflow: hidden !important;
+        background: var(--cover) !important;
+      }
+
+      .slide:last-of-type {
+        break-after: auto;
+        page-break-after: auto;
+      }
+
+      .slide-inner {
+        display: flex;
+        width: 100%;
+        max-width: none;
+        min-height: 0;
+        padding: 7mm 8mm 5mm;
+      }
+
+      .slide-inner--cover {
+        min-height: 209mm;
+        padding: 9mm 10mm 7mm !important;
+      }
+
+      .slide-body {
+        display: block;
+        min-height: 0;
+      }
+
+      .shot,
+      .panel,
+      .overview-card,
+      .sw-card,
+      .mobile-col,
+      .decision-panel,
+      .matrix-wrap {
+        break-inside: avoid;
+        box-shadow: none !important;
+      }
+
+      .alt-desktop {
+        display: grid;
+        grid-template-columns: minmax(0, 1.7fr) minmax(0, 0.85fr);
+        gap: 5mm;
+        align-items: start;
+      }
+
+      .alt-side {
+        grid-template-columns: 1fr;
+      }
+
+      .alt-side .callout {
+        grid-column: auto;
+      }
+
+      .triptych {
+        grid-template-columns: 150px minmax(0, 1fr) 205px;
+        gap: 4mm;
+      }
+
+      .triptych .obs-panel {
+        grid-column: auto;
+      }
+
+      .phone-shell {
+        width: 146px;
+      }
+
+      .compare-mobiles,
+      .sw-grid,
+      .alt-overview {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .frame-grid,
+      .scope-grid,
+      .evidence-grid,
+      .decision-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .frame-grid { grid-template-columns: 1.06fr 0.94fr; }
+      .scope-grid { grid-template-columns: 0.94fr 1.06fr; }
+      .evidence-grid { grid-template-columns: 1.14fr 0.86fr; }
+      .decision-grid { grid-template-columns: 0.86fr 1.14fr; }
+
+      .cover-stack { display: block; height: 106mm; }
+      .cover-main { display: grid; grid-template-columns: 1.12fr 0.88fr; }
+      .cover-copy h1 { font-size: 62px; }
+      .cover-thesis { font-size: 18px; }
+      .slide-head h2 { font-size: 30px; }
+      .slide-lede { font-size: 12.5px; }
+      .shot-img-wrap img { width: 100%; height: auto; }
+      .overview-shot img { max-height: 44mm; object-fit: cover; object-position: top center; }
+      .overview-card > p { font-size: 10.5px; }
+      .matrix-wrap { overflow: visible; }
+      .matrix { min-width: 0; }
+      .matrix th, .matrix td { font-size: 9.6px; padding: 5px 8px; }
+      .slide-foot { margin-top: 5mm; }
+      .manifest-wrap { overflow: visible; }
+      .manifest { min-width: 0; }
+      .contents-dialog { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#stage">Skip to slides</a>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3c1.7 3.2 5 4.8 5 9a5 5 0 0 1-10 0c0-1.8.8-3.3 2-4.5.2 1.5.8 2.7 2 3.5.1-3 .8-5 1-8Z"/>
+            </svg>
+          </span>
+          <span>Issue #108</span>
+          <span class="brand-sep" aria-hidden="true">/</span>
+          <span class="brand-long">Design review</span>
+        </div>
+        <div class="topbar-meta">
+          <span class="topbar-note">Direction B approved in principle · final selection pending</span>
+          <span class="predecision-chip">Pre-decision</span>
+        </div>
+      </div>
+      <div class="progress-track" aria-hidden="true"><span class="progress-bar" id="progress-bar"></span></div>
+    </header>
+
+    <main class="stage" id="stage" tabindex="-1">
+      <!-- ================= SLIDE 1 · COVER ================= -->
+      <section class="slide slide--cover is-active" id="slide-1" data-title="Cover — Issue #108 design review" aria-label="Slide 1 of 15: Issue #108 design review cover">
+        <div class="slide-inner slide-inner--cover">
+          <header class="cover-top">
+            <span class="cover-flag">Design review package · Issue #108</span>
+            <span>GP1 · Fire alert feed · View-only</span>
+          </header>
+
+          <div class="cover-main">
+            <div class="cover-copy">
+              <p class="cover-eyebrow">CSE493 / AIE493 · Industrial safety &amp; surveillance</p>
+              <h1>
+                Fire Alert Feed
+                <span>Three <em>directions,</em></span>
+                <span>one decision.</span>
+              </h1>
+              <p class="cover-thesis">A side-by-side review of alternatives A, B and C — what each prioritises, how it behaves on desktop and mobile, and what the team still needs to decide.</p>
+              <div class="cover-tags">
+                <span class="cover-tag">A · Dense table</span>
+                <span class="cover-tag">B · Visual alerts</span>
+                <span class="cover-tag">C · Split workspace</span>
+                <span class="cover-tag cover-tag--warn">Direction B approved in principle · selection pending</span>
+              </div>
+            </div>
+
+            <div class="cover-stack" aria-label="Preview of the three alternatives">
+              <figure class="cover-tile cover-tile--a">
+                <img src="assets/screenshots/a-desktop-1440x900.png" width="1440" height="900" alt="Prototype A desktop preview: dark Dense Monitoring Table with ten Fire alert rows.">
+                <figcaption><span class="tile-letter">A</span>Dense Monitoring Table</figcaption>
+              </figure>
+              <figure class="cover-tile cover-tile--b">
+                <img src="assets/screenshots/b-desktop-1440x900.png" width="1440" height="900" alt="Prototype B desktop preview: warm light page with stacked Visual Alert Cards.">
+                <figcaption><span class="tile-letter">B</span>Visual Alert Cards</figcaption>
+              </figure>
+              <figure class="cover-tile cover-tile--c">
+                <img src="assets/screenshots/c-desktop-1440x900.png" width="1440" height="900" alt="Prototype C desktop preview: split workspace with large evidence pane and compact alert feed.">
+                <figcaption><span class="tile-letter">C</span>Split Monitoring Workspace</figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <footer class="cover-bottom">
+            <p class="cover-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>
+              </svg>
+              <span><strong>Synthetic mock evidence.</strong> Prototype snapshots are runtime-generated mock JPEGs for design review only — not real CCTV footage. Requirements are confirmed; A, B and C are design proposals.</span>
+            </p>
+            <p class="cover-meta">15 slides · 9 captured screenshots<br>Review date · 2026-12-31</p>
+          </footer>
+        </div>
+      </section>
+
+      <!-- ================= SLIDE 2 · REVIEW FRAME ================= -->
+      <section class="slide" id="slide-2" data-title="What is fixed — and what is still a proposal" aria-labelledby="s2-title" hidden>
+        <div class="slide-inner">
+          <header class="slide-head">
+            <p class="slide-kicker"><span class="kicker-index">02</span><span class="kicker-rule"></span>Review frame</p>
+            <h2 id="s2-title">What is fixed — and what is still a proposal</h2>
+            <p class="slide-lede">Issue #108 defines a narrow, confirmed product baseline. The three prototypes explore how that baseline could look; they do not change requirements, contracts or guardrails.</p>
+          </header>
+
+          <div class="slide-body">
+            <div class="frame-grid">
+              <section class="panel panel--pad" aria-labelledby="s2-fixed">
+                <p class="mini-label">Confirmed requirements · source of truth</p>
+                <h3 class="panel-title" id="s2-fixed">Fixed baseline</h3>
+                <ul class="check-list">
+                  <li><span><strong>One job, one screen.</strong> View-only Fire alert feed for the Supervisor in GP1. No login, RBAC, tabs, filters, search or extra navigation.</span></li>
+                  <li><span><strong>Newest first, never duplicated.</strong> REST <code>GET /api/events?limit=50</code> plus SSE <code>/api/events/stream</code>; merge by <code>event_id</code>; deterministic tie-break on equal timestamps.</span></li>
+                  <li><span><strong>Consistent alert facts.</strong> Fire label, local 24-hour timestamp from ISO-8601 UTC, resolved camera/zone names with raw-ID fallback, source, and one 16:9 JPEG thumbnail.</span></li>
+                  <li><span><strong>Evidence modal + connection state.</strong> One accessible, JPEG-only modal per alert; connection badge reflects Connecting, Live, Reconnecting or Unavailable — never backend health claims.</span></li>
+                  <li><span><strong>Recovery &amp; contract.</strong> Initial, reconnect and 30-second reconciliation; strict seven-field <code>StandardEvent</code>; no replay, extra fields or new endpoints.</span></li>
+                </ul>
+              </section>
+
+              <div class="panel-stack">
+                <section class="panel panel--pad" aria-labelledby="s2-proposals">
+                  <p class="mini-label">Design proposals · under team review</p>
+                  <h3 class="panel-title" id="s2-proposals">Three arrangements of the same scope</h3>
+                  <div class="proposal-list">
+                    <div class="proposal-row is-a">
+                      <span class="alt-letter" aria-hidden="true">A</span>
+                      <div><strong>Dense Monitoring Table</strong><span>Dark single table; row comparison first.</span></div>
+                    </div>
+                    <div class="proposal-row is-b">
+                      <span class="alt-letter" aria-hidden="true">B</span>
+                      <div><strong>Visual Alert Cards</strong><span>Warm single feed; newest alert leads with image and time.</span></div>
+                    </div>
+                    <div class="proposal-row is-c">
+                      <span class="alt-letter" aria-hidden="true">C</span>
+                      <div><strong>Split Monitoring Workspace</strong><span>Master-detail; selected evidence sits beside a compact feed.</span></div>
+                    </div>
+                  </div>
+                  <div class="status-callout" style="margin-top: 11px;"><strong>Direction B — approved in principle</strong> by the Tech Lead in the PR #148 review (2026-12-31). Final team selection is still pending; this deck does not declare a winner.</div>
+                </section>
+                <div class="note-box"><strong>Synthetic mock evidence.</strong> Prototype snapshots are runtime-generated mock JPEGs — not real CCTV footage. Prototypes are standalone HTML/CSS/JS review artifacts; the target production stack is React + Vite + TypeScript + Tailwind under <code>src/web/</code>.</div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="slide-foot"><span>Issue #108 · design review · review frame</span><span>Synthetic mock evidence — not real CCTV</span></footer>
+        </div>
+      </section>
+
+      <!-- ================= SLIDE 3 · SCOPE & GUARDRAILS ================= -->
+      <section class="slide" id="slide-3" data-title="Guardrails narrow the design space" aria-labelledby="s3-title" hidden>
+        <div class="slide-inner">
+          <header class="slide-head">
+            <p class="slide-kicker"><span class="kicker-index">03</span><span class="kicker-rule"></span>Scope &amp; guardrails</p>
+            <h2 id="s3-title">Guardrails narrow the design space</h2>
+            <p class="slide-lede">Every alternative stays strictly inside Issue #108 scope. Features that look natural in an alarm console are intentionally absent from all three prototypes.</p>
+          </header>
+
+          <div class="slide-body">
+            <div class="scope-grid">
+              <section class="panel panel--pad" aria-labelledby="s3-in">
+                <p class="mini-label">In scope · confirmed</p>
+                <h3 class="panel-title" id="s3-in">What the screen must do</h3>
+                <ul class="scope-list">
+                  <li><strong>Live Fire feed:</strong> newest-first history, connection status, duplicate-free reconciliation.</li>
+                  <li><strong>Alert facts:</strong> Fire type, local 24-hour time, camera and zone names with raw-ID fallback, source, one JPEG thumbnail.</li>
+                  <li><strong>Evidence:</strong> full-size single-JPEG modal with keyboard dismissal and focus return.</li>
+                  <li><strong>States:</strong> loading, empty, reconnecting/error, snapshot loading and unavailable placeholder.</li>
+                  <li><strong>Roles:</strong> Supervisor view-only; IT / Maintenance configuration lives outside this screen.</li>
+                </ul>
+              </section>
+
+              <section class="panel panel--pad" aria-labelledby="s3-out">
+                <p class="mini-label">Out of scope · hard exclusions</p>
+                <h3 class="panel-title" id="s3-out">What must never appear</h3>
+                <div class="tag-list">
+                  <span class="tag-stop">Confirm / dismiss / escalate</span>
+                  <span class="tag-stop">Alert action records</span>
+                  <span class="tag-stop">Video players or replay</span>
+                  <span class="tag-stop">Filters, search or tabs</span>
+                  <span class="tag-stop">Extra navigation</span>
+                  <span class="tag-stop">Hazard-type switcher</span>
+                  <span class="tag-stop">Login / accounts / RBAC</span>
+                  <span class="tag-stop">New cameras or sensors</span>
+                  <span class="tag-stop">Biometrics / thermal / RFID</span>
+                  <span class="tag-stop">PLC or autonomous denial</span>
+                  <span class="tag-stop">Exports, reports, AI assistant</span>
+                  <span class="tag-stop">Multi-site / ERP / event bus</span>
+                </div>
+                <p class="callout" style="margin: 10px 0 0;"><strong>Guardrail anchors:</strong> <code>MVP-C01</code>–<code>MVP-C05</code> scope and actuation; <code>MVP-C12</code> view-only Supervisor; <code>MVP-C13</code> no video; <code>MVP-C14</code> no RBAC or login. Evidence is strictly one JPEG per alert (<code>OPR-01</code>).</p>
+              </section>
+            </div>
+
+            <div class="audit-grid" aria-label="Prototype guardrail checks">
+              <div class="audit"><strong>0</strong><span>alert-action controls across A, B and C</span></div>
+              <div class="audit"><strong>0</strong><span>&lt;video&gt; elements across A, B and C</span></div>
+              <div class="audit"><strong>1</strong><span>JPEG per alert in every prototype and open modal</span></div>
+              <div class="audit"><strong>9/9</strong><span>screenshots from live prototypes · 0 console errors · 0 external requests</span></div>
+            </div>
+          </div>
+
+          <footer class="slide-foot"><span>Issue #108 · design review · scope &amp; guardrails</span><span>Synthetic mock evidence — not real CCTV</span></footer>
+        </div>
+      </section>
+
+      <!-- ================= SLIDE 4 · ALTERNATIVES AT A GLANCE ================= -->
+      <section class="slide" id="slide-4" data-title="Three proposals, one shared baseline" aria-labelledby="s4-title" hidden>
+        <div class="slide-inner">
+          <header class="slide-head">
+            <p class="slide-kicker"><span class="kicker-index">04</span><span class="kicker-rule"></span>Alternatives at a glance</p>
+            <h2 id="s4-title">Three proposals, one shared baseline</h2>
+            <p class="slide-lede">All three use the same 10 synthetic Fire events and single-JPEG evidence rule. Only information hierarchy, density and interaction state change.</p>
+          </header>
+
+          <div class="slide-body">
+            <div class="alt-overview">
+              <article class="panel overview-card is-a">
+                <div class="overview-head"><span class="alt-letter" aria-hidden="true">A</span><span class="mini-label">Alternative A</span></div>
+                <h3>Dense Monitoring Table</h3>
+                <p>A dark single table that keeps every alert on one schema. Row thumbnails stay small; the modal carries the full image.</p>
+                <figure class="overview-shot">
+                  <img src="assets/screenshots/a-desktop-1440x900.png" width="1440" height="900" alt="Prototype A desktop at 1440 by 900: dark Dense Monitoring Table with ten Fire alert rows." loading="lazy">
+                </figure>
+                <dl class="mini-facts">
+                  <div><dt>Emphasis</dt><dd>Row-by-row comparison</dd></div>
+                  <div><dt>First view</dt><dd>9 alerts + 1 partial</dd></div>
+                  <div><dt>Mobile</dt><dd>Horizontal table scroll</dd></div>
+                </dl>
+                <p class="card-note">Design proposal · evaluated against Issue #108 scope.</p>
+              </article>
+
+              <article class="panel overview-card is-b">
+                <div class="overview-head"><span class="alt-letter" aria-hidden="true">B</span><span class="mini-label">Alternative B</span></div>
+                <h3>Visual Alert Cards</h3>
+                <p>A warm, single-column feed where each alert leads with its JPEG, Fire label and local time. Modal keeps the context header.</p>
+                <figure class="overview-shot">
+                  <img src="assets/screenshots/b-desktop-1440x900.png" width="1440" height="900" alt="Prototype B desktop at 1440 by 900: warm light Visual Alert Cards with ten Fire events." loading="lazy">
+                </figure>
+                <dl class="mini-facts">
+                  <div><dt>Emphasis</dt><dd>Newest alert first</dd></div>
+                  <div><dt>First view</dt><dd>3 cards + 1 partial</dd></div>
+                  <div><dt>Mobile</dt><dd>Stacked full-width cards</dd></div>
+                </dl>
+                <p class="card-note card-note--warn">Tech Lead approved in principle (PR #148) · final team selection pending.</p>
+              </article>
+
+              <article class="panel overview-card is-c">
+                <div class="overview-head"><span class="alt-letter" aria-hidden="true">C</span><span class="mini-label">Alternative C</span></div>
+                <h3>Split Monitoring Workspace</h3>
+                <p>A master-detail workspace: selected alert evidence and metadata on the left, compact scrolling feed on the right.</p>
+                <figure class="overview-shot">
+                  <img src="assets/screenshots/c-desktop-1440x900.png" width="1440" height="900" alt="Prototype C desktop at 1440 by 900: split workspace with large evidence pane and compact feed." loading="lazy">
+                </figure>
+                <dl class="mini-facts">
+                  <div><dt>Emphasis</dt><dd>Depth + live list</dd></div>
+                  <div><dt>First view</dt><dd>Detail + 7 feed rows</dd></div>
+                  <div><dt>Mobile</dt><dd>Detail first, feed below</dd></div>
+                </dl>
+                <p class="card-note">Design proposal · richest interaction model.</p>
+              </article>
+            </div>
+          </div>
+
+          <footer class="slide-foot"><span>Issue #108 · design review · alternatives at a glance</span><span>Synthetic mock evidence — not real CCTV</span></footer>
+        </div>
+      </section>
+      <!-- ================= SLIDE 5 · ALTERNATIVE A DESKTOP ================= -->
+      <section class="slide" id="slide-5" data-title="A · Dense Monitoring Table — desktop" aria-labelledby="s5-title" hidden>
+        <div class="slide-inner">
+          <header class="slide-head">
+            <p class="slide-kicker"><span class="kicker-index">05</span><span class="kicker-rule"></span><span class="alt-tag is-a"><span class="alt-letter" aria-hidden="true">A</span>Alternative A · Desktop 1440 × 900</span></p>
+            <h2 id="s5-title">Dense Monitoring Table</h2>
+            <p class="slide-lede">A dark, single-table console that puts every alert on one shared schema. Row thumbnails open a full-size JPEG modal.</p>
+          </header>
+
+          <div class="slide-body">
+            <div class="alt-desktop">
+              <figure class="shot shot--desktop">
+                <div class="shot-bar"><span class="shot-state"><i></i> Ready state · 1440 × 900</span><span class="shot-file">a-desktop-1440x900.png</span></div>
+                <div class="shot-img-wrap">
+                  <img src="assets/screenshots/a-desktop-1440x900.png" width="1440" height="900" alt="Prototype A desktop screenshot: dark Dense Monitoring Table with six columns and ten Fire alert rows; newest row at 14:22:08.">
+                </div>
+                <figcaption><strong>Single table, ten rows.</strong> Nine complete rows fit in the first viewport; the tenth begins below the fold. Fire pills and timestamps stay legible on the dark console surface.</figcaption>
+              </figure>
+
+              <aside class="alt-side" aria-label="Alternative A desktop notes">
+                <section class="panel panel--pad">
+                  <p class="mini-label">Layout at a glance</p>
+                  <dl class="fact-list">
+                    <div><dt>Primary surface</dt><dd>One semantic table · six columns</dd></div>
+                    <div><dt>Density</dt><dd>9 of 10 rows fully visible at 1440 × 900</dd></div>
+                    <div><dt>Evidence path</dt><dd>94 × 52 row thumbnail → 1040 × 585 JPEG modal</dd></div>
+                    <div><dt>Controls</dt><dd>10 thumbnail buttons + Close · 0 action controls</dd></div>
+                  </dl>
+                </section>
+                <section class="panel panel--pad">
+                  <p class="mini-label">What stands out</p>
+                  <ul class="bullet-list">
+                    <li><strong>Highest scan density.</strong> Row-by-row comparison is immediate across timestamps, cameras and zones.</li>
+                    <li><strong>Evidence waits behind the thumbnail.</strong> The modal shows only the JPEG and a close control — no metadata header.</li>
+                    <li><strong>Console posture.</strong> The dark palette fits an operations room, but also invites expectations of sort, filter or action controls.</li>
+                  </ul>
+                </section>
+                <p class="callout">Design proposal · not a final selection. Prototype A renders synthetic 640 × 360 mock JPEGs.</p>
+              </aside>
+            </div>
+          </div>
+
+          <footer class="slide-foot"><span>Issue #108 · design review · alternative A desktop</span><span>Synthetic mock evidence — not real CCTV</span></footer>
+        </div>
+      </section>
+
+      <!-- ================= SLIDE 6 · ALTERNATIVE A MOBILE + MODAL ================= -->
+      <section class="slide" id="slide-6" data-title="A · Dense table — mobile &amp; modal" aria-labelledby="s6-title" hidden>
+        <div class="slide-inner">
+          <header class="slide-head">
+            <p class="slide-kicker"><span class="kicker-index">06</span><span class="kicker-rule"></span><span class="alt-tag is-a"><span class="alt-letter" aria-hidden="true">A</span>Alternative A · Mobile &amp; snapshot modal</span></p>
+            <h2 id="s6-title">Dense table: mobile &amp; modal</h2>
+            <p class="slide-lede">At 390 × 844 the table stays intact and scrolls horizontally. The modal adds an image-only overlay over the dimmed rows.</p>
+          </header>
+
+          <div class="slide-body">
+            <div class="triptych">
+              <figure class="phone-figure">
+                <div class="phone-shell">
+                  <div class="phone-screen">
+                    <img src="assets/screenshots/a-mobile-390x844.png" width="390" height="844" alt="Prototype A mobile screenshot at 390 by 844: compact dark table showing Snapshot, Fire Type and Timestamp columns with a horizontal scroll hint." loading="lazy">
+                  </div>
+                </div>
+                <figcaption><strong>390 × 844 · mobile ready state</strong>Horizontal table scroll with hint; 988px document height.</figcaption>
+              </figure>
+
+              <figure class="shot shot--modal">
+                <div class="shot-bar"><span class="shot-state"><i></i> Snapshot modal · 1440 × 900</span><span class="shot-file">a-modal-1440x900.png</span></div>
+                <div class="shot-img-wrap">
+                  <img src="assets/screenshots/a-modal-1440x900.png" width="1440" height="900" alt="Prototype A snapshot modal screenshot: a single synthetic Fire JPEG centered over a darkened table, with a close button in the top-right corner." loading="lazy">
+                </div>
+                <figcaption><strong>Native dialog over the dimmed table.</strong> Only the full-size synthetic JPEG and the Close control are present; closing returns focus to the thumbnail.</figcaption>
+              </figure>
+
+              <aside class="panel obs-panel" aria-label="Alternative A mobile and modal notes">
+                <p class="mini-label">Mobile &amp; modal observations</p>
+                <ul class="bullet-list">
+                  <li><strong>390 × 844:</strong> page height 988px; 8 rows fully visible. Only Snapshot, Fire Type and Timestamp show before horizontal scroll; the explicit hint explains the gesture.</li>
+                  <li><strong>Snapshot modal:</strong> one 16:9 JPEG displayed at 1040 × 585 with a 38 × 38 Close control; Escape and backdrop dismiss, focus returns to the triggering thumbnail.</li>
+                  <li><strong>Trade-off:</strong> metadata stays in the table behind the overlay, so the Supervisor must remember the row context while viewing the image.</li>
+                </ul>
+                <div class="obs-stat"><strong>1</strong><span>image in the dialog; no metadata block or secondary action inside the overlay</span></div>
+              </aside>
+            </div>
+          </div>
+
+          <footer class="slide-foot"><span>Issue #108 · design review · alternative A mobile &amp; modal</span><span>Synthetic mock evidence — not real CCTV</span></footer>
+        </div>
+      </section>
+
+      <!-- ================= SLIDE 7 · ALTERNATIVE B DESKTOP ================= -->
+      <section class="slide" id="slide-7" data-title="B · Visual Alert Cards — desktop" aria-labelledby="s7-title" hidden>
+        <div class="slide-inner">
+          <header class="slide-head">
+            <p class="slide-kicker"><span class="kicker-index">07</span><span class="kicker-rule"></span><span class="alt-tag is-b"><span class="alt-letter" aria-hidden="true">B</span>Alternative B · Desktop 1440 × 900</span></p>
+            <h2 id="s7-title">Visual Alert Cards</h2>
+            <p class="slide-lede">A warm, single-column feed where each alert leads with its JPEG, Fire label and local time — the direction approved in principle by the Tech Lead.</p>
+          </header>
+
+          <div class="slide-body">
+            <div class="alt-desktop">
+              <figure class="shot shot--desktop">
+                <div class="shot-bar"><span class="shot-state"><i></i> Ready state · 1440 × 900</span><span class="shot-file">b-desktop-1440x900.png</span></div>
+                <div class="shot-img-wrap">
+                  <img src="assets/screenshots/b-desktop-1440x900.png" width="1440" height="900" alt="Prototype B desktop screenshot: warm light page with stacked horizontal Visual Alert Cards, large thumbnails on the left and Fire metadata on the right.">
+                </div>
+                <figcaption><strong>Single feed, horizontal cards.</strong> Three complete cards fit at 1440 × 900; the fourth begins below the fold. Each card pairs a 16:9 JPEG with Fire badge, local time, camera, zone and source.</figcaption>
+              </figure>
+
+              <aside class="alt-side" aria-label="Alternative B desktop notes">
+                <section class="panel panel--pad">
+                  <p class="mini-label">Layout at a glance</p>
+                  <dl class="fact-list">
+                    <div><dt>Primary surface</dt><dd>Single-column feed of horizontal cards</dd></div>
+                    <div><dt>Density</dt><dd>3 cards + part of a 4th at 1440 × 900</dd></div>
+                    <div><dt>Evidence path</dt><dd>297 × 166 card thumbnail → 1118 × 629 modal with context header</dd></div>
+                    <div><dt>State hooks</dt><dd>Loading · empty · error · connection override · <code>?arrival=1</code></dd></div>
+                  </dl>
+                </section>
+                <section class="panel panel--pad">
+                  <p class="mini-label">What stands out</p>
+                  <ul class="bullet-list">
+                    <li><strong>Strongest newest-alert hierarchy.</strong> Image, Fire pill and <code>14:22:08 Today</code> lead every card.</li>
+                    <li><strong>Modal keeps context.</strong> Time, camera and zone sit above the single JPEG; the close control stays primary.</li>
+                    <li><strong>Density cost.</strong> Ten alerts make a 2,310px desktop document, so the feed asks for scrolling.</li>
+                  </ul>
+                </section>
+                <p class="callout callout--b">Direction B — approved in principle by the Tech Lead (PR #148, 2026-12-31). Final team selection is still pending.</p>
+              </aside>
+            </div>
+          </div>
+
+          <footer class="slide-foot"><span>Issue #108 · design review · alternative B desktop</span><span>Synthetic mock evidence — not real CCTV</span></footer>
+        </div>
+      </section>
+
+      <!-- ================= SLIDE 8 · ALTERNATIVE B MOBILE + MODAL ================= -->
+      <section class="slide" id="slide-8" data-title="B · Visual cards — mobile &amp; modal" aria-labelledby="s8-title" hidden>
+        <div class="slide-inner">
+          <header class="slide-head">
+            <p class="slide-kicker"><span class="kicker-index">08</span><span class="kicker-rule"></span><span class="alt-tag is-b"><span class="alt-letter" aria-hidden="true">B</span>Alternative B · Mobile &amp; snapshot modal</span></p>
+            <h2 id="s8-title">Visual cards: mobile &amp; modal</h2>
+            <p class="slide-lede">Cards stack cleanly to one column on a phone, while the modal keeps timestamp, camera and zone beside the evidence.</p>
+          </header>
+
+          <div class="slide-body">
+            <div class="triptych">
+              <figure class="phone-figure">
+                <div class="phone-shell">
+                  <div class="phone-screen">
+                    <img src="assets/screenshots/b-mobile-390x844.png" width="390" height="844" alt="Prototype B mobile screenshot at 390 by 844: stacked alert card with a full-width thumbnail on top and Fire alert metadata below." loading="lazy">
+                  </div>
+                </div>
+                <figcaption><strong>390 × 844 · mobile ready state</strong>Full-width card image; 1 complete card visible; 3,996px document.</figcaption>
+              </figure>
+
+              <figure class="shot shot--modal">
+                <div class="shot-bar"><span class="shot-state"><i></i> Snapshot modal · 1440 × 900</span><span class="shot-file">b-modal-1440x900.png</span></div>
+                <div class="shot-img-wrap">
+                  <img src="assets/screenshots/b-modal-1440x900.png" width="1440" height="900" alt="Prototype B snapshot modal screenshot: single Fire JPEG beneath a context header with timestamp, camera and zone, plus a close button." loading="lazy">
+                </div>
+                <figcaption><strong>Context header + single JPEG.</strong> Fire evidence · JPEG, alert title and <code>14:22:08 Today · Warehouse Aisle 01 · Storage Zone A</code> sit above the image; a 42 × 42 Close control anchors the top-right.</figcaption>
+              </figure>
+
+              <aside class="panel obs-panel" aria-label="Alternative B mobile and modal notes">
+                <p class="mini-label">Mobile &amp; modal observations</p>
+                <ul class="bullet-list">
+                  <li><strong>390 × 844:</strong> full-width 330 × 185 image; 1 complete card visible; 3,996px document height — about 4.7 viewport heights.</li>
+                  <li><strong>Snapshot modal:</strong> header preserves time, camera and zone; the JPEG displays at 1118 × 629 on desktop; focus settles on Close.</li>
+                  <li><strong>Edge-case hooks:</strong> <code>?arrival=1</code> injects a new alert and a tied-timestamp pair exercises deterministic ordering; the list re-renders without touching an open modal.</li>
+                </ul>
+                <div class="obs-stat"><strong>3 → 1</strong><span>complete cards visible at 1440 × 900 vs. 390 × 844</span></div>
+              </aside>
+            </div>
+          </div>
+
+          <footer class="slide-foot"><span>Issue #108 · design review · alternative B mobile &amp; modal</span><span>Synthetic mock evidence — not real CCTV</span></footer>
+        </div>
+      </section>
+      <!-- ================= SLIDE 9 · ALTERNATIVE C DESKTOP ================= -->
+      <section class="slide" id="slide-9" data-title="C · Split Monitoring Workspace — desktop" aria-labelledby="s9-title" hidden>
+        <div class="slide-inner">
+          <header class="slide-head">
+            <p class="slide-kicker"><span class="kicker-index">09</span><span class="kicker-rule"></span><span class="alt-tag is-c"><span class="alt-letter" aria-hidden="true">C</span>Alternative C · Desktop 1440 × 900</span></p>
+            <h2 id="s9-title">Split Monitoring Workspace</h2>
+            <p class="slide-lede">A two-pane master-detail workspace: the selected alert's large JPEG and metadata on the left, a compact independently scrolling Fire feed on the right.</p>
+          </header>
+
+          <div class="slide-body">
+            <div class="alt-desktop">
+              <figure class="shot shot--desktop">
+                <div class="shot-bar"><span class="shot-state"><i></i> Ready state · 1440 × 900</span><span class="shot-file">c-desktop-1440x900.png</span></div>
+                <div class="shot-img-wrap">
+                  <img src="assets/screenshots/c-desktop-1440x900.png" width="1440" height="900" alt="Prototype C desktop screenshot: split workspace with a large selected alert preview on the left and a scrollable Fire alert feed on the right.">
+                </div>
+                <figcaption><strong>Selected alert + live list, side by side.</strong> The detail pane measures 902 × 793 and the feed 392 × 793 at 1440 × 900 (18px gap). Seven feed items are visible alongside the preview.</figcaption>
+              </figure>
+
+              <aside class="alt-side" aria-label="Alternative C desktop notes">
+                <section class="panel panel--pad">
+                  <p class="mini-label">Layout at a glance</p>
+                  <dl class="fact-list">
+                    <div><dt>Primary surface</dt><dd>Two-pane master-detail workspace</dd></div>
+                    <div><dt>Density</dt><dd>Selected preview + 7 feed rows in view</dd></div>
+                    <div><dt>Evidence path</dt><dd>852 × 479 in-page JPEG preview → 1038 × 584 modal</dd></div>
+                    <div><dt>State hooks</dt><dd>Selection state · keyboard feed nav · connection override · <code>?arrival=1</code></dd></div>
+                  </dl>
+                </section>
+                <section class="panel panel--pad">
+                  <p class="mini-label">What stands out</p>
+                  <ul class="bullet-list">
+                    <li><strong>Largest in-page evidence surface.</strong> Camera, zone, source and Event ID sit alongside the selected preview.</li>
+                    <li><strong>Compact feed keeps context.</strong> The selected row is outlined and marked <code>SELECTED</code>; the pane scrolls independently.</li>
+                    <li><strong>Two reading paths.</strong> Selection can lag a newly arrived alert, adding state and potential ambiguity to a one-job feed.</li>
+                  </ul>
+                </section>
+                <p class="callout">Design proposal · not a final selection. Adds the most interaction state of the three.</p>
+              </aside>
+            </div>
+          </div>
+
+          <footer class="slide-foot"><span>Issue #108 · design review · alternative C desktop</span><span>Synthetic mock evidence — not real CCTV</span></footer>
+        </div>
+      </section>
+
+      <!-- ================= SLIDE 10 · ALTERNATIVE C MOBILE + MODAL ================= -->
+      <section class="slide" id="slide-10" data-title="C · Split workspace — mobile &amp; modal" aria-labelledby="s10-title" hidden>
+        <div class="slide-inner">
+          <header class="slide-head">
+            <p class="slide-kicker"><span class="kicker-index">10</span><span class="kicker-rule"></span><span class="alt-tag is-c"><span class="alt-letter" aria-hidden="true">C</span>Alternative C · Mobile &amp; snapshot modal</span></p>
+            <h2 id="s10-title">Split workspace: mobile &amp; modal</h2>
+            <p class="slide-lede">At 900px and below the workspace collapses to one column — detail first, feed second — while the modal keeps the full-size JPEG.</p>
+          </header>
+
+          <div class="slide-body">
+            <div class="triptych">
+              <figure class="phone-figure">
+                <div class="phone-shell">
+                  <div class="phone-screen">
+                    <img src="assets/screenshots/c-mobile-390x844.png" width="390" height="844" alt="Prototype C mobile screenshot at 390 by 844: single-column layout with the selected alert preview and metadata above the Fire alert feed." loading="lazy">
+                  </div>
+                </div>
+                <figcaption><strong>390 × 844 · mobile ready state</strong>Single column; detail first, then feed; 1,641px document.</figcaption>
+              </figure>
+
+              <figure class="shot shot--modal">
+                <div class="shot-bar"><span class="shot-state"><i></i> Snapshot modal · 1440 × 900</span><span class="shot-file">c-modal-1440x900.png</span></div>
+                <div class="shot-img-wrap">
+                  <img src="assets/screenshots/c-modal-1440x900.png" width="1440" height="900" alt="Prototype C snapshot modal screenshot: single Fire JPEG beneath a context header, with a close button in the top-right corner." loading="lazy">
+                </div>
+                <figcaption><strong>Context header + full-size JPEG.</strong> Fire evidence · JPEG, alert title and <code>14:22:08 Today · Warehouse Aisle 01 · Storage Zone A</code>; the Close control is 44 × 44.</figcaption>
+              </figure>
+
+              <aside class="panel obs-panel" aria-label="Alternative C mobile and modal notes">
+                <p class="mini-label">Mobile &amp; modal observations</p>
+                <ul class="bullet-list">
+                  <li><strong>≤900px:</strong> collapses to one column; detail pane 362 × 459 comes first, feed 362 × 1074 follows; 1,641px document at 390 × 844.</li>
+                  <li><strong>Snapshot modal:</strong> 1038 × 584 JPEG with context header; focus is trapped on Close and returned to the main evidence button.</li>
+                  <li><strong>Arrival stability:</strong> <code>?arrival=1</code> prepends a new Fire alert without changing selection or swapping an open modal's JPEG.</li>
+                </ul>
+                <div class="obs-stat"><strong>852 × 479</strong><span>in-page preview at 1440 × 900 — largest evidence surface of the three</span></div>
+              </aside>
+            </div>
+          </div>
+
+          <footer class="slide-foot"><span>Issue #108 · design review · alternative C mobile &amp; modal</span><span>Synthetic mock evidence — not real CCTV</span></footer>
+        </div>
+      </section>
+
+      <!-- ================= SLIDE 11 · RESPONSIVE COMPARISON ================= -->
+      <section class="slide" id="slide-11" data-title="Desktop density vs. mobile behaviour" aria-labelledby="s11-title" hidden>
+        <div class="slide-inner">
+          <header class="slide-head">
+            <p class="slide-kicker"><span class="kicker-index">11</span><span class="kicker-rule"></span>Desktop → mobile comparison</p>
+            <h2 id="s11-title">Desktop density vs. mobile behaviour</h2>
+            <p class="slide-lede">Same 390 × 844 viewport, same 10 synthetic alerts, same ready state. What changes is what the first viewport lets the Supervisor see.</p>
+          </header>
+
+          <div class="slide-body">
+            <div class="compare-mobiles">
+              <article class="panel mobile-col is-a">
+                <div class="mobile-col-head">
+                  <span class="alt-letter" aria-hidden="true">A</span>
+                  <div><h3>Dense Monitoring Table</h3><span>390 × 844 · ready state</span></div>
+                </div>
+                <div class="phone-shell">
+                  <div class="phone-screen">
+                    <img src="assets/screenshots/a-mobile-390x844.png" width="390" height="844" alt="Prototype A mobile screenshot at 390 by 844 showing the horizontally scrollable dark table." loading="lazy">
+                  </div>
+                </div>
+                <ul class="bullet-list">
+                  <li>Table scrolls horizontally inside its panel; a hint explains the swipe.</li>
+                  <li>Only Snapshot, Fire Type and Timestamp show before scrolling.</li>
+                  <li>8 rows fully visible; no page-level horizontal overflow.</li>
+                </ul>
+                <p class="mobile-col-foot">Document height · 988px · 8 rows</p>
+              </article>
+
+              <article class="panel mobile-col is-b">
+                <div class="mobile-col-head">
+                  <span class="alt-letter" aria-hidden="true">B</span>
+                  <div><h3>Visual Alert Cards</h3><span>390 × 844 · ready state</span></div>
+                </div>
+                <div class="phone-shell">
+                  <div class="phone-screen">
+                    <img src="assets/screenshots/b-mobile-390x844.png" width="390" height="844" alt="Prototype B mobile screenshot at 390 by 844 showing stacked visual alert cards with full-width images." loading="lazy">
+                  </div>
+                </div>
+                <ul class="bullet-list">
+                  <li>Cards stack vertically; the evidence image becomes full-width.</li>
+                  <li>1 complete card fits before the first scroll; metadata stays readable.</li>
+                  <li>No page-level horizontal overflow.</li>
+                </ul>
+                <p class="mobile-col-foot">Document height · 3,996px · 1 card</p>
+              </article>
+
+              <article class="panel mobile-col is-c">
+                <div class="mobile-col-head">
+                  <span class="alt-letter" aria-hidden="true">C</span>
+                  <div><h3>Split Monitoring Workspace</h3><span>390 × 844 · ready state</span></div>
+                </div>
+                <div class="phone-shell">
+                  <div class="phone-screen">
+                    <img src="assets/screenshots/c-mobile-390x844.png" width="390" height="844" alt="Prototype C mobile screenshot at 390 by 844 showing the selected alert detail above the compact feed." loading="lazy">
+                  </div>
+                </div>
+                <ul class="bullet-list">
+                  <li>≤900px: one column — detail pane first, feed below.</li>
+                  <li>Detail keeps a 332 × 187 preview and full metadata.</li>
+                  <li>In-pane feed scroll becomes ordinary page scroll; no horizontal overflow.</li>
+                </ul>
+                <p class="mobile-col-foot">Document height · 1,641px · detail first</p>
+              </article>
+            </div>
+          </div>
+
+          <footer class="slide-foot"><span>Issue #108 · design review · responsive comparison</span><span>Synthetic mock evidence — not real CCTV</span></footer>
+        </div>
+      </section>
+
+      <!-- ================= SLIDE 12 · COMPARISON MATRIX ================= -->
+      <section class="slide" id="slide-12" data-title="A / B / C comparison matrix" aria-labelledby="s12-title" hidden>
+        <div class="slide-inner">
+          <header class="slide-head">
+            <p class="slide-kicker"><span class="kicker-index">12</span><span class="kicker-rule"></span>Comparison matrix</p>
+            <h2 id="s12-title">A / B / C comparison matrix</h2>
+            <p class="slide-lede">Confirmed requirements are identical for all three. The differences are layout emphasis, viewport behaviour and interaction state.</p>
+          </header>
+
+          <div class="slide-body">
+            <p class="matrix-swipe-hint">Swipe horizontally to compare all three alternatives →</p>
+            <div class="matrix-wrap" tabindex="0" role="region" aria-label="Comparison matrix of alternatives A, B and C; scroll horizontally on small screens">
+              <table class="matrix">
+                <thead>
+                  <tr>
+                    <th scope="col">Criterion</th>
+                    <th scope="col"><span class="th-alt is-a"><span class="alt-letter" aria-hidden="true">A</span>Dense Monitoring Table</span></th>
+                    <th scope="col" class="col-b"><span class="th-alt is-b"><span class="alt-letter" aria-hidden="true">B</span>Visual Alert Cards</span></th>
+                    <th scope="col"><span class="th-alt is-c"><span class="alt-letter" aria-hidden="true">C</span>Split Monitoring Workspace</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Primary job</th>
+                    <td>Scan and compare rows across one schema</td>
+                    <td class="col-b">See the newest Fire alert first</td>
+                    <td>Inspect selected evidence in depth</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Density · 1440 × 900</th>
+                    <td><strong>High</strong> — 9 of 10 rows fully visible</td>
+                    <td class="col-b"><strong>Low–Medium</strong> — 3 cards fully visible</td>
+                    <td><strong>Medium</strong> — detail + 7 feed rows visible</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Evidence prominence</th>
+                    <td>Small row thumbnail; image-only modal</td>
+                    <td class="col-b">Large card thumbnail; modal adds context header</td>
+                    <td>Largest in-page preview; modal also available</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Mobile · 390 × 844</th>
+                    <td>Horizontal table scroll + hint; 988px document</td>
+                    <td class="col-b">Cards stack; full-width image; 3,996px document</td>
+                    <td>Detail first, then feed; 1,641px document</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Interaction state</th>
+                    <td>Single table; thumbnail opens modal</td>
+                    <td class="col-b">Single feed; thumbnail opens modal</td>
+                    <td>Selection state; preview + keyboard feed nav + modal</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Edge-case hooks</th>
+                    <td>States + connection override; unique timestamps</td>
+                    <td class="col-b">States + connection + <code>?arrival=1</code> + tie pair</td>
+                    <td>States + connection + <code>?arrival=1</code> + tie + focus trap</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Implementation complexity</th>
+                    <td>Medium — responsive table behaviour</td>
+                    <td class="col-b">Low–Medium — list/card + modal</td>
+                    <td>Medium–High — master-detail sync</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Main risk</th>
+                    <td>Console drift; evidence too small</td>
+                    <td class="col-b">Lower density at high alert volume</td>
+                    <td>Selection can lag newest; over-built for one job</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="matrix-note">Observations from live prototype inspection and screenshot metrics (ready state, 10 mock alerts). Density counts are measurements, not usability findings; complexity and risk are design judgements. Direction B is approved in principle by the Tech Lead (PR #148); final team selection is pending.</p>
+          </div>
+
+          <footer class="slide-foot"><span>Issue #108 · design review · comparison matrix</span><span>Synthetic mock evidence — not real CCTV</span></footer>
+        </div>
+      </section>
+      <!-- ================= SLIDE 13 · STRENGTHS, WEAKNESSES, TRADE-OFFS ================= -->
+      <section class="slide" id="slide-13" data-title="Strengths, weaknesses &amp; trade-offs" aria-labelledby="s13-title" hidden>
+        <div class="slide-inner">
+          <header class="slide-head">
+            <p class="slide-kicker"><span class="kicker-index">13</span><span class="kicker-rule"></span>Design judgement</p>
+            <h2 id="s13-title">Strengths, weaknesses &amp; trade-offs</h2>
+            <p class="slide-lede">Design judgements from the prototype review — not usability-test results. Each option buys a different kind of clarity at a cost.</p>
+          </header>
+
+          <div class="slide-body">
+            <div class="sw-grid">
+              <article class="panel sw-card is-a">
+                <div class="sw-head"><span class="alt-letter" aria-hidden="true">A</span><h3>Dense Monitoring Table</h3></div>
+                <div class="sw-section">
+                  <h4>Strengths</h4>
+                  <ul class="sw-list">
+                    <li>Highest density: 9 complete alerts fit at 1440 × 900.</li>
+                    <li>One six-column schema makes row-to-row comparison immediate.</li>
+                    <li>Dark, low-glare surface with a simple single-view model.</li>
+                  </ul>
+                </div>
+                <div class="sw-section">
+                  <h4>Weaknesses</h4>
+                  <ul class="sw-list sw-list--weak">
+                    <li>Evidence is small (94 × 52 thumbnail); image-only modal drops time, camera and zone context.</li>
+                    <li>Mobile requires horizontal scrolling; only three columns show at once.</li>
+                    <li>Table idiom invites out-of-scope sort, filter or action expectations.</li>
+                  </ul>
+                </div>
+                <p class="sw-tradeoff"><strong>Trade-off:</strong> buys compact comparison at the cost of evidence prominence and mobile comfort.</p>
+                <p class="sw-fit"><strong>Best fit:</strong> reviews where comparing rows across timestamps, zones and cameras matters more than image-first triage.</p>
+                <p class="sw-status">Design proposal · not a final selection</p>
+              </article>
+
+              <article class="panel sw-card is-b">
+                <div class="sw-head"><span class="alt-letter" aria-hidden="true">B</span><h3>Visual Alert Cards</h3></div>
+                <div class="sw-section">
+                  <h4>Strengths</h4>
+                  <ul class="sw-list">
+                    <li>Clearest newest-alert hierarchy: JPEG, Fire pill and local time lead each card.</li>
+                    <li>Modal keeps time, camera and zone beside the evidence; single-JPEG rule stays intact.</li>
+                    <li>Calm surface and simple card stack adapt cleanly to mobile.</li>
+                  </ul>
+                </div>
+                <div class="sw-section">
+                  <h4>Weaknesses</h4>
+                  <ul class="sw-list sw-list--weak">
+                    <li>Lowest density: 3 complete cards at 1440 × 900; 10 alerts need a 2,310px document.</li>
+                    <li>Mobile document reaches 3,996px — about 4.7 viewport heights.</li>
+                    <li>Large images may slow scanning if Fire alert volume grows.</li>
+                  </ul>
+                </div>
+                <p class="sw-tradeoff"><strong>Trade-off:</strong> buys evidence-first scanning and low implementation risk at the cost of density.</p>
+                <p class="sw-fit"><strong>Best fit:</strong> the Supervisor's one-job feed where the newest alert and its evidence should lead.</p>
+                <p class="sw-status is-warn">Approved in principle by Tech Lead (PR #148) · final team selection pending</p>
+              </article>
+
+              <article class="panel sw-card is-c">
+                <div class="sw-head"><span class="alt-letter" aria-hidden="true">C</span><h3>Split Monitoring Workspace</h3></div>
+                <div class="sw-section">
+                  <h4>Strengths</h4>
+                  <ul class="sw-list">
+                    <li>Largest in-page preview (852 × 479) with full metadata and Event ID beside it.</li>
+                    <li>Compact scrolling feed keeps 7 rows visible; keyboard list navigation works well.</li>
+                    <li>Thoughtful ≤900px collapse keeps detail first.</li>
+                  </ul>
+                </div>
+                <div class="sw-section">
+                  <h4>Weaknesses</h4>
+                  <ul class="sw-list sw-list--weak">
+                    <li>Selection can lag a new arrival; the selected pane is not automatically the newest alert.</li>
+                    <li>Two reading paths and selection state add cognitive and implementation load.</li>
+                    <li>Mobile stacks detail before feed; the modal duplicates the large in-page preview.</li>
+                  </ul>
+                </div>
+                <p class="sw-tradeoff"><strong>Trade-off:</strong> buys inspection depth at the cost of simplicity, state and mobile feed access.</p>
+                <p class="sw-fit"><strong>Best fit:</strong> wide-screen monitoring where an operator inspects selected evidence while watching the feed.</p>
+                <p class="sw-status">Design proposal · not a final selection</p>
+              </article>
+            </div>
+          </div>
+
+          <footer class="slide-foot"><span>Issue #108 · design review · design judgement</span><span>Synthetic mock evidence — not real CCTV</span></footer>
+        </div>
+      </section>
+
+      <!-- ================= SLIDE 14 · REVIEW QUESTIONS & DECISION ================= -->
+      <section class="slide" id="slide-14" data-title="Review questions &amp; decision status" aria-labelledby="s14-title" hidden>
+        <div class="slide-inner">
+          <header class="slide-head">
+            <p class="slide-kicker"><span class="kicker-index">14</span><span class="kicker-rule"></span>Decision &amp; next step</p>
+            <h2 id="s14-title">Review questions &amp; decision status</h2>
+            <p class="slide-lede">The review is about choosing a direction and resolving open items — not approving implementation from mock visuals alone.</p>
+          </header>
+
+          <div class="slide-body">
+            <div class="decision-grid">
+              <section class="decision-panel" aria-labelledby="s14-decision">
+                <p class="mini-label">Decision status · as of 2026-12-31</p>
+                <span class="decision-pill">Approved in principle only</span>
+                <h3 class="decision-main" id="s14-decision">Direction B <span>Visual Alert Cards</span></h3>
+                <p class="decision-copy">The Tech Lead approved <strong>Direction B in principle</strong> in the PR #148 review. <strong>Final team selection is still pending.</strong> A, B and C remain design proposals until the team records that choice; nothing in this package changes requirements, ADRs or the API contract.</p>
+                <hr class="decision-divider">
+                <p class="decision-open"><strong>Open implementation question</strong>Define the SSE <code>Unavailable</code> threshold (EventSource <code>CLOSED</code> vs. N failed retries) while keeping 30-second REST reconciliation active.</p>
+                <div class="decision-next">
+                  <p class="mini-label">If the team confirms Direction B</p>
+                  <ol class="next-list">
+                    <li>Record the final team selection and link it to Issue #108.</li>
+                    <li>Close the open edge-case decisions before coding — SSE <code>Unavailable</code> threshold, modal stability on arrival, deterministic tie-break.</li>
+                    <li>Start implementation planning for <code>src/web/</code>; this review package does not approve or begin implementation.</li>
+                  </ol>
+                </div>
+              </section>
+
+              <section class="panel questions-panel" aria-labelledby="s14-questions">
+                <p class="mini-label">Questions for the team</p>
+                <h3 class="panel-title" id="s14-questions" style="font-size: 19px; margin-bottom: 0;">What the review needs to settle</h3>
+                <ol class="q-list">
+                  <li class="q-item"><span><strong>Direction.</strong> Which option best fits the Supervisor's one-job workflow: A's row density, B's visual cards, or C's evidence workspace?</span></li>
+                  <li class="q-item"><span><strong>Evidence vs. volume.</strong> Is B's 3-card first viewport enough, or does C's larger preview justify selection state and a second reading path?</span></li>
+                  <li class="q-item"><span><strong>Mobile &amp; density.</strong> Is A's horizontal table scroll acceptable on mobile, and does the dense table risk drifting toward out-of-scope filters or actions?</span></li>
+                  <li class="q-item"><span><strong>Edge cases.</strong> Are modal stability on arrival, deterministic tie-break and the SSE <code>Unavailable</code> threshold captured in the implementation plan?</span></li>
+                  <li class="q-item"><span><strong>Sign-off.</strong> What evidence — alert volume, screen sizes, viewing distance — would reopen the direction, and who records the final team decision?</span></li>
+                </ol>
+                <div class="guardrail-inline"><strong>Guardrail check:</strong> Fire-only · View-only · 1 JPEG per alert · No action controls · No video · No filters/search/tabs/navigation · No login/RBAC. Prototype images are synthetic mock evidence, not CCTV footage.</div>
+              </section>
+            </div>
+          </div>
+
+          <footer class="slide-foot"><span>Issue #108 · design review · decision &amp; review questions</span><span>Synthetic mock evidence — not real CCTV</span></footer>
+        </div>
+      </section>
+
+      <!-- ================= SLIDE 15 · EVIDENCE & REPRODUCTION ================= -->
+      <section class="slide" id="slide-15" data-title="Evidence, files &amp; limitations" aria-labelledby="s15-title" hidden>
+        <div class="slide-inner">
+          <header class="slide-head">
+            <p class="slide-kicker"><span class="kicker-index">15</span><span class="kicker-rule"></span>Appendix</p>
+            <h2 id="s15-title">Evidence, files &amp; limitations</h2>
+            <p class="slide-lede">Nine real screenshots captured from the three standalone prototypes under identical viewport and state settings — no mocked-up screenshots or placeholders.</p>
+          </header>
+
+          <div class="slide-body">
+            <div class="evidence-grid">
+              <section class="panel panel--pad" aria-labelledby="s15-manifest">
+                <p class="mini-label">Screenshot manifest · ready state · UTC</p>
+                <div class="manifest-wrap">
+                  <table class="manifest">
+                    <thead>
+                      <tr><th scope="col">File · assets/screenshots/</th><th scope="col">Viewport</th><th scope="col">Captured content</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td><code>a-desktop-1440x900.png</code></td><td class="vp">1440 × 900</td><td>A · ready, 10 alerts</td></tr>
+                      <tr><td><code>a-mobile-390x844.png</code></td><td class="vp">390 × 844</td><td>A · mobile ready state</td></tr>
+                      <tr><td><code>a-modal-1440x900.png</code></td><td class="vp">1440 × 900</td><td>A · modal open, newest alert</td></tr>
+                      <tr><td><code>b-desktop-1440x900.png</code></td><td class="vp">1440 × 900</td><td>B · ready, 10 alerts</td></tr>
+                      <tr><td><code>b-mobile-390x844.png</code></td><td class="vp">390 × 844</td><td>B · mobile ready state</td></tr>
+                      <tr><td><code>b-modal-1440x900.png</code></td><td class="vp">1440 × 900</td><td>B · modal open, newest alert</td></tr>
+                      <tr><td><code>c-desktop-1440x900.png</code></td><td class="vp">1440 × 900</td><td>C · ready, 10 alerts</td></tr>
+                      <tr><td><code>c-mobile-390x844.png</code></td><td class="vp">390 × 844</td><td>C · mobile ready state</td></tr>
+                      <tr><td><code>c-modal-1440x900.png</code></td><td class="vp">1440 × 900</td><td>C · modal open, newest alert</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p class="manifest-note">Captured 2026-12-31 UTC with Playwright + system Chrome (headless) from local HTTP servers; same ready state, newest alert open for modal shots. <strong>0 console errors · 0 page errors · 0 external requests.</strong> Modal JPEG sources: A 640 × 360; B and C 1280 × 720 — all synthetic mock evidence, not CCTV.</p>
+              </section>
+
+              <div class="evidence-side">
+                <section class="panel panel--pad">
+                  <p class="mini-label">Package files</p>
+                  <ul class="file-list">
+                    <li><code>index.html</code> — this 15-slide standalone deck</li>
+                    <li><code>README.md</code> — open, present and verify</li>
+                    <li><code>presenter-notes.md</code> — per-slide talking points</li>
+                    <li><code>comparison.md</code> — detailed A/B/C review matrix</li>
+                    <li><code>assets/screenshots/</code> — 9 real PNG captures</li>
+                  </ul>
+                </section>
+                <section class="panel panel--pad">
+                  <p class="mini-label">Prototype sources · unchanged</p>
+                  <ul class="file-list">
+                    <li><code>../alternative-a-dense-monitoring-table/index.html</code></li>
+                    <li><code>../alternative-b-visual-alert-cards/index.html</code></li>
+                    <li><code>../alternative-c-split-monitoring-workspace/index.html</code></li>
+                  </ul>
+                  <p class="manifest-note" style="margin-top: 6px;">Preview states: <code>?state=ready|loading|empty|error</code>, <code>&amp;connection=…</code>, plus <code>?arrival=1</code> on B and C.</p>
+                </section>
+                <section class="panel panel--pad">
+                  <p class="mini-label">Limitations</p>
+                  <ul class="lim-list">
+                    <li>Chrome only; Firefox and Safari were not run.</li>
+                    <li>Mock-first prototypes — no live backend, SSE or snapshot route exists yet.</li>
+                    <li>Prototype stack is standalone HTML/CSS/JS, not the target React + Vite + TypeScript + Tailwind app.</li>
+                    <li>Design review only: no usability test, alert-volume study or latency measurement.</li>
+                    <li>Snapshots are synthetic runtime JPEGs, not real CCTV footage.</li>
+                  </ul>
+                </section>
+              </div>
+            </div>
+          </div>
+
+          <footer class="slide-foot"><span>Issue #108 · design review · appendix</span><span>Synthetic mock evidence — not real CCTV</span></footer>
+        </div>
+      </section>
+    </main>
+
+    <footer class="navbar" aria-label="Slide navigation">
+      <div class="nav-inner">
+        <div class="nav-side">
+          <button class="nav-btn" id="prev-btn" type="button" aria-label="Previous slide" title="Previous slide (Left arrow)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            <span class="btn-label">Previous</span>
+          </button>
+          <button class="nav-btn nav-btn--primary" id="next-btn" type="button" aria-label="Next slide" title="Next slide (Right arrow)">
+            <span class="btn-label">Next</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <div class="nav-status" aria-live="polite">
+          <span class="nav-count" id="slide-counter">01 / 15</span>
+          <span class="nav-title" id="nav-title">Cover — Issue #108 design review</span>
+          <div class="nav-dots" id="nav-dots" aria-hidden="true"></div>
+        </div>
+
+        <div class="nav-side">
+          <button class="tool-btn" id="contents-btn" type="button" aria-label="Open slide index" aria-haspopup="dialog" title="Slide index (?)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>
+            <span class="tool-label">Slides</span>
+          </button>
+          <button class="tool-btn" id="print-btn" type="button" aria-label="Print presentation" title="Print presentation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>
+            <span class="tool-label">Print</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <dialog class="contents-dialog" id="contents-dialog" aria-labelledby="contents-title">
+    <div class="contents-head">
+      <div>
+        <p class="mini-label">Navigation</p>
+        <h2 id="contents-title">Slide index</h2>
+      </div>
+      <button class="icon-close" id="contents-close" type="button">Close <span class="kbd">Esc</span></button>
+    </div>
+    <ol class="contents-list" id="contents-list"></ol>
+    <div class="contents-foot">Keyboard: ← / → or PageUp / PageDown navigate · Home / End jump to first / last · ? opens this index · Esc closes · Print uses the slide stylesheet.</div>
+  </dialog>
+
+  <script>
+    (() => {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const total = slides.length;
+      const pad = (n) => String(n).padStart(2, '0');
+
+      const stage = document.getElementById('stage');
+      const prevBtn = document.getElementById('prev-btn');
+      const nextBtn = document.getElementById('next-btn');
+      const slideCounter = document.getElementById('slide-counter');
+      const navTitle = document.getElementById('nav-title');
+      const progressBar = document.getElementById('progress-bar');
+      const dotsContainer = document.getElementById('nav-dots');
+      const contentsBtn = document.getElementById('contents-btn');
+      const contentsClose = document.getElementById('contents-close');
+      const contentsDialog = document.getElementById('contents-dialog');
+      const contentsList = document.getElementById('contents-list');
+      const printBtn = document.getElementById('print-btn');
+
+      const dots = [];
+      const contentsButtons = [];
+      let current = 0;
+
+      slides.forEach((slide, index) => {
+        const title = slide.dataset.title || `Slide ${index + 1}`;
+
+        const dot = document.createElement('span');
+        dot.className = 'nav-dot';
+        dotsContainer.appendChild(dot);
+        dots.push(dot);
+
+        const li = document.createElement('li');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'contents-item';
+        const num = document.createElement('span');
+        num.className = 'contents-num';
+        num.textContent = pad(index + 1);
+        const text = document.createElement('span');
+        text.textContent = title;
+        button.append(num, text);
+        button.addEventListener('click', () => {
+          goTo(index);
+          if (contentsDialog.open) contentsDialog.close();
+        });
+        li.appendChild(button);
+        contentsList.appendChild(li);
+        contentsButtons.push(button);
+      });
+
+      function updateUI() {
+        slideCounter.textContent = `${pad(current + 1)} / ${pad(total)}`;
+        navTitle.textContent = slides[current].dataset.title || '';
+        progressBar.style.width = `${((current + 1) / total) * 100}%`;
+        prevBtn.disabled = current === 0;
+        nextBtn.disabled = current === total - 1;
+        dots.forEach((dot, index) => {
+          dot.classList.toggle('is-current', index === current);
+          dot.classList.toggle('is-past', index < current);
+        });
+        contentsButtons.forEach((button, index) => {
+          if (index === current) {
+            button.setAttribute('aria-current', 'true');
+          } else {
+            button.removeAttribute('aria-current');
+          }
+        });
+      }
+
+      function goTo(index, options = {}) {
+        const next = Math.max(0, Math.min(total - 1, index));
+        if (!options.force && next === current) return;
+        if (next !== current) {
+          slides[current].classList.remove('is-active');
+          slides[current].hidden = true;
+        }
+        current = next;
+        slides[current].hidden = false;
+        slides[current].classList.add('is-active');
+        slides[current].scrollTop = 0;
+        updateUI();
+        if (options.updateHash !== false) {
+          try {
+            history.replaceState(null, '', `#${current + 1}`);
+          } catch (error) {
+            /* file:// and embedded previews may block history updates. */
+          }
+        }
+      }
+
+      function openContents() {
+        if (contentsDialog.open) return;
+        if (typeof contentsDialog.showModal === 'function') {
+          contentsDialog.showModal();
+        } else {
+          contentsDialog.setAttribute('open', '');
+        }
+        const active = contentsButtons[current];
+        if (active) active.focus();
+      }
+
+      prevBtn.addEventListener('click', () => goTo(current - 1));
+      nextBtn.addEventListener('click', () => goTo(current + 1));
+      printBtn.addEventListener('click', () => window.print());
+
+      contentsBtn.addEventListener('click', openContents);
+      contentsClose.addEventListener('click', () => {
+        if (contentsDialog.open) contentsDialog.close();
+      });
+      contentsDialog.addEventListener('click', (event) => {
+        if (event.target === contentsDialog) contentsDialog.close();
+      });
+      contentsDialog.addEventListener('close', () => contentsBtn.focus());
+
+      document.addEventListener('keydown', (event) => {
+        if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+        if (contentsDialog.open) return;
+        const target = event.target;
+        const tag = target && target.tagName;
+        const isInteractive = tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || Boolean(target && target.isContentEditable);
+
+        if (event.key === 'ArrowRight' || event.key === 'PageDown') {
+          event.preventDefault();
+          goTo(current + 1);
+          return;
+        }
+        if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
+          event.preventDefault();
+          goTo(current - 1);
+          return;
+        }
+        if (event.key === 'Home') {
+          event.preventDefault();
+          goTo(0);
+          return;
+        }
+        if (event.key === 'End') {
+          event.preventDefault();
+          goTo(total - 1);
+          return;
+        }
+        if (event.key === ' ' || event.key === 'Spacebar') {
+          if (isInteractive) return;
+          event.preventDefault();
+          goTo(event.shiftKey ? current - 1 : current + 1);
+          return;
+        }
+        if (event.key === '?') {
+          event.preventDefault();
+          openContents();
+        }
+      });
+
+      let touchStart = null;
+      stage.addEventListener('touchstart', (event) => {
+        if (event.touches.length !== 1) return;
+        if (event.target.closest && event.target.closest('.matrix-wrap, .manifest-wrap')) return;
+        touchStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+      }, { passive: true });
+      stage.addEventListener('touchend', (event) => {
+        if (!touchStart) return;
+        const dx = event.changedTouches[0].clientX - touchStart.x;
+        const dy = event.changedTouches[0].clientY - touchStart.y;
+        touchStart = null;
+        if (Math.abs(dx) >= 64 && Math.abs(dx) > Math.abs(dy) * 1.7) {
+          goTo(current + (dx < 0 ? 1 : -1));
+        }
+      }, { passive: true });
+
+      window.addEventListener('hashchange', () => {
+        const n = parseInt(window.location.hash.replace('#', ''), 10);
+        if (Number.isInteger(n) && n >= 1 && n <= total) {
+          goTo(n - 1, { updateHash: false });
+        }
+      });
+
+      const initial = parseInt(window.location.hash.replace('#', ''), 10);
+      updateUI();
+      if (Number.isInteger(initial) && initial >= 1 && initial <= total && initial - 1 !== current) {
+        goTo(initial - 1, { force: true, updateHash: false });
+      }
+    })();
+  </script>
+</body>
+</html>
