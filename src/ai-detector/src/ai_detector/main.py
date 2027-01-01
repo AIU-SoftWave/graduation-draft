@@ -10,11 +10,9 @@ import logging
 import os
 import signal
 import threading
-from datetime import UTC, datetime
 
-from .ingest.video_file_source import VideoFileSource, IngestMode, encode_reference_jpeg
+from .ingest.video_file_source import IngestMode, VideoFileSource, encode_reference_jpeg
 from .publisher.alert_envelope import AlertEnvelope
-from .publisher.buffer_manager import BufferManager
 from .publisher.event_publisher import EventPublisher
 
 logging.basicConfig(

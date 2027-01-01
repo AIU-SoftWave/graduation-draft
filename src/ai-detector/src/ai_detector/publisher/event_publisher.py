@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import threading
+import time
 from collections.abc import Callable
 
 from .alert_envelope import AlertEnvelope
@@ -130,6 +131,15 @@ class EventPublisher(IAlertEmit):
         (400) are also acknowledged. Events still failing remain queued with
         incremented attempt count and backoff.
         """
+        with self._lock:
+            # Reset next_retry_ms for all pending events so they're eligible
+            # for replay after a restart.
+            self.buffer._conn.execute(
+                "UPDATE pending_events SET next_retry_ms = ?",
+                (time.time() * 1000,),
+            )
+            self.buffer._conn.commit()
+
         pending = self.buffer.peek_pending()
         summary = {"delivered": 0, "dropped": 0, "remaining": 0}
 
