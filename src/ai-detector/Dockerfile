@@ -8,9 +8,9 @@ WORKDIR /app
 
 RUN useradd --create-home --shell /usr/sbin/nologin appuser
 
-COPY src/ai_detector/health_server.py /app/src/ai_detector/health_server.py
+COPY src/ai_detector/ /app/src/ai_detector/
 RUN mkdir -p /data/buffer && chown -R appuser:appuser /app /data/buffer
 
 USER appuser
 EXPOSE 8000
-CMD ["python3", "-m", "ai_detector.health_server"]
+CMD ["python3", "-m", "ai_detector.main"]

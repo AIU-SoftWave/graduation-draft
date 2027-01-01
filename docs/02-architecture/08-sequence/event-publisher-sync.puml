@@ -1,0 +1,40 @@
+@startuml
+autonumber
+skinparam monochrome true
+skinparam shadowing false
+
+title Event Publisher — Sync Sequence (Issue #131)
+
+participant "Pipeline Runner" as PR
+participant "EventPublisher\n(IAlertEmit)" as EP
+participant "SqliteAlertBuffer\n(ILocalBuffer)" as DB
+participant "Backend API\n(IEventSync)" as API
+
+rect rgba(59, 130, 246, 0.14)
+    Note over PR,API: Scenario 1 — Online Happy Path (Backend Up)
+    PR->>EP: 1. emit(AlertEnvelope) [T0, T1]
+    EP->>DB: 2. Persist event JSON + pending JPEG
+    DB-->>EP: 3. Durable commit (pending_count + 1)
+    EP->>API: 4. POST /api/events (multipart JSON + JPEG, X-Trace-T0..T2)
+    API-->>EP: 5. 201 Created (or idempotent 200 OK)
+    EP->>DB: 6. Delete SQLite row + pending JPEG
+end
+
+rect rgba(245, 158, 11, 0.14)
+    Note over PR,API: Scenario 2 — Offline / Restart Recovery & 400 Guard
+    PR->>EP: 1. emit(AlertEnvelope) [event_id=X]
+    EP->>DB: 2. Persist event JSON + pending JPEG
+    EP->>API: 3. POST /api/events [event_id=X]
+    API--xEP: 4. Connection refused / 503 Unavailable
+    Note over EP,DB: Keep row + JPEG on disk<br/>across restart (backoff)
+    EP->>API: 5. Replay POST /api/events [same event_id=X]
+    alt Backend recovered
+        API-->>EP: 6a. 201 Created / 200 OK (idempotent)
+        EP->>DB: 7a. Delete SQLite row + pending JPEG
+    else Invalid payload (400 Bad Request)
+        API-->>EP: 6b. 400 Bad Request
+        EP->>DB: 7b. Quarantine/drop without infinite retry
+    end
+end
+
+@enduml

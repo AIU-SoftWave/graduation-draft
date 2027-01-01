@@ -1,0 +1,71 @@
+@startuml
+!theme plain
+skinparam componentStyle uml2
+skinparam monochrome true
+skinparam shadowing false
+
+title Level 3 Class Diagram — EventPublisher (Issue #131)
+
+namespace Event_Publisher_Component {
+    class IAlertEmit {
+        <<interface>>
+        +emit(alert: AlertEnvelope): void
+        +pending_count(): int
+        +start(): void
+        +close(): void
+    }
+
+    class AlertEnvelope {
+        <<entity>>
+        +event_id: str
+        +event_type: str
+        +timestamp_utc: datetime
+        +camera_id: str
+        +zone_id: str
+        +source: str
+        +snapshot_jpeg: bytes
+        +trace_t0_ms: Optional[int]
+        +trace_t1_ms: Optional[int]
+    }
+
+    class EventPublisher {
+        <<service>>
+        -buffer: SqliteAlertBuffer
+        -sync_client: HttpEventSyncClient
+        +emit(alert: AlertEnvelope): void
+        +pending_count(): int
+        +start(): void
+        +close(): void
+    }
+
+    class SqliteAlertBuffer {
+        <<adapter>>
+        +enqueue(alert: AlertEnvelope): void
+        +peek_pending(limit: int): list
+        +mark_delivered(event_id: str): void
+        +mark_failed_permanent(event_id: str, reason: str): void
+        +pending_count(): int
+    }
+
+    class HttpEventSyncClient {
+        <<adapter>>
+        +send_event(record): SyncResult
+    }
+}
+
+class IEventSync {
+    <<interface>>
+}
+
+class ILocalBuffer {
+    <<interface>>
+}
+
+IAlertEmit <|.. EventPublisher : implements
+IAlertEmit ..> AlertEnvelope : accepts
+EventPublisher --> SqliteAlertBuffer : persists via
+EventPublisher --> HttpEventSyncClient : dispatches via
+SqliteAlertBuffer ..> ILocalBuffer : consumes
+HttpEventSyncClient ..> IEventSync : consumes
+
+@enduml
