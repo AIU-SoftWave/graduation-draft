@@ -124,7 +124,7 @@ Canonical IDs are preserved across specs and architecture contracts ([`interface
 - **FR-02.3:** Pass class label, bounding box, and confidence score to the rules engine.
 
 #### `FR-07` — Generate Structured Safety Events (`Must`)
-- **FR-07.1:** Emit one structured event in the canonical schema ([`interfaces.md` §6.1](../02-architecture/interfaces.md)) per confirmed trigger.
+- **FR-07.1:** Emit one structured event in the canonical schema ([`interfaces.md` §4](../02-architecture/interfaces.md)) per confirmed trigger.
 - **FR-07.2:** Include `event_id` (UUID), `event_type` (`access` | `housekeeping` | `fire`), `timestamp` (ISO-8601 UTC), `camera_id`, `zone_id`, `source`, and `snapshot_ref`.
 - **FR-07.3:** Attach **strictly 1 annotated JPEG snapshot** per alert (`<= 1280x720`, Q80; `OPR-01`, ADR-002). A separate static reference JPEG per source enables ROI configuration, not another alert snapshot.
 - **FR-07.4:** Exclude worker identity, biometric fields, alert-action fields, and video clip references (`MVP-C02`, `MVP-C12`, `MVP-C13`).
@@ -162,7 +162,7 @@ Canonical IDs are preserved across specs and architecture contracts ([`interface
 | **NFR-02** | Accuracy | Meet agreed precision & recall per validated detection service | Set after baseline (`Open #3`, Fire first) | Evaluation on labelled site/validation clips |
 | **NFR-03** | False Alerts | Keep false alerts below an agreed per-camera/hour ceiling | Set after baseline (`Open #3`) | Multi-hour continuous site footage run |
 | **NFR-09** | Extensibility | Adding a zone or rule requires config only | `0` core code edits | Live config demo via `IPlatformConfig` (`S-05`) |
-| **NFR-10** | API Contract | Documented, validated outbound event schema (`IStandardEvent`) | Concrete fields ([`interfaces.md` §6.1](../02-architecture/interfaces.md)) | Automated schema test on consumer |
+| **NFR-10** | API Contract | Documented, validated outbound event schema (`IStandardEvent`) | Concrete fields ([`interfaces.md` §4](../02-architecture/interfaces.md)) | Automated schema test on consumer |
 
 ---
 
@@ -177,8 +177,8 @@ erDiagram
     ZONE ||--o{ RULE_SET : "governed by"
     ZONE ||--o{ SHIFT_CREW_MAPPING : "scheduled with"
     ZONE ||--o{ SAFETY_EVENT : "occurs in"
-    RULE_SET ||--o{ SAFETY_EVENT : "triggers"
     SAFETY_EVENT ||--|| EVIDENCE_SNAPSHOT : "has strictly one"
+    SAFETY_EVENT ||--o| EVENT_TELEMETRY : "measured by"
 
     CAMERA {
         string camera_id PK
@@ -203,11 +203,11 @@ erDiagram
     }
     SHIFT_CREW_MAPPING {
         string shift_id PK
+        string zone_id PK,FK
         string crew_id
-        string zone_id FK
         time start_time
         time end_time
-        string days_of_week
+        string[] days_of_week
     }
     SAFETY_EVENT {
         uuid event_id PK
@@ -223,6 +223,21 @@ erDiagram
         string content_type
         string storage_uri
         datetime created_at
+    }
+    EVENT_TELEMETRY {
+        uuid event_id PK,FK
+        bigint t0_ms
+        bigint t1_ms
+        bigint t2_ms
+        bigint t3_ms
+    }
+    CONFIG_PUBLICATION_STATE {
+        int id PK
+        int config_version
+        datetime updated_at
+        int last_synced_version
+        datetime last_synced_at
+        string last_sync_error
     }
 ```
 
